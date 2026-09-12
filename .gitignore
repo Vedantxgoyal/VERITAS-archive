@@ -1,0 +1,54 @@
+# --- Python / backend ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
+
+# --- Node / frontend ---
+node_modules/
+dist/
+.vite/
+frontend/.env
+frontend/.env.local
+
+# --- Env / secrets ---
+.env
+.env.*
+!.env.example
+!*/.env.example
+
+# --- Data (never commit raw filings, PII, or large corpora) ---
+ml/data/raw/**
+ml/data/processed/**
+ml/data/ground_truth/**
+!ml/data/raw/.gitkeep
+!ml/data/processed/.gitkeep
+!ml/data/ground_truth/.gitkeep
+ml/data/raw/edgar/**
+ml/data/raw/aaer/**
+!ml/data/raw/edgar/.gitkeep
+!ml/data/raw/aaer/.gitkeep
+
+# --- Evaluation artifacts that are large/regenerable (keep locked_sets + results metadata, drop heavy blobs) ---
+ml/evaluation/results/*.bin
+ml/evaluation/results/*.pkl
+
+# --- Models / weights ---
+*.pt
+*.bin
+*.gguf
+.ollama/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- Docker ---
+docker-compose.override.yml
