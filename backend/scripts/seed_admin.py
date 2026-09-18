@@ -29,4 +29,4 @@ async def seed_admin() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(seed_admin())
+    asyncio.run(seed_admin(), loop_factory=asyncio.SelectorEventLoop)
