@@ -1,32 +1,40 @@
 import asyncio
 
+import structlog
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.core.logging import configure_logging
 from app.core.security import hash_password
-from app.db.session import async_session_maker
+from app.db.session import async_session_maker, engine
 from app.models.user import User
 
+logger = structlog.get_logger(__name__)
 
-async def seed_admin() -> None:
+
+async def seed_admin(session: AsyncSession, email: str, password: str) -> bool:
+    normalized_email = email.lower()
+    result = await session.execute(select(User).where(User.email == normalized_email))
+    if result.scalar_one_or_none() is not None:
+        return False
+
+    session.add(User(email=normalized_email, hashed_password=hash_password(password)))
+    await session.commit()
+    return True
+
+
+async def main() -> None:
+    configure_logging()
     settings = get_settings()
+    settings.require_production_secrets()
 
     async with async_session_maker() as session:
-        result = await session.execute(select(User).where(User.email == settings.seed_admin_email))
-        existing = result.scalar_one_or_none()
+        created = await seed_admin(session, settings.seed_admin_email, settings.seed_admin_password)
 
-        if existing is not None:
-            print(f"Admin user already exists: {settings.seed_admin_email}")
-            return
-
-        admin = User(
-            email=settings.seed_admin_email,
-            hashed_password=hash_password(settings.seed_admin_password),
-        )
-        session.add(admin)
-        await session.commit()
-        print(f"Created admin user: {settings.seed_admin_email}")
+    await engine.dispose()
+    logger.info("admin_seeded" if created else "admin_already_exists")
 
 
 if __name__ == "__main__":
-    asyncio.run(seed_admin(), loop_factory=asyncio.SelectorEventLoop)
+    asyncio.run(main(), loop_factory=asyncio.SelectorEventLoop)

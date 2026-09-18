@@ -1,34 +1,105 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
+import jwt
 import pytest
 
+from app.core.config import get_settings
 from app.core.security import (
     TokenError,
+    burn_password_check,
     create_access_token,
     decode_access_token,
     hash_password,
     verify_password,
 )
 
+SUBJECT = "11111111-1111-1111-1111-111111111111"
+
+
+def _forge(payload: dict, secret: str | None = None, algorithm: str = "HS256") -> str:
+    return jwt.encode(payload, secret or get_settings().jwt_secret_key, algorithm=algorithm)
+
 
 def test_hash_password_produces_verifiable_hash() -> None:
-    password = "correct horse battery staple"
-    hashed = hash_password(password)
+    hashed = hash_password("correct horse battery staple")
 
-    assert hashed != password
-    assert verify_password(password, hashed)
+    assert hashed != "correct horse battery staple"
+    assert verify_password("correct horse battery staple", hashed)
     assert not verify_password("wrong password", hashed)
 
 
-def test_create_and_decode_access_token_round_trips_subject() -> None:
-    subject = "11111111-1111-1111-1111-111111111111"
+def test_hash_password_uses_unique_salts() -> None:
+    assert hash_password("same-password") != hash_password("same-password")
 
-    token, expires_at = create_access_token(subject=subject)
+
+def test_hash_password_rejects_input_beyond_bcrypt_limit() -> None:
+    with pytest.raises(ValueError):
+        hash_password("x" * 73)
+
+
+def test_hash_password_counts_bytes_not_characters() -> None:
+    with pytest.raises(ValueError):
+        hash_password("é" * 40)
+
+
+def test_verify_password_returns_false_for_oversized_input() -> None:
+    assert not verify_password("x" * 100, hash_password("x" * 72))
+
+
+def test_verify_password_returns_false_for_malformed_hash() -> None:
+    assert not verify_password("anything", "not-a-bcrypt-hash")
+
+
+def test_burn_password_check_never_raises() -> None:
+    burn_password_check("anything")
+    burn_password_check("x" * 200)
+
+
+def test_token_round_trips_subject() -> None:
+    token, expires_at = create_access_token(subject=SUBJECT)
 
     assert expires_at > datetime.now(UTC)
-    assert decode_access_token(token) == subject
+    assert decode_access_token(token) == SUBJECT
 
 
-def test_decode_access_token_rejects_garbage_token() -> None:
+def test_token_rejects_garbage() -> None:
     with pytest.raises(TokenError):
         decode_access_token("not-a-real-token")
+
+
+def test_token_rejects_expired() -> None:
+    token, _ = create_access_token(SUBJECT, expires_delta=timedelta(seconds=-1))
+
+    with pytest.raises(TokenError):
+        decode_access_token(token)
+
+
+def test_token_rejects_wrong_signing_secret() -> None:
+    now = datetime.now(UTC)
+    token = _forge(
+        {"sub": SUBJECT, "iat": now, "exp": now + timedelta(minutes=5)},
+        secret="a-different-secret-that-is-long-enough",
+    )
+
+    with pytest.raises(TokenError):
+        decode_access_token(token)
+
+
+@pytest.mark.parametrize("missing", ["sub", "iat", "exp"])
+def test_token_rejects_missing_required_claim(missing: str) -> None:
+    now = datetime.now(UTC)
+    payload = {"sub": SUBJECT, "iat": now, "exp": now + timedelta(minutes=5)}
+    del payload[missing]
+
+    with pytest.raises(TokenError):
+        decode_access_token(_forge(payload))
+
+
+def test_token_rejects_unsigned_none_algorithm() -> None:
+    now = datetime.now(UTC)
+    unsigned = jwt.encode(
+        {"sub": SUBJECT, "iat": now, "exp": now + timedelta(minutes=5)}, key=None, algorithm="none"
+    )
+
+    with pytest.raises(TokenError):
+        decode_access_token(unsigned)

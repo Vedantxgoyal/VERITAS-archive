@@ -1,0 +1,13 @@
+services:
+  backend:
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    environment:
+      PYTHONPATH: /app
+    volumes:
+      - ./backend/app:/app/app
+
+  worker:
+    environment:
+      PYTHONPATH: /app
+    volumes:
+      - ./backend/app:/app/app
