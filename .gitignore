@@ -51,5 +51,4 @@ Thumbs.db
 .idea/
 
 # --- Docker ---
-docker-compose.override.yml
 backend/.coverage
