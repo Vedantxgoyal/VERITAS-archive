@@ -4,11 +4,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import auth, system
+from app.api.routes import auth, metrics, system
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.core.middleware import REQUEST_ID_HEADER, request_context_middleware
 from app.core.redis import close_redis_client
+from app.core.telemetry import configure_telemetry, shutdown_telemetry
 from app.db.session import engine
 
 configure_logging()
@@ -19,6 +20,7 @@ settings.require_production_secrets()
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
     yield
+    shutdown_telemetry(tracer_provider)
     await close_redis_client()
     await engine.dispose()
 
@@ -44,3 +46,6 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(system.router)
+app.include_router(metrics.router)
+
+tracer_provider = configure_telemetry(app, engine)

@@ -1,0 +1,71 @@
+groups:
+  - name: veritas-availability
+    rules:
+      - alert: BackendDown
+        expr: up{job="veritas-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Backend is not responding to scrapes
+          description: Prometheus has failed to scrape the backend for over a minute.
+
+      - alert: DependencyDown
+        expr: veritas_dependency_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.dependency }} is unreachable from the backend"
+          description: The backend health probe for {{ $labels.dependency }} has failed for over a minute.
+
+  - name: veritas-errors-and-latency
+    rules:
+      - alert: HighServerErrorRate
+        expr: |
+          sum(rate(veritas_http_requests_total{status=~"5.."}[5m]))
+            / clamp_min(sum(rate(veritas_http_requests_total[5m])), 1) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 5% of requests are failing with 5xx
+          description: Server error ratio has stayed above 5% for 5 minutes.
+
+      - alert: HighRequestLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(veritas_http_request_duration_seconds_bucket[5m]))) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: p95 request latency is above 1 second
+          description: The 95th percentile latency has exceeded 1s for 10 minutes.
+
+  - name: veritas-security
+    rules:
+      - alert: LoginFailureSpike
+        expr: sum(rate(veritas_auth_events_total{event="login_failed"}[5m])) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Sustained failed login attempts
+          description: More than one failed login every two seconds for 5 minutes, which may indicate credential stuffing.
+
+      - alert: LoginRateLimiting
+        expr: increase(veritas_auth_events_total{event="login_rate_limited"}[10m]) > 0
+        labels:
+          severity: info
+        annotations:
+          summary: Login rate limiting has triggered
+          description: At least one client has hit the login rate limit in the last 10 minutes.
+
+      - alert: RefreshTokenReuseDetected
+        expr: increase(veritas_auth_events_total{event="refresh_reuse_detected"}[15m]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: A rotated refresh token was replayed
+          description: A refresh token that had already been rotated was presented again, which indicates possible token theft. The session family was revoked.

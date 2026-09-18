@@ -1,6 +1,22 @@
 services:
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"
+    networks:
+      - data
+      - edge
+
+  redis:
+    ports:
+      - "127.0.0.1:6379:6379"
+    networks:
+      - data
+      - edge
+
   backend:
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    ports:
+      - "127.0.0.1:8000:8000"
     environment:
       PYTHONPATH: /app
     volumes:
@@ -11,3 +27,15 @@ services:
       PYTHONPATH: /app
     volumes:
       - ./backend/app:/app/app
+
+  prometheus:
+    ports:
+      - "127.0.0.1:9090:9090"
+
+  alertmanager:
+    ports:
+      - "127.0.0.1:9093:9093"
+
+  jaeger:
+    ports:
+      - "127.0.0.1:16686:16686"

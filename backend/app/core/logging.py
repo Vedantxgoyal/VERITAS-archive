@@ -5,6 +5,7 @@ import structlog
 from structlog.typing import Processor
 
 from app.core.config import get_settings
+from app.core.telemetry import add_trace_context
 
 
 def configure_logging() -> None:
@@ -15,6 +16,7 @@ def configure_logging() -> None:
         structlog.contextvars.merge_contextvars,
         structlog.stdlib.add_log_level,
         structlog.stdlib.add_logger_name,
+        add_trace_context,
         structlog.processors.TimeStamper(fmt="iso"),
         structlog.processors.StackInfoRenderer(),
         structlog.processors.format_exc_info,

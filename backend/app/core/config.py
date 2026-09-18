@@ -1,5 +1,6 @@
 from functools import lru_cache
 from typing import Literal
+from urllib.parse import urlparse
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -15,22 +16,28 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "production"] = "development"
     log_level: str = "INFO"
 
-    database_url: str = "postgresql+psycopg://veritas:changeme@localhost:5432/veritas"
+    database_url: str = "postgresql+psycopg://veritas:changeme@127.0.0.1:5432/veritas"
     db_pool_size: int = 10
     db_max_overflow: int = 10
     db_pool_recycle_seconds: int = 1800
 
-    redis_url: str = "redis://localhost:6379/0"
+    redis_url: str = "redis://127.0.0.1:6379/0"
 
     jwt_secret_key: str = DEV_JWT_SECRET
     jwt_algorithm: str = "HS256"
-    jwt_expire_minutes: int = 60
+    jwt_expire_minutes: int = 15
+    refresh_token_expire_days: int = 7
 
     login_rate_limit_attempts: int = 10
     login_rate_limit_window_seconds: int = 60
+    refresh_rate_limit_attempts: int = 30
+    refresh_rate_limit_window_seconds: int = 60
 
     seed_admin_email: str = "admin@example.com"
     seed_admin_password: str = DEV_ADMIN_PASSWORD
+
+    otel_exporter_otlp_endpoint: str = ""
+    otel_service_name: str = "veritas-backend"
 
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = ""
@@ -64,6 +71,8 @@ class Settings(BaseSettings):
             )
         if "changeme" in self.database_url:
             problems.append("DATABASE_URL must not use the default password")
+        if not urlparse(self.redis_url).password:
+            problems.append("REDIS_URL must include a password")
 
         if problems:
             raise RuntimeError("Insecure production configuration: " + "; ".join(problems))

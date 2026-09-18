@@ -9,7 +9,9 @@ from app.core.security import (
     burn_password_check,
     create_access_token,
     decode_access_token,
+    generate_refresh_token,
     hash_password,
+    hash_refresh_token,
     verify_password,
 )
 
@@ -55,11 +57,17 @@ def test_burn_password_check_never_raises() -> None:
     burn_password_check("x" * 200)
 
 
-def test_token_round_trips_subject() -> None:
-    token, expires_at = create_access_token(subject=SUBJECT)
+def test_token_round_trips_claims() -> None:
+    access = create_access_token(subject=SUBJECT)
+    claims = decode_access_token(access.token)
 
-    assert expires_at > datetime.now(UTC)
-    assert decode_access_token(token) == SUBJECT
+    assert claims.subject == SUBJECT
+    assert claims.jti == access.jti
+    assert claims.expires_at > datetime.now(UTC)
+
+
+def test_every_token_gets_a_unique_id() -> None:
+    assert create_access_token(SUBJECT).jti != create_access_token(SUBJECT).jti
 
 
 def test_token_rejects_garbage() -> None:
@@ -68,16 +76,16 @@ def test_token_rejects_garbage() -> None:
 
 
 def test_token_rejects_expired() -> None:
-    token, _ = create_access_token(SUBJECT, expires_delta=timedelta(seconds=-1))
+    access = create_access_token(SUBJECT, expires_delta=timedelta(seconds=-1))
 
     with pytest.raises(TokenError):
-        decode_access_token(token)
+        decode_access_token(access.token)
 
 
 def test_token_rejects_wrong_signing_secret() -> None:
     now = datetime.now(UTC)
     token = _forge(
-        {"sub": SUBJECT, "iat": now, "exp": now + timedelta(minutes=5)},
+        {"sub": SUBJECT, "jti": "abc", "iat": now, "exp": now + timedelta(minutes=5)},
         secret="a-different-secret-that-is-long-enough",
     )
 
@@ -85,10 +93,10 @@ def test_token_rejects_wrong_signing_secret() -> None:
         decode_access_token(token)
 
 
-@pytest.mark.parametrize("missing", ["sub", "iat", "exp"])
+@pytest.mark.parametrize("missing", ["sub", "iat", "exp", "jti"])
 def test_token_rejects_missing_required_claim(missing: str) -> None:
     now = datetime.now(UTC)
-    payload = {"sub": SUBJECT, "iat": now, "exp": now + timedelta(minutes=5)}
+    payload = {"sub": SUBJECT, "jti": "abc", "iat": now, "exp": now + timedelta(minutes=5)}
     del payload[missing]
 
     with pytest.raises(TokenError):
@@ -98,8 +106,25 @@ def test_token_rejects_missing_required_claim(missing: str) -> None:
 def test_token_rejects_unsigned_none_algorithm() -> None:
     now = datetime.now(UTC)
     unsigned = jwt.encode(
-        {"sub": SUBJECT, "iat": now, "exp": now + timedelta(minutes=5)}, key=None, algorithm="none"
+        {"sub": SUBJECT, "jti": "abc", "iat": now, "exp": now + timedelta(minutes=5)},
+        key=None,
+        algorithm="none",
     )
 
     with pytest.raises(TokenError):
         decode_access_token(unsigned)
+
+
+def test_refresh_tokens_are_unique_and_high_entropy() -> None:
+    tokens = {generate_refresh_token() for _ in range(50)}
+
+    assert len(tokens) == 50
+    assert all(len(token) >= 64 for token in tokens)
+
+
+def test_refresh_token_hash_is_deterministic_and_hides_the_token() -> None:
+    token = generate_refresh_token()
+
+    assert hash_refresh_token(token) == hash_refresh_token(token)
+    assert token not in hash_refresh_token(token)
+    assert len(hash_refresh_token(token)) == 64
