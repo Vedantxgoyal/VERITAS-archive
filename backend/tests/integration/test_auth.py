@@ -35,6 +35,8 @@ async def test_login_with_correct_credentials_returns_token(
     body = response.json()
     assert body["token_type"] == "bearer"
     assert body["access_token"]
+    assert body["refresh_token"]
+    assert body["refresh_expires_at"] > body["expires_at"]
 
 
 async def test_login_is_case_insensitive_on_email(
@@ -146,7 +148,7 @@ async def test_me_endpoint_rejects_expired_token(
     client: AsyncClient, db_session: AsyncSession
 ) -> None:
     user = await _create_user(db_session)
-    token, _ = create_access_token(str(user.id), expires_delta=timedelta(seconds=-5))
+    token = create_access_token(str(user.id), expires_delta=timedelta(seconds=-5)).token
 
     response = await client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
 
@@ -157,7 +159,7 @@ async def test_me_endpoint_rejects_token_for_deactivated_user(
     client: AsyncClient, db_session: AsyncSession
 ) -> None:
     user = await _create_user(db_session)
-    token, _ = create_access_token(str(user.id))
+    token = create_access_token(str(user.id)).token
     user.is_active = False
     await db_session.commit()
 
@@ -167,7 +169,7 @@ async def test_me_endpoint_rejects_token_for_deactivated_user(
 
 
 async def test_me_endpoint_rejects_token_with_non_uuid_subject(client: AsyncClient) -> None:
-    token, _ = create_access_token("not-a-uuid")
+    token = create_access_token("not-a-uuid").token
 
     response = await client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
 

@@ -13,6 +13,7 @@ def _production(**overrides: str) -> Settings:
         "jwt_secret_key": STRONG_SECRET,
         "seed_admin_password": STRONG_PASSWORD,
         "database_url": STRONG_DATABASE_URL,
+        "redis_url": "redis://:s3cret-redis@redis:6379/0",
     }
     values.update(overrides)
     return Settings(_env_file=None, **values)
@@ -42,7 +43,14 @@ def test_production_rejects_insecure_values(override: dict[str, str], expected: 
 
 
 def test_production_reports_every_problem_at_once() -> None:
-    settings = Settings(_env_file=None, app_env="production")
+    settings = Settings(
+        _env_file=None,
+        app_env="production",
+        jwt_secret_key="dev-secret-key-change-in-production",
+        seed_admin_password="changeme",
+        database_url="postgresql+psycopg://veritas:changeme@db:5432/veritas",
+        redis_url="redis://redis:6379/0",
+    )
 
     with pytest.raises(RuntimeError) as error:
         settings.require_production_secrets()
@@ -51,3 +59,13 @@ def test_production_reports_every_problem_at_once() -> None:
     assert "JWT_SECRET_KEY" in message
     assert "SEED_ADMIN_PASSWORD" in message
     assert "DATABASE_URL" in message
+    assert "REDIS_URL" in message
+
+
+def test_production_requires_a_redis_password() -> None:
+    with pytest.raises(RuntimeError, match="REDIS_URL"):
+        _production(redis_url="redis://redis:6379/0").require_production_secrets()
+
+
+def test_production_accepts_redis_url_with_password() -> None:
+    _production(redis_url="redis://:s3cret@redis:6379/0").require_production_secrets()

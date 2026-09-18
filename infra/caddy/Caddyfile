@@ -1,0 +1,35 @@
+{
+	admin off
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$SITE_ADDRESS:localhost} {
+	encode zstd gzip
+
+	@internal path /metrics /metrics/*
+	respond @internal 404
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "geolocation=(), microphone=(), camera=()"
+		-Server
+	}
+
+	request_body {
+		max_size 10MB
+	}
+
+	reverse_proxy backend:8000 {
+		health_uri /system/live
+		health_interval 15s
+		transport http {
+			dial_timeout 5s
+			response_header_timeout 60s
+		}
+	}
+}

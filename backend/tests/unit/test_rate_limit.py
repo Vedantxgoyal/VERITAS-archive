@@ -29,14 +29,26 @@ async def test_keys_are_counted_independently(redis) -> None:
     assert await limiter.is_allowed("b", limit=1, window_seconds=60)
 
 
-async def test_window_expiry_is_set_once_and_not_extended(redis) -> None:
-    limiter = RateLimiter(redis)
+async def test_window_slides_instead_of_resetting_at_fixed_boundaries(redis) -> None:
+    now = [1000.0]
+    limiter = RateLimiter(redis, clock=lambda: now[0])
 
-    await limiter.is_allowed("k", limit=5, window_seconds=60)
-    await redis.pexpire("ratelimit:k", 1000)
-    await limiter.is_allowed("k", limit=5, window_seconds=60)
+    now[0] = 1059.0
+    assert await limiter.is_allowed("k", limit=2, window_seconds=60)
+    assert await limiter.is_allowed("k", limit=2, window_seconds=60)
+    now[0] = 1061.0
+    assert not await limiter.is_allowed("k", limit=2, window_seconds=60)
 
-    assert await redis.pttl("ratelimit:k") <= 1000
+
+async def test_attempts_are_allowed_again_once_they_leave_the_window(redis) -> None:
+    now = [1000.0]
+    limiter = RateLimiter(redis, clock=lambda: now[0])
+
+    for _ in range(3):
+        await limiter.is_allowed("k", limit=2, window_seconds=60)
+    now[0] = 1061.0
+
+    assert await limiter.is_allowed("k", limit=2, window_seconds=60)
 
 
 async def test_fails_open_when_redis_is_unavailable() -> None:
