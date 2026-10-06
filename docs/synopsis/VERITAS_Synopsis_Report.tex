@@ -126,152 +126,114 @@ UNIVERSITY OF PETROLEUM \& ENERGY STUDIES, DEHRADUN -- 248007, Uttarakhand\par}
 
 \end{titlepage}
 
-\section*{Abstract}
-\addcontentsline{toc}{section}{Abstract}
-
-Accounting-fraud screening still leans on two fixed-coefficient formulas from the 1960s and 1990s, the Altman Z-Score and the Beneish M-Score, which read only numeric ratios and ignore the disclosure language in every annual report. Published research shows that text carries independent signal, and recent work applies large language models (LLMs) to filings, but it remains unresolved whether \emph{structured LLM-derived signals add predictive value beyond financial ratios and conventional NLP} when evaluated strictly out of time against real regulatory enforcement outcomes.
-
-VERITAS is a research-first platform built to answer that question with a pre-specified, falsifiable protocol. It links SEC Accounting and Auditing Enforcement Releases (AAERs) to SEC EDGAR filings, builds a leakage-controlled matched firm-year benchmark, and compares financial, classical-NLP, embedding-NLP and LLM-signal models on a locked temporal test set using PR-AUC, Precision/Recall/Lift@K, calibration and cluster-bootstrap confidence intervals. A power simulation fixes in advance which effect sizes the study can and cannot detect, so a positive, inconclusive or negative result is each reportable as a legitimate finding. Every prediction is a versioned, evidence-backed \emph{risk signal for analyst investigation}, never a legal determination of fraud. The engineering foundation, a hardened containerised backend with authentication, monitoring, backups and 93 automated tests, is already complete.
-
-\medskip
-\noindent\textbf{Keywords:} accounting fraud, SEC AAER, financial-statement text, large language models, incremental predictive value, temporal evaluation, retrieval-augmented generation.
+% ---------------- PAGE 2: MENTOR PROGRESS RECORD ----------------
+\clearpage
+\thispagestyle{fancy}
+\begin{center}
+{\Large\bfseries\color{upesblue} Mentor Progress Record\par}
+\vspace{0.2cm}
+{\normalsize Project: \textbf{VERITAS} \quad$|$\quad Mentor: \textbf{Dr. Subhranil Das}\par}
+\end{center}
+\vspace{0.3cm}
+{\renewcommand{\arraystretch}{1.0}
+\begin{center}
+\begin{tabular}{|>{\centering\arraybackslash}p{1.0cm}|>{\centering\arraybackslash}p{2.6cm}|p{7.0cm}|>{\centering\arraybackslash}p{3.5cm}|}
+\hline
+\rule{0pt}{0.7cm}\textbf{S.No.} & \textbf{Date} & \centering\arraybackslash\textbf{Progress} & \textbf{Signature of Mentor} \\[0.25cm]
+\hline
+\rule{0pt}{1.45cm}1 & & & \\
+\hline
+\rule{0pt}{1.45cm}2 & & & \\
+\hline
+\rule{0pt}{1.45cm}3 & & & \\
+\hline
+\rule{0pt}{1.45cm}4 & & & \\
+\hline
+\rule{0pt}{1.45cm}5 & & & \\
+\hline
+\rule{0pt}{1.45cm}6 & & & \\
+\hline
+\rule{0pt}{1.45cm}7 & & & \\
+\hline
+\rule{0pt}{1.45cm}8 & & & \\
+\hline
+\rule{0pt}{1.45cm}9 & & & \\
+\hline
+\rule{0pt}{1.45cm}10 & & & \\
+\hline
+\rule{0pt}{1.45cm}11 & & & \\
+\hline
+\rule{0pt}{1.45cm}12 & & & \\
+\hline
+\end{tabular}
+\end{center}}
 
 \clearpage
 \setcounter{tocdepth}{1}
 \tableofcontents
 \clearpage
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+Accounting-fraud screening still relies on the fixed-coefficient Altman Z-Score and Beneish M-Score, which read only numeric ratios and ignore the disclosure language in every annual report. VERITAS tests whether \emph{structured LLM-derived signals add predictive value beyond financial ratios and conventional NLP}, evaluated strictly out of time against SEC Accounting and Auditing Enforcement Releases (AAERs). It builds a leakage-controlled, matched firm-year benchmark from AAER and EDGAR data and compares financial, NLP, LLM and fusion models on a locked temporal test set using PR-AUC, Lift@K, calibration and cluster-bootstrap intervals, with statistical power fixed in advance so that positive, inconclusive and negative results are all reportable. Every output is a versioned, evidence-backed \emph{risk signal for analyst triage}, never a legal finding of fraud. The containerised backend (authentication, monitoring, backups, 93 automated tests) is already complete.
+
+\noindent\textbf{Keywords:} accounting fraud, SEC AAER, large language models, temporal evaluation, retrieval-augmented generation.
 
 \section{Introduction}
+Fraud-screening formulas such as the Beneish M-Score \cite{beneish1999} and Altman Z-Score \cite{altman1968} use only accounting ratios, although text is known to carry independent signal \cite{cecchini2010text,larcker2012,purda2015}. Recent work applies LLM embeddings to MD\&A text \cite{ergun2025,nie2024}, but evaluation choices (class rarity, time splits, detection delay) change conclusions materially \cite{zavitsanos2021,karpoff2017}. VERITAS asks whether \emph{discrete, auditable} LLM signals beat financial ratios \emph{and} conventional NLP under a strict out-of-time evaluation against real enforcement outcomes.
 
-Financial-statement fraud detection has historically relied on fixed-coefficient numeric models, notably the Beneish M-Score \cite{beneish1999} and the Altman Z-Score \cite{altman1968}, that operate exclusively on structured accounting ratios and are never retrained. They cannot read the disclosure language present in every 10-K filing, even though prior research shows that textual signals carry independent predictive value for accounting misstatements \cite{cecchini2010text,larcker2012,purda2015}. Recent work applies large language models to filings, for example by tracking how LLM embeddings of the Management Discussion and Analysis (MD\&A) evolve over time \cite{ergun2025}, and surveys confirm the area is active \cite{nie2024}.
-
-What is still missing is a clean answer to a narrow question: under a strict, leakage-controlled, out-of-time evaluation against real regulatory enforcement outcomes (rather than weak proxy labels such as restatements), do \emph{discrete, auditable} LLM-extracted signals improve on financial ratios \emph{and} conventional NLP? Evaluation choices in this literature are known to change conclusions materially: the treatment of class rarity, the way data are split in time, and the long delay before misstatements are detected all affect reported performance \cite{zavitsanos2021,karpoff2017}.
-
-\textbf{VERITAS} (Verified Enforcement Risk Intelligence via Textual and Statistical Signals) is a fraud-risk prediction and investigation platform that fuses four signal families, namely classical financial ratios, classical NLP features, embedding-based NLP features and structured LLM-extracted signals, into a single calibrated risk score. Every score is accompanied by its supporting evidence, model version, dataset version and an explicit evaluation-basis statement, enforced structurally in the API rather than left to documentation alone.
-
-The project makes four contributions:
-\begin{enumerate}
-\item \textbf{A pre-specified benchmark protocol} for the incremental value of LLM signals, with a locked temporal test set, cluster-bootstrap intervals and a power analysis fixed before any model is trained.
-\item \textbf{Auditable LLM signals}: five discrete, schema-validated risk signals per filing rather than opaque embeddings, so each contribution can be ablated and inspected.
-\item \textbf{Evidence-cited investigation}: a retrieval-augmented layer that points an analyst to the disclosure passages behind a flag and refuses to answer when evidence is insufficient.
-\item \textbf{A reproducible, verified platform} that runs entirely on zero-cost, locally hosted infrastructure (FastAPI, PostgreSQL with pgvector, a local Ollama model) with no paid APIs.
-\end{enumerate}
+\textbf{Contributions:} (1) a pre-specified benchmark protocol with a locked test set and power analysis; (2) five schema-validated LLM risk signals per filing that can be individually ablated; (3) an evidence-citing retrieval layer that refuses when evidence is weak; (4) a reproducible platform on zero-cost local infrastructure (FastAPI, PostgreSQL + pgvector, Ollama).
 
 \section{Technical Concepts (Algorithms)}
-
-\subsection{Beneish M-Score}
-An eight-variable probit-derived score \cite{beneish1999} flagging likely earnings manipulation, applied exactly as published and never retrained (\textbf{Baseline A}):
+\textbf{Baseline A -- Beneish M-Score and Altman Z-Score}, applied as published, never retrained:
 \begin{align*}
-M ={}& -4.84 + 0.920\,\mathrm{DSRI} + 0.528\,\mathrm{GMI} + 0.404\,\mathrm{AQI} + 0.892\,\mathrm{SGI} \\
-& {} + 0.115\,\mathrm{DEPI} - 0.172\,\mathrm{SGAI} + 4.679\,\mathrm{TATA} - 0.327\,\mathrm{LVGI}
+M ={}& -4.84 + 0.920\,\mathrm{DSRI} + 0.528\,\mathrm{GMI} + 0.404\,\mathrm{AQI} + 0.892\,\mathrm{SGI} + 0.115\,\mathrm{DEPI} \\
+& {} - 0.172\,\mathrm{SGAI} + 4.679\,\mathrm{TATA} - 0.327\,\mathrm{LVGI}, \\
+Z ={}& 1.2X_1 + 1.4X_2 + 3.3X_3 + 0.6X_4 + 1.0X_5
 \end{align*}
-where the indices compare consecutive fiscal years (receivables, gross margin, asset quality, sales growth, depreciation, SG\&A, accruals to total assets, leverage).
-
-\subsection{Altman Z-Score}
-A discriminant model \cite{altman1968} combining five weighted ratios to estimate financial distress, also part of Baseline A:
-\begin{equation*}
-Z = 1.2\,X_1 + 1.4\,X_2 + 3.3\,X_3 + 0.6\,X_4 + 1.0\,X_5
-\end{equation*}
-with $X_1$ to $X_5$ being working capital, retained earnings, EBIT, market value of equity to liabilities, and sales, each scaled by total assets (or liabilities where noted).
-
-\subsection{Gradient-Boosted Trees (XGBoost / LightGBM)}
-A sequential ensemble learner \cite{chen2016xgboost} used as \textbf{Baseline B} (retrained, numeric-only) and as a candidate \textbf{fusion} algorithm, chosen for strong tabular performance under imbalance. Because positives are scarce, a regularised logistic regression is trained alongside it and the simpler model is preferred unless boosting shows a confidence-interval-supported gain on validation data.
-
-\subsection{Classical NLP Feature Extraction}
-TF-IDF and n-gram features, uncertainty and hedging word ratios from the Loughran--McDonald finance lexicon \cite{loughran2011}, readability indices (Gunning Fog), and cross-year textual similarity (cosine similarity of consecutive years' MD\&A, a boilerplate-drift indicator), all computed from MD\&A text available at the filing date.
-
-\subsection{Sentence Embeddings}
-Dense document vectors from \code{all-MiniLM-L6-v2} (384 dimensions) \cite{reimers2019}. They are used (i) as \emph{frozen} fusion features after dimensionality reduction fitted on training data only, and (ii) separately as live query vectors in RAG. These are two isolated code paths with no shared feature-generation function.
-
-\subsection{Retrieval-Augmented Generation (RAG)}
-A retrieval-augmented generation pipeline \cite{lewis2020}: pgvector similarity search and PostgreSQL full-text search merged by Reciprocal Rank Fusion \cite{cormack2009}, reranked by a cross-encoder, followed by grounded generation from a local LLM. A hard refusal path returns ``insufficient evidence'' when retrieval confidence is low. RAG is an investigation aid only and never feeds features, labels or evaluation.
-
-\subsection{Local LLM Structured Extraction}
-A locally hosted LLM, run at temperature zero with the model, prompt and schema versions frozen for the reported experiment, emits a fixed-schema JSON of five risk signals per filing: revenue recognition, related-party dealings, disclosure risk, defensive language, and cross-period inconsistency. Outputs are validated against the schema, retried on failure, and the extraction failure rate is tracked as a first-class metric.
-
-\subsection{Fusion Model}
-Concatenates financial, classical-NLP, embedding-NLP and LLM-signal features into one classifier. The raw score is converted to a calibrated risk score (Platt or isotonic calibration fitted on validation data only) and mapped to a tier using cutoffs frozen on validation data before the test set is touched.
-
-\subsection{Evaluation Algorithms}
-With $n_+$ positives among $n$ records, prevalence $\pi = n_+/n$, and $P_k$, $R_k$ precision and recall over the top-$k$ ranked records:
-\begin{align*}
-\text{PR-AUC (average precision)} &= \sum_k (R_k - R_{k-1})\,P_k, \\
-\text{Precision@}q\% &= \frac{\#\text{positives in top } q\%}{\#\text{records in top } q\%}, \qquad
-\text{Lift@}q\% = \frac{\text{Precision@}q\%}{\pi}, \\
-\text{Brier} &= \frac{1}{n}\sum_i (\hat p_i - y_i)^2, \qquad
-\text{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n}\,\bigl|\,\overline{y}(B_m) - \overline{\hat p}(B_m)\bigr|.
-\end{align*}
-PR-AUC is the primary metric because plain accuracy and ROC-AUC mislead under class imbalance \cite{saito2015}; calibration follows \cite{guo2017}. All metrics are reported with \emph{cluster} bootstrap confidence intervals, resampling companies rather than firm-years because a company's records are not independent.
+\begin{itemize}
+\item \textbf{Baseline B -- Gradient boosting} (XGBoost/LightGBM \cite{chen2016xgboost}) on numeric features, with a regularised logistic regression preferred unless boosting shows an interval-supported gain.
+\item \textbf{Classical NLP:} TF-IDF, Loughran--McDonald uncertainty ratios \cite{loughran2011}, Gunning Fog readability, year-on-year MD\&A similarity.
+\item \textbf{Embeddings:} \code{all-MiniLM-L6-v2} (384-d) \cite{reimers2019}, reduced on training data only.
+\item \textbf{LLM extraction:} a local model at temperature 0 emits a fixed JSON of five signals (revenue recognition, related parties, disclosure risk, defensive language, cross-period inconsistency); schema-validated, failure rate tracked.
+\item \textbf{Fusion:} all feature families in one classifier; Platt/isotonic calibration and tier cutoffs fitted on validation data only.
+\item \textbf{RAG:} pgvector + full-text search merged by Reciprocal Rank Fusion \cite{cormack2009}, cross-encoder rerank, grounded local generation \cite{lewis2020}; investigation aid only, never a model input.
+\item \textbf{Evaluation:} PR-AUC $=\sum_k (R_k-R_{k-1})P_k$ as primary metric \cite{saito2015}; Lift@$q\% = \text{Precision@}q\%/\pi$; Brier score and ECE \cite{guo2017}; company-level (cluster) bootstrap intervals.
+\end{itemize}
 
 \section{Motivation}
 \begin{itemize}
-\item Numeric-only formulas cannot use disclosure language, despite evidence that it carries independent signal.
-\item Much published fraud-ML work benchmarks against proxy labels such as restatements, or evaluates with random splits, rather than sparse and harder regulator-confirmed enforcement outcomes evaluated out of time.
-\item Recent LLM-in-finance systems typically use the model as an embedding source; a controlled, ablation-isolated study of \emph{discrete, auditable} LLM signals against enforcement-linked ground truth is, to our knowledge, not yet available.
-\item The incremental value of LLM signals is a genuinely open empirical question, and the study is designed so that any outcome, positive or negative, is informative.
-\item The work is directly relevant to regulatory analytics, audit risk-screening and RegTech/FinTech, where evidence-backed, versioned scores matter as much as accuracy.
-\item It demonstrates a rigorous, production-grade ML pipeline on zero-cost, local-first infrastructure.
+\item Numeric-only formulas ignore disclosure language despite evidence that it predicts misstatement.
+\item Most fraud-ML work uses proxy labels or random splits, not regulator-confirmed outcomes evaluated out of time.
+\item No controlled, ablation-isolated study of \emph{discrete} LLM signals against enforcement labels exists, to our knowledge.
+\item Directly relevant to regulatory analytics, audit and RegTech, where evidence-backed scores matter.
 \end{itemize}
 
 \section{Problem Statement}
-
-Traditional financial-risk measures such as the Beneish M-Score and the Altman Z-Score capture structured financial characteristics but cannot incorporate disclosure language. It remains insufficiently established whether modern LLM-derived semantic signals add \emph{incremental} predictive value beyond financial and conventional NLP features, particularly under a strict temporal split and against sparse, imbalanced SEC enforcement-linked labels.
-
-\begin{tcolorbox}[colback=lightgray,colframe=upesblue,boxrule=0.6pt,left=8pt,right=8pt,top=5pt,bottom=5pt,title={Research Question},coltitle=white,colbacktitle=upesblue]
-Do structured LLM-derived signals, added to financial and conventional NLP features, improve out-of-time prediction of SEC enforcement-linked accounting-misstatement events, compared with financial-only and NLP-only baselines?
+\begin{tcolorbox}[colback=lightgray,colframe=upesblue,boxrule=0.6pt,left=8pt,right=8pt,top=4pt,bottom=4pt,title={Research Question},coltitle=white,colbacktitle=upesblue]
+Do structured LLM-derived signals, added to financial and conventional NLP features, improve out-of-time prediction of SEC enforcement-linked accounting misstatements compared with financial-only and NLP-only baselines?
 \end{tcolorbox}
-
-\subsection{Pre-specified Hypothesis}
-Let $\Delta = \mathrm{PR\text{-}AUC}(\text{Fusion}) - \mathrm{PR\text{-}AUC}(\text{Financial + NLP})$ on the locked test set.
-\begin{itemize}
-\item $H_0$: $\Delta \le 0$ \quad (LLM signals add no incremental value).
-\item $H_1$: $\Delta > 0$ \quad (LLM signals add incremental value).
-\end{itemize}
-This is the \textbf{single primary comparison}. Two secondary comparisons (Financial + NLP versus Financial, and Financial + LLM versus Financial) are reported descriptively with Holm-adjusted intervals. The decision rule, the analysis plan and the split are fixed before any model is trained (Section~\ref{sec:risks}).
-
-\subsection{Scope}
-VERITAS estimates the \emph{statistical association} between a filing and historical enforcement-linked misstatements. It is a triage and prioritisation aid: it does not establish that fraud occurred, it does not replace audit judgement, and it makes no claim about the many undetected or unprosecuted cases (Section~\ref{sec:ethics}).
+With $\Delta = \mathrm{PR\text{-}AUC}(\text{Fusion}) - \mathrm{PR\text{-}AUC}(\text{Financial+NLP})$ on the locked test set: $H_0\!: \Delta \le 0$, $H_1\!: \Delta > 0$. This is the single primary comparison; secondary comparisons are reported with Holm-adjusted intervals. \textbf{Scope:} VERITAS measures statistical association for triage; it does not establish that fraud occurred.
 
 \section{Area of Application}
-\begin{enumerate}
-\item \textbf{Regulatory \& Enforcement Analytics} -- triage support for reviewing large filing volumes for AAER-style red flags.
-\item \textbf{External \& Internal Audit} -- pre-audit risk screening to prioritise deeper substantive testing.
-\item \textbf{FinTech Credit \& Counterparty Risk} -- an incremental red-flag layer on existing risk models.
-\item \textbf{Investment \& Equity Research} -- screening to flag disclosure-risk outliers ahead of due diligence.
-\item \textbf{RegTech / Compliance Monitoring} -- a continuous monitoring layer generalisable to other filing-analysis workflows.
-\item \textbf{Academic Benchmark Research} -- a reusable, versioned benchmark for incremental-value studies of LLM signals in financial-risk prediction.
-\end{enumerate}
+Regulatory and enforcement triage; external and internal audit risk screening; credit and counterparty risk; equity research due diligence; RegTech compliance monitoring; and academic benchmarking of LLM signals in financial-risk prediction.
 
 \section{Dataset and Input Format}
-
-\subsection{Ground-Truth Construction}
 \begin{center}
 \small
-\begin{tabular}{L{3.6cm}L{9.6cm}}
+\begin{tabular}{L{3.2cm}L{10.0cm}}
 \toprule
 \textbf{Element} & \textbf{Specification} \\
 \midrule
-Positive source & SEC Accounting and Auditing Enforcement Releases (AAER), via the Dechow et al.\ AAER dataset \cite{dechow2011,aaerdata} \\
-Negative source & SEC EDGAR Financial Statement Data Sets (XBRL) \cite{secfsds} \\
-Linking key & AAER $\rightarrow$ company $\rightarrow$ CIK $\rightarrow$ enforcement event $\rightarrow$ misstatement period $\rightarrow$ firm-year label \\
-Label definition & Fiscal year whose annual financial statements are named in an AAER as misstated \\
-Matching (controls) & Exact fiscal year and two-digit SIC; nearest neighbour on total assets; exchange where point-in-time listing data exist; controls exclude any company with an AAER-linked misstatement overlapping that year \\
-Coverage window & Primary benchmark: fiscal years 2009--2018 (final cut-off fixed by the lag analysis in Section~\ref{subsec:lag}) \\
-Planning size & 250--450 positive firm-years; controls at 1:20, giving roughly 5{,}000--9{,}500 records (confirmed at the Week~2 checkpoint) \\
+Positives & Fiscal years named as misstated in SEC AAERs, via the Dechow et al.\ dataset \cite{dechow2011,aaerdata}; fallback: public SEC AAER archive \cite{secaaer} \\
+Negatives & EDGAR Financial Statement Data Sets (XBRL) \cite{secfsds}, matched 1:20 on fiscal year, 2-digit SIC and size \\
+Window & FY 2009--2018; final cut-off chosen so $\ge$80\% of historical events are already enforced \\
+Planned size & 250--450 positives, $\approx$5{,}000--9{,}500 records (confirmed at Week~2) \\
+Input record & XBRL ratios + section-chunked MD\&A from the \emph{original} 10-K + label as of \code{data\_cutoff} \\
+Split & Temporal: train 2009--13, validate 2014--15, 1-year embargo, locked test 2017--18 \\
 \bottomrule
 \end{tabular}
 \end{center}
-
-The AAER dataset is a public research resource covering 4{,}278 AAERs and 1{,}816 firm misstatement events issued between 1982 and 2021, of which 1{,}087 events affect at least one annual or quarterly financial statement \cite{aaerdata}. Because these counts are spread over four decades, the number of positive firm-years in a ten-year window is a \emph{planning estimate} to be confirmed after linking, not a guarantee, and the study is sized and protected accordingly (Section~\ref{sec:risks}).
-
-\subsection{Data Access and Fallback}
-The dataset page indicates that the data are distributed through the dataset maintainers, so the access route (institutional access or a purchase) will be confirmed with the university library in Week~1. If it cannot be obtained, positives are built directly from the \emph{public} SEC AAER archive pages, which list every release by year with links to the source documents \cite{secaaer}, using semi-automated parsing with manual verification of a random sample. All EDGAR access follows the SEC fair-access policy: a declared User-Agent and no more than ten requests per second.
-
-\subsection{Data Validation (Mandatory Before Modelling)}
-Duplicate firm-years, conflicting labels, temporal leakage, control-group contamination, missing CIK values, impossible dates and overlapping events are all checked before any dataset version is used for training. Filings whose own text discloses an SEC investigation or enforcement action against the company are flagged and reported, because such text would leak the label. Every validation change produces a new immutable dataset version (\code{dataset\_v1}, \code{dataset\_v2}, \ldots); datasets are never edited in place.
-
-\subsection{Input Format and Temporal Split}
-Each record combines structured XBRL-derived ratios, section-aware chunked MD\&A text (with CIK, accession number, fiscal year and section metadata) from the \emph{original} 10-K, and a label attached only from information available as of the record's \code{data\_cutoff}. A strict \textbf{temporal} split is used, with a one-year embargo between splits, and the test set is locked and touched exactly once.
+Before modelling, every dataset version is checked for duplicates, conflicting labels, leakage, control contamination and filings that disclose the enforcement itself; versions are immutable (\code{dataset\_v1}, \code{v2}, \ldots). EDGAR access follows the SEC fair-access policy ($\le$10 requests/s).
 
 \begin{figure}[h!]
 \centering
@@ -289,103 +251,68 @@ Each record combines structured XBRL-derived ratios, section-aware chunked MD\&A
   \node[white,font=\scriptsize\bfseries] at (9,-0.25) {LOCKED TEST};
   \draw[dashed, gray] (10,-0.5) rectangle (13,0);
   \node[gray,font=\tiny] at (11.5,-0.25) {labels not yet mature};
-  \draw[{Stealth}-{Stealth}, thick, upesblue] (0,-1.35) -- (10,-1.35) node[midway,below,font=\tiny] {primary benchmark window (final cut-off set by the lag analysis)};
-  \draw[{Stealth}-{Stealth}, thick, gray] (10,-1.35) -- (13,-1.35) node[midway,below,font=\tiny,gray] {enforcement lag};
+  \draw[{Stealth}-{Stealth}, thick, upesblue] (0,-1.2) -- (10,-1.2) node[midway,below,font=\tiny] {primary benchmark window};
+  \draw[{Stealth}-{Stealth}, thick, gray] (10,-1.2) -- (13,-1.2) node[midway,below,font=\tiny,gray] {enforcement lag};
 \end{tikzpicture}
-\caption{\small Planned temporal split of fiscal years. A one-year embargo separates validation from the locked test set, and recent years are excluded from the primary benchmark because enforcement takes years to surface.}
+\caption{\small Temporal data split. A one-year embargo separates validation from the locked test set; 2019--2021 are excluded because enforcement takes years to surface.}
 \end{figure}
 
-\subsection{Label Maturity and Enforcement Lag}
-\label{subsec:lag}
-Enforcement follows the misstatement by years, so recent fiscal years contain few confirmed positives and hide many not-yet-detected frauds among their ``controls'' \cite{zavitsanos2021,karpoff2017}. VERITAS handles this explicitly: the empirical distribution of the delay between a misstatement period and its first AAER is estimated from the dataset, and the last fiscal year of the benchmark is chosen so that at least 80\% of historical events have already been enforced by the end of the data (2021). Results are also reported by test year to expose any maturity-driven drift.
-
 \section{Literature Review}
-
-\subsection{Foundational Models and Labels}
-\begin{itemize}
-\item \textbf{Beneish (1999)} and \textbf{Altman (1968)} -- fixed-coefficient, numeric-only formulas that are never retrained \cite{beneish1999,altman1968}.
-\item \textbf{Dechow, Ge, Larson and Sloan (2011)} -- constructed the AAER-based misstatement dataset, the standard academic ground truth for enforcement-linked misstatements \cite{dechow2011}.
-\item \textbf{Karpoff, Koester, Lee and Martin (2017)} -- show that findings depend on which misconduct database is used, motivating explicit label construction and validation \cite{karpoff2017}.
-\end{itemize}
-
-\subsection{Text-Based Detection}
-\begin{itemize}
-\item \textbf{Cecchini et al.\ (2010)} -- built finance-specific dictionaries from MD\&A text and showed they discriminate fraudulent from non-fraudulent firms \cite{cecchini2010text}; a companion study used only financial attributes with a financial kernel \cite{cecchini2010ms}.
-\item \textbf{Larcker and Zakolyukina (2012)} -- linguistic markers of deception in conference-call discussions \cite{larcker2012}.
-\item \textbf{Purda and Skillicorn (2015)} -- bag-of-words deception detection combined with accounting variables, a non-contextual tone proxy \cite{purda2015}.
-\end{itemize}
-
-\subsection{Machine Learning and Evaluation Practice}
-\begin{itemize}
-\item \textbf{Bao et al.\ (2020)} -- a machine-learning approach on AAER-labelled U.S.\ firms using raw financial data \cite{bao2020}.
-\item \textbf{Zavitsanos et al.\ (2021)} -- argue for realistic evaluation: focus on the rare misstatement class, split by time, and account for long detection delays \cite{zavitsanos2021}. VERITAS adopts all three principles.
-\end{itemize}
-
-\subsection{Language-Model Approaches (2024--2026)}
-\begin{itemize}
-\item \textbf{Ergun and Sefer (2025), DeepFraud} -- fuse time-evolving FinBERT, FinLlama and FinGPT embeddings of MD\&A paragraphs with word frequencies and financial ratios through an LSTM \cite{ergun2025}. The closest existing system to VERITAS.
-\item \textbf{Hajek, Novotny and Munk (2026)} -- topic-driven financial sentiment analysis of MD\&A using FinBERT embeddings and cost-sensitive learning \cite{hajek2026}.
-\item \textbf{Zhu, Wu, Chang and Li (2025)} -- textual risk-disclosure indicators built from SEC guidelines, applied to 41{,}343 U.S.\ annual reports \cite{zhu2025}.
-\item \textbf{Nie et al.\ (2024)} -- a survey of LLMs in finance \cite{nie2024}.
-\end{itemize}
-
-\subsection{Research Gap and Contribution}
-Recent systems show that combining text and financial features is promising, and most use language models as dense-embedding generators. To the best of our knowledge, none combines (i) discrete, auditable, schema-validated LLM signals, (ii) a pre-specified ablation protocol that isolates the LLM's contribution \emph{beyond conventional NLP}, with power stated in advance, and (iii) a retrieval layer that cites the disclosure passage behind a flag. VERITAS contributes exactly this combination, together with an honest evaluation gate that reports the result whichever way it falls.
-
-\section{Objectives}
-\begin{enumerate}
-\item \textbf{Build the ground-truth dataset} -- a matched, versioned firm-year benchmark from AAER and EDGAR data with full leakage and contamination validation.
-\item \textbf{Implement classical baselines} -- Beneish M-Score and Altman Z-Score (Baseline A) and a gradient-boosted numeric baseline (Baseline B).
-\item \textbf{Extract text-based signals} -- classical NLP, embedding-based NLP and local LLM-derived structured risk signals.
-\item \textbf{Build the fusion model} -- and test by ablation whether each signal family earns its place.
-\item \textbf{Evaluate rigorously} -- PR-AUC, Precision/Recall/Lift@K, calibration and cluster-bootstrap intervals on a locked temporal test set.
-\item \textbf{Expose a usable system} -- a prediction API and evidence-cited investigation feature, every prediction versioned and evidenced.
-\end{enumerate}
-
-\subsection{Success Criteria}
 \begin{center}
 \small
 \begin{tabular}{L{4.2cm}L{9.0cm}}
 \toprule
-\textbf{Objective} & \textbf{Measurable exit criterion} \\
+\textbf{Work} & \textbf{Relevance} \\
 \midrule
-Dataset & Versioned dataset passes the full validation suite; positive count and lag distribution reported \\
-Baselines & Baselines A and B produce scores for every test record \\
-LLM extraction & Schema-valid output for at least 95\% of filings; failure rate reported \\
-Evaluation & All metrics with cluster-bootstrap intervals regenerable from a run identifier \\
-Investigation & Refusal path verified; citations correct on the locked 20--30 query set \\
-Reproducibility & Whole pipeline reproducible from a clean clone \\
+Hajek et al.\ (2026) & FinBERT topic-driven MD\&A sentiment with cost-sensitive learning \cite{hajek2026} \\
+Ergun \& Sefer (2025) & LLM embeddings of MD\&A + ratios via LSTM; closest prior work \cite{ergun2025} \\
+Zhu et al.\ (2025) & Risk-disclosure indicators from SEC guidelines, 41{,}343 annual reports \cite{zhu2025} \\
+Nie et al.\ (2024) & Survey of LLMs in financial applications \cite{nie2024} \\
+Zavitsanos et al.\ (2021) & Realistic evaluation: rare class, time split, detection delay \cite{zavitsanos2021} \\
+Bao et al.\ (2020) & ML on raw financial data with AAER labels \cite{bao2020} \\
+Karpoff et al.\ (2017) & Results depend on the misconduct database used \cite{karpoff2017} \\
+Purda \& Skillicorn (2015) & Bag-of-words deception cues combined with accounting variables \cite{purda2015} \\
+Larcker \& Zakolyukina (2012) & Linguistic deception markers in conference calls \cite{larcker2012} \\
+Dechow et al.\ (2011) & AAER misstatement dataset; standard ground truth \cite{dechow2011} \\
+Cecchini et al.\ (2010) & MD\&A dictionaries separate fraud firms \cite{cecchini2010text,cecchini2010ms} \\
+Beneish (1999) & M-Score: fixed numeric manipulation formula; Baseline A \cite{beneish1999} \\
+Altman (1968) & Z-Score: fixed numeric distress formula; Baseline A \cite{altman1968} \\
 \bottomrule
 \end{tabular}
 \end{center}
+\textbf{Gap:} existing systems use LLMs as embedding generators. None combines discrete, auditable LLM signals, a pre-registered ablation isolating the LLM's value \emph{beyond} conventional NLP, and evidence-cited investigation.
+
+\section{Objectives}
+\begin{enumerate}
+\item Build a matched, versioned, leakage-validated AAER/EDGAR benchmark.
+\item Implement Baselines A (M-Score, Z-Score) and B (gradient boosting).
+\item Extract classical NLP, embedding and local-LLM signals ($\ge$95\% schema-valid).
+\item Build the fusion model and test each signal family by ablation.
+\item Evaluate on a locked temporal test set with cluster-bootstrap intervals.
+\item Expose a prediction API and evidence-cited investigation feature.
+\end{enumerate}
 
 \section{Methodology}
-
-\subsection{System Architecture}
 \begin{figure}[h!]
 \centering
 \begin{tikzpicture}[
-    node distance=0.55cm and 0.8cm,
+    node distance=0.45cm and 0.8cm,
     box/.style={rectangle, draw=upesblue, thick, rounded corners, fill=lightgray,
-                text width=3.1cm, align=center, minimum height=0.75cm, font=\scriptsize},
+                text width=3.1cm, align=center, minimum height=0.7cm, font=\scriptsize},
     layer/.style={rectangle, draw=upesblue, thick, fill=upesblue!10,
-                  text width=3.6cm, align=center, minimum height=0.7cm, font=\bfseries\scriptsize},
+                  text width=3.6cm, align=center, minimum height=0.6cm, font=\bfseries\scriptsize},
     arr/.style={-{Stealth[length=2.2mm]}, thick, upesblue}
 ]
 \node[layer] (data) {DATA LAYER};
 \node[layer, right=1.1cm of data] (model) {MODEL LAYER};
 \node[layer, right=1.1cm of model] (serve) {SERVING LAYER};
-
 \node[box, below=of data] (edgar) {EDGAR + AAER ingestion};
 \node[box, below=of edgar] (pg) {PostgreSQL + pgvector};
-
 \node[box, below=of model] (fin) {Financial baselines (M-Score, Z-Score, GBM)};
 \node[box, below=of fin] (nlp) {Classical + embedding NLP + LLM signals};
 \node[box, below=of nlp, fill=upesblue!20] (fusion) {Fusion model $\rightarrow$ Risk score + tier};
-
 \node[box, below=of serve] (api) {FastAPI + JWT auth};
 \node[box, below=of api] (pred) {Prediction API + RAG investigation};
-
 \draw[arr] (edgar) -- (pg);
 \draw[arr] (fin) -- (nlp);
 \draw[arr] (nlp) -- (fusion);
@@ -393,148 +320,61 @@ Reproducibility & Whole pipeline reproducible from a clean clone \\
 \draw[arr] (pg.east) -- ++(0.35,0) |- (fin.west);
 \draw[arr] (fusion.east) -- ++(0.35,0) |- (pred.west);
 \end{tikzpicture}
-\caption{\small VERITAS three-layer architecture: data $\rightarrow$ model $\rightarrow$ serving.}
+\caption{\small VERITAS architecture: data $\rightarrow$ model $\rightarrow$ serving.}
 \end{figure}
-
-\textbf{Data flow:} filing $\rightarrow$ parsed sections $\rightarrow$ financial + classical-NLP + embedding-NLP + LLM features $\rightarrow$ fusion model $\rightarrow$ calibrated score $\rightarrow$ risk tier $\rightarrow$ versioned, evidence-backed response.
-
-\subsection{Prediction Contract}
-Every response must include all nine fields below; none is optional. If \code{evaluation\_basis} cannot be rendered, the prediction is not returned. The score is labelled a ``risk score'', never a probability, unless calibration is demonstrated.
-\begin{center}
-\small
-\begin{tabular}{L{6.3cm}L{7.5cm}}
-\toprule
-\textbf{Field} & \textbf{Meaning} \\
-\midrule
-\code{risk\_score}, \code{risk\_tier} & Calibrated score and its low / elevated / high tier \\
-\code{model\_version} & Frozen model, prompt and schema versions used \\
-\code{feature\_version} & Feature-pipeline version \\
-\code{dataset\_version} & Immutable training dataset version \\
-\code{evaluation\_basis} & Statement that the score reflects historical association with SEC AAER-linked misstatements and is not a determination of fraud \\
-\code{top\_contributing\_signals} & Signals driving the score, with direction and weight \\
-\code{prediction\_timestamp}, \code{data\_cutoff} & When the score was produced and the latest data it may use \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\subsection{Model Comparison}
-\begin{center}
-\small
-\begin{tabular}{L{6.2cm}L{4.2cm}}
-\toprule
-\textbf{Model} & \textbf{Information used} \\
-\midrule
-Beneish M-Score / Altman Z-Score (Baseline A) & Accounting \\
-Numeric ML, gradient boosting (Baseline B) & Accounting \\
-Classical NLP / Embedding NLP & Text \\
-LLM signals & LLM-extracted \\
-Numeric + NLP; Numeric + LLM & Multimodal \\
-\textbf{Full VERITAS (fusion)} & \textbf{Financial + NLP + LLM} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\subsection{Evaluation Design and Analysis Plan}
 \begin{itemize}
-\item \textbf{Split:} temporal (never random), one-year embargo between splits, locked test set touched once. Model development uses rolling-origin (expanding-window) evaluation on training and validation years only.
-\item \textbf{Primary metric:} PR-AUC, preferred over accuracy or ROC-AUC under class imbalance \cite{saito2015}.
-\item \textbf{Ranking metrics:} Precision, Recall and Lift at 1\%, 5\% and 10\%.
-\item \textbf{Calibration:} Brier score and expected calibration error \cite{guo2017}; without demonstrated calibration the interface shows ``Risk Score'' and never ``probability''.
-\item \textbf{Uncertainty:} company-level (cluster) bootstrap confidence intervals on every metric; paired bootstrap for model differences; no ``better model'' claim from a point estimate alone.
-\item \textbf{Incremental value:} Numeric $\rightarrow$ +NLP $\rightarrow$ +LLM $\rightarrow$ full fusion, with $\Delta$PR-AUC and $\Delta$Lift@K and intervals. The primary comparison is fixed as Fusion versus Financial + NLP.
-\item \textbf{Ablation and failure analysis:} performance drop when each family is removed; false-positive and false-negative breakdown by year, industry and misstatement mechanism, with small categories reported with their sample sizes.
-\item \textbf{Thresholds:} risk-tier cutoffs are selected on validation data, frozen, and only then confirmed on the test set. The test set is never used for tuning, model selection or prompt selection.
-\end{itemize}
-
-\subsection{Leakage Controls}
-\begin{itemize}
-\item Feature generation receives an explicit \code{data\_cutoff} and cannot read later data; this is enforced in code and covered by tests, not only documented.
-\item The prediction pipeline and the RAG pipeline read the same filings but share no feature-generation function, so post-cutoff information cannot enter a prediction that is evaluated as if made earlier.
-\item Only original 10-K filings are used; amended filings and filings that disclose the enforcement action itself are excluded or flagged.
-\item Scalers, embedding reducers, calibrators and thresholds are fitted on training or validation data only.
+\item \textbf{Prediction contract:} every response carries risk score and tier, model/feature/dataset versions, top contributing signals, timestamp, \code{data\_cutoff} and an \code{evaluation\_basis} statement; without the latter, no prediction is returned.
+\item \textbf{Incremental ladder:} Numeric $\rightarrow$ +NLP $\rightarrow$ +LLM $\rightarrow$ Fusion, reporting $\Delta$PR-AUC and $\Delta$Lift@K with paired-bootstrap intervals; no claim from point estimates alone.
+\item \textbf{Ablation and failure analysis} by year, industry and misstatement mechanism.
+\item \textbf{Leakage controls:} \code{data\_cutoff} enforced in code and tests; prediction and RAG paths share no feature code; original 10-Ks only; all scalers, reducers, calibrators and thresholds fitted on train/validation only; test set touched once.
 \end{itemize}
 
 \section{Reference Software Model}
-
-\subsection{Technology Stack}
 \begin{center}
 \small
-\begin{tabular}{L{3.2cm}L{10.0cm}}
+\begin{tabular}{L{3.0cm}L{10.2cm}}
 \toprule
 \textbf{Layer} & \textbf{Technology} \\
 \midrule
-Backend & Python, FastAPI, Pydantic, SQLAlchemy 2.x, Alembic \\
-Database & PostgreSQL + pgvector (single instance) \\
-Job queue & Redis + arq (ingestion and extraction batch jobs only) \\
-ML & scikit-learn, XGBoost/LightGBM, sentence-transformers \\
-LLM / RAG & Ollama (local); full-text search + cross-encoder rerank \\
-Frontend & React, TypeScript, Vite, Tailwind, TanStack Query, Recharts \\
-Infrastructure & Docker Compose, Caddy (TLS), GitHub Actions, Git \\
-Observability & Prometheus, Alertmanager, OpenTelemetry tracing \\
+Backend & Python, FastAPI, Pydantic, SQLAlchemy 2.x, Alembic; Redis + arq for batch jobs \\
+Data / ML & PostgreSQL + pgvector; scikit-learn, XGBoost/LightGBM, sentence-transformers \\
+LLM / RAG & Ollama (local), full-text search, cross-encoder rerank \\
+Frontend & React, TypeScript, Vite, Tailwind, Recharts (6 pages) \\
+Ops & Docker Compose, Caddy (TLS), GitHub Actions, Prometheus, OpenTelemetry \\
 \bottomrule
 \end{tabular}
 \end{center}
+Auth and health endpoints are live; prediction, risk-history, investigation and evaluation-run endpoints are planned. Lineage (\code{dataset $\rightarrow$ feature $\rightarrow$ model $\rightarrow$ evaluation\_run}) is stored in a versioned registry so any metric can be regenerated from its run ID.
 
-\subsection{API Surface}
+\section{Steps and Timeline}
 \begin{center}
 \small
-\begin{tabular}{L{7.0cm}L{4.6cm}L{1.6cm}}
+\begin{tabular}{L{1.3cm}L{4.6cm}L{5.4cm}L{1.7cm}}
 \toprule
-\textbf{Endpoint} & \textbf{Purpose} & \textbf{Status} \\
+\textbf{Weeks} & \textbf{Step} & \textbf{Exit criterion} & \textbf{Status} \\
 \midrule
-\code{POST /auth/login} & Issue access and refresh tokens & Done \\
-\code{POST /auth/refresh} & Rotate token pair & Done \\
-\code{POST /auth/logout} & Revoke session & Done \\
-\code{GET /system/health} & Readiness of dependencies & Done \\
-\code{POST /predictions/filings/\{id\}} & Generate a prediction & Planned \\
-\code{GET /predictions/\{id\}} & Retrieve a stored prediction & Planned \\
-\code{GET /companies/\{id\}/risk-history} & Company risk history & Planned \\
-\code{POST /investigate/\{id\}/ask} & RAG investigation query & Planned \\
-\code{GET /evaluation/runs} & Evaluation-run history & Planned \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\subsection{MLOps and Frontend}
-Model lineage: \code{dataset\_version $\rightarrow$ feature\_version $\rightarrow$ experiment\_id $\rightarrow$ model\_version $\rightarrow$ evaluation\_run $\rightarrow$ registry\_row}, implemented as a versioned \code{model\_registry} table plus one JSON run manifest per evaluation, so any reported metric can be regenerated from its run identifier. The six-page frontend covers login, dashboard, company profile, filing and prediction detail with the investigation panel, a research page (model comparison, ablation, failure analysis) and a system-health page.
-
-\section{Steps}
-\begin{enumerate}
-\item \textbf{Infrastructure setup} -- Docker Compose, authentication, hardware check, LLM model selection documented in \code{MODEL\_CARD.md}. \emph{(Complete, model pilot pending.)}
-\item \textbf{Ground-truth construction} -- EDGAR and AAER ingestion, firm-year matching, leakage and contamination validation.
-\item \textbf{Financial baselines} -- Beneish and Altman (Baseline A); gradient-boosted numeric baseline (Baseline B).
-\item \textbf{Text signal extraction} -- classical NLP features and embedding vectors from MD\&A text.
-\item \textbf{LLM structured extraction} -- fixed five-field JSON risk signals via a local model; track the extraction failure rate.
-\item \textbf{Fusion model and evaluation gate} -- full locked-set evaluation; no further work until the gate resolves.
-\item \textbf{Prediction API} -- expose the fusion model with the full prediction contract and a minimal model registry.
-\item \textbf{Investigation feature} -- retrieval and generation with a hard refusal path, evaluated on 20--30 locked queries.
-\item \textbf{Frontend} -- six-page React and TypeScript application wired end to end.
-\item \textbf{Hardening and documentation} -- CI, security review, README, model card, evaluation and methodology documents.
-\end{enumerate}
-
-\section{Timeline}
-
-\begin{center}
-\small
-\begin{tabular}{L{1.3cm}L{4.1cm}L{5.6cm}L{1.9cm}}
-\toprule
-\textbf{Weeks} & \textbf{Focus} & \textbf{Exit criterion} & \textbf{Status} \\
-\midrule
-1--2 & Infrastructure, auth, hardware check & Stack runs; login works; model card written & Done* \\
-2--4 & Ground-truth build & Dataset versioned; validation suite passing & Next \\
-4--6 & Financial baselines & Baselines A and B score the locked set & -- \\
-6--8 & Classical + embedding NLP & Feature pipeline tested for edge cases & -- \\
-8--10 & Local LLM extraction & Success rate measured; schema validated & -- \\
+1--2 & Infrastructure, auth, hardware check & Stack runs; model card written & Done \\
+2--4 & Ground-truth build & Dataset versioned; validation passing & Next \\
+4--6 & Financial baselines (A, B) & Score every locked-set record & -- \\
+6--8 & Classical + embedding NLP & Feature pipeline tested & -- \\
+8--10 & Local LLM extraction & Success rate measured & -- \\
 10--11 & Fusion + evaluation & \textbf{Research gate}: real results & -- \\
-11--12 & Prediction API & Full prediction contract returned & -- \\
-12--13 & Investigation feature & Refusal path and citations verified & -- \\
-13--15 & Frontend (6 pages) & End-to-end flow working & -- \\
-15--16 & CI, docs, hardening & Reproducible from a clean clone & Partly done \\
+11--13 & Prediction API + RAG & Contract returned; refusal verified & -- \\
+13--15 & Frontend & End-to-end flow working & -- \\
+15--16 & CI, docs, hardening & Reproducible from clean clone & Partly \\
 \bottomrule
 \end{tabular}
 \end{center}
-\footnotesize *The local-LLM selection pilot (20 examples) is scheduled with Week~2--4 work, once real filings are available.
-\normalsize
+If the schedule slips, frontend scope is cut before any evaluation work.
+
+\subsection{Phase Summary}
+\begin{itemize}
+\item \textbf{Weeks 1--2, Infrastructure (done):} containerised stack, authentication, monitoring, backups and hardware baseline; local-LLM pilot moves to Weeks 2--4 once real filings exist.
+\item \textbf{Weeks 2--4, Ground truth:} link AAERs to EDGAR by CIK, build matched controls, run the validation suite, and confirm the positive count and enforcement-lag cut-off (Week~2 checkpoint).
+\item \textbf{Weeks 4--10, Signals:} Baselines A and B, then classical and embedding NLP features, then local-LLM extraction as an overnight batch job.
+\item \textbf{Weeks 10--11, Research gate:} train fusion, run ablations and evaluate once on the locked test set; no downstream work starts until results are recorded.
+\item \textbf{Weeks 11--16, Product and hardening:} prediction API, RAG investigation with refusal path, six-page frontend, CI and documentation.
+\end{itemize}
 
 \begin{figure}[h!]
 \centering
@@ -543,153 +383,83 @@ Model lineage: \code{dataset\_version $\rightarrow$ feature\_version $\rightarro
     \def\nweeks{16}
     \foreach \w in {0,...,\nweeks}{ \draw[gray!30] (\w,0) -- (\w,-\nrows); }
     \foreach \w in {1,...,\nweeks}{ \node[font=\tiny] at (\w-0.5,0.35) {\w}; }
+    \node[font=\tiny\bfseries] at (\nweeks/2,0.95) {Week};
     \foreach \r in {0,...,\nrows}{ \draw[gray!30] (0,-\r) -- (\nweeks,-\r); }
     \draw[thick] (0,0) rectangle (\nweeks,-\nrows);
-    \newcommand{\ganttrow}[4]{%
+    \newcommand{\ganttrow}[5]{%
         \pgfmathsetmacro{\rowy}{-#1-0.8}
         \node[anchor=east, font=\tiny] at (-0.15,\rowy+0.3) {#2};
-        \draw[fill=upesblue, draw=upesblue!70!black] (#3,\rowy) rectangle (#4,\rowy+0.6);
+        \draw[fill=#5, draw=upesblue!70!black] (#3,\rowy) rectangle (#4,\rowy+0.6);
     }
-    \ganttrow{0}{Infrastructure}{1}{2}
-    \ganttrow{1}{Ground Truth}{2}{4}
-    \ganttrow{2}{Financial ML}{4}{6}
-    \ganttrow{3}{NLP Signals}{6}{8}
-    \ganttrow{4}{LLM Signals}{8}{10}
-    \ganttrow{5}{Fusion + Eval Gate}{10}{11}
-    \ganttrow{6}{Prediction API}{11}{12}
-    \ganttrow{7}{RAG + Frontend}{12}{15}
-    \ganttrow{8}{Hardening + Docs}{15}{16}
+    \ganttrow{0}{Infrastructure}{0}{2}{softgreen!60!green}
+    \ganttrow{1}{Ground Truth}{1}{4}{upesblue}
+    \ganttrow{2}{Financial Baselines}{3}{6}{upesblue}
+    \ganttrow{3}{NLP Signals}{5}{8}{upesblue}
+    \ganttrow{4}{LLM Signals}{7}{10}{upesblue}
+    \ganttrow{5}{Fusion + Eval Gate}{9}{11}{orange}
+    \ganttrow{6}{Prediction API + RAG}{10}{13}{upesblue}
+    \ganttrow{7}{Frontend}{12}{15}{upesblue}
+    \ganttrow{8}{Hardening + Docs}{14}{16}{upesblue!50}
+    \draw[red, dashed, thick] (2,0.1) -- (2,-\nrows-0.1) node[below, font=\tiny, red] {today};
 \end{tikzpicture}
-\caption{\small 16-week critical-path schedule; Weeks 10--11 is the falsifiability gate. If the schedule slips, frontend scope is reduced before any evaluation work is cut.}
+\caption{\small 16-week Gantt chart. Green: complete; orange: research gate (Weeks 10--11); dashed line: current position.}
 \end{figure}
 
 \section{Feasibility, Risks and Mitigation}
 \label{sec:risks}
-
-The principal risks to the project, and how the design already answers each of them, are summarised below.
-
 \begin{center}
 \small
-\begin{tabular}{L{3.2cm}L{4.8cm}L{5.0cm}}
+\begin{tabular}{L{3.0cm}L{10.2cm}}
 \toprule
-\textbf{Risk} & \textbf{Why it matters} & \textbf{Mitigation} \\
+\textbf{Risk} & \textbf{Mitigation} \\
 \midrule
-Positive-class size & 1{,}087 events over 40 years; a ten-year window may yield only a few hundred positives & Week~2 data checkpoint; fall back to quarterly (10-Q) granularity using the dataset's quarterly flags; power stated in advance \\
-Enforcement lag & Recent years are right-censored, biasing labels and the test set & Lag analysis chooses the last benchmark year; per-year reporting; embargo \\
-Data access & Dataset distribution route not yet confirmed & Confirm in Week~1; public SEC AAER archive as a verified fallback \\
-LLM compute & CPU-only hardware; long filings & Measured pilot, section retrieval, restricted extraction plan (below) \\
-Leakage & Any leakage invalidates every result & Cut-off enforced in code, split-fit transforms, code-path isolation, tests \\
-Overfitting & Few positives, many features & Regularised baseline preferred; dimensionality reduction; family ablation \\
-Point-in-time matching & Historical exchange data are hard to obtain & Match on year, SIC and size; report exchange matching only where available \\
+Few positives & Week~2 checkpoint; fall back to quarterly (10-Q) granularity; power stated in advance \\
+Enforcement lag & Lag analysis sets the last benchmark year; per-year reporting; embargo \\
+Data access & Confirm with library in Week~1; public SEC AAER archive as fallback \\
+LLM compute & CPU-only (i3-10110U, 16~GB); $\approx$150~s/filing assumed, so extract all positives + 5 matched controls ($\approx$90~h overnight batch) \\
+Leakage / overfitting & Cut-off enforced in code; split-fit transforms; regularised baseline; family ablation \\
 \bottomrule
 \end{tabular}
 \end{center}
-
-\subsection{Statistical Power: What the Study Can Detect}
-With few positives in the test years, small improvements cannot be distinguished from noise. We quantified this by simulation rather than assumption. Scores for a baseline and a fusion model were drawn from a binormal model calibrated to a baseline PR-AUC of about 0.17 at a 1:20 ratio; a paired bootstrap test of $\Delta$PR-AUC was applied to 120 simulated test sets per setting (script: \code{ml/experiments/power\_simulation.py}).
-
-\begin{center}
-\small
-\begin{tabular}{L{2.4cm}L{2.4cm}L{4.0cm}L{4.4cm}}
-\toprule
-\textbf{Test positives} & \textbf{Test controls} & \textbf{PR-AUC 95\% CI half-width} & \textbf{Detectable $\Delta$PR-AUC (about 80\% power)} \\
-\midrule
-60 & 1{,}200 & $\pm 0.074$ & $\approx 0.11$ \\
-100 & 2{,}000 & $\pm 0.057$ & $\approx 0.08$ \\
-150 & 3{,}000 & $\pm 0.048$ & $\approx 0.06$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-These figures are an \emph{upper bound} on power because the simulation ignores model-fitting noise. The consequence is stated openly: a true gain below roughly 0.06--0.10 PR-AUC (a 35--65\% relative improvement over the baseline) is unlikely to be detected. The study therefore commits in advance to interpreting effect sizes with intervals rather than p-values, and to the three-way outcome table in Section~\ref{sec:outcomes}. Rolling-origin evaluation and quarterly granularity, where available, increase the number of evaluated positives.
-
-\subsection{LLM Compute Plan}
-The hardware check on the development machine (Intel Core i3-10110U, 2 cores and 4 threads, 15.85~GB RAM, integrated graphics, no CUDA) confirms CPU-only inference. Under the planning assumption of roughly 3{,}000 retrieved tokens per filing, 25 tokens per second of prompt processing and 5 tokens per second of generation for a small local model, extraction takes on the order of 150 seconds per filing:
-\begin{center}
-\small
-\begin{tabular}{L{5.6cm}cc}
-\toprule
-\textbf{Plan} & \textbf{Filings} & \textbf{Approx.\ batch time} \\
-\midrule
-All firm-years (about 7{,}350) & 7{,}350 & $\approx$ 300 hours \\
-All positives + 5 matched controls each & $\approx$ 2{,}100 & $\approx$ 90 hours \\
-\bottomrule
-\end{tabular}
-\end{center}
-These rates are assumptions, not measurements, and will be replaced by the measured throughput of the Week~2--4 pilot. If full extraction exceeds the compute budget, extraction is restricted to all positives plus a stratified control subsample, with identical composition for every compared model and metrics re-weighted to the population prevalence. Extraction runs as an overnight batch job, which is acceptable because predictions are not latency-critical.
+\textbf{Statistical power} (simulated, baseline PR-AUC $\approx$0.17, 1:20): with 60 / 100 / 150 test positives the detectable $\Delta$PR-AUC at $\approx$80\% power is about 0.11 / 0.08 / 0.06. Smaller true gains are unlikely to be detected; results are therefore reported as effect sizes with intervals.
 
 \section{Progress to Date}
-
-Week~1--2 (infrastructure) is complete and has been verified end to end, not only written.
-\begin{center}
-\small
-\begin{tabular}{L{3.6cm}L{9.6cm}}
-\toprule
-\textbf{Area} & \textbf{Delivered and verified} \\
-\midrule
-Reproducible stack & Docker Compose stack (PostgreSQL + pgvector, Redis, API, worker, TLS reverse proxy) started and health-checked; migrations run automatically \\
-Authentication & JWT access tokens (15 minutes); rotating refresh tokens with replay detection; immediate logout revocation; login rate limiting \\
-Security & Non-root read-only containers, isolated data network, Redis password, hash-locked dependencies, pinned images, vulnerability scans clean \\
-Operations & Liveness and readiness checks, Prometheus metrics with alert rules, request tracing, automated backups with a verified restore \\
-Quality & 93 automated tests at 97\% coverage on a real PostgreSQL database; lint, type and migration-drift checks; 17-step end-to-end smoke test \\
-Hardware baseline & CPU-only environment measured and documented in the model card \\
-\bottomrule
-\end{tabular}
-\end{center}
-The continuous-integration workflow is defined and every step has been executed locally in a clean Linux environment; its first hosted run awaits publication of the repository. No modelling results exist yet, and none are claimed.
+Weeks 1--2 are complete and verified: Docker Compose stack (PostgreSQL + pgvector, Redis, API, worker, TLS proxy); JWT auth with rotating refresh tokens, revocation and rate limiting; non-root read-only containers and clean vulnerability scans; health checks, Prometheus alerts, tracing and verified backup restore; \textbf{93 tests at 97\% coverage}; hardware baseline documented. No modelling results exist yet, and none are claimed.
 
 \section{Team and Responsibilities}
-
 \begin{center}
 \small
-\begin{tabular}{L{3.0cm}L{6.4cm}L{3.6cm}}
+\begin{tabular}{L{3.2cm}L{6.6cm}L{3.2cm}}
 \toprule
 \textbf{Workstream} & \textbf{Scope} & \textbf{Lead} \\
 \midrule
-Data \& ground truth & EDGAR/AAER ingestion, matching, validation, dataset versioning & Vedant Goyal \\
-Features \& baselines & M-Score, Z-Score, numeric ML, classical and embedding NLP & Dhiren Batra \\
-LLM \& investigation & Local LLM extraction, RAG retrieval and generation, refusal path & Rishabh Matta \\
-Platform \& evaluation & API, model registry, evaluation framework, frontend, CI & Mudit Rana \\
+Data \& ground truth & Ingestion, matching, validation, versioning & Vedant Goyal \\
+Features \& baselines & M/Z-Score, numeric ML, NLP features & Dhiren Batra \\
+LLM \& investigation & LLM extraction, RAG, refusal path & Rishabh Matta \\
+Platform \& evaluation & API, registry, evaluation, frontend, CI & Mudit Rana \\
 \bottomrule
 \end{tabular}
 \end{center}
-Leads own delivery; all members review the evaluation protocol, and every reported metric must be regenerable by any member from a run identifier.
 
-\section{Expected Outcomes and Deliverables}
+\section{Expected Outcomes}
 \label{sec:outcomes}
-
-\begin{itemize}
-\item A versioned, documented, leakage-validated benchmark and its validation report.
-\item A comparison of financial, NLP, LLM and fusion models with intervals, ablations and failure analysis.
-\item A working prediction API and evidence-cited investigation feature carrying the full prediction contract.
-\item A reproducible repository with model card, evaluation report, research-methodology document and CI.
-\end{itemize}
-
-Each possible finding is reportable, which is what makes the gate honest:
+Deliverables: a validated, versioned benchmark; a financial vs.\ NLP vs.\ LLM vs.\ fusion comparison with intervals and ablations; a working prediction API with evidence-cited investigation; and a reproducible repository with model card and evaluation report. Every result is reportable:
 \begin{center}
 \small
-\begin{tabular}{L{4.6cm}L{4.4cm}L{4.0cm}}
+\begin{tabular}{L{5.0cm}L{4.2cm}L{3.8cm}}
 \toprule
-\textbf{Result on the locked test set} & \textbf{Interpretation} & \textbf{Action} \\
+\textbf{Locked-test result} & \textbf{Interpretation} & \textbf{Action} \\
 \midrule
-Lower bound of the $\Delta$PR-AUC interval is above 0 & LLM signals add measurable value & Productise with confidence \\
-Interval includes 0 and is wide & Inconclusive at this sample size & Report effect size and power; extend data if possible \\
-Fusion does no better than Financial + NLP & No incremental value found & Report as a negative finding; simplify the product \\
+$\Delta$PR-AUC interval lower bound $>0$ & LLM signals add value & Productise \\
+Interval includes 0, wide & Inconclusive & Report power; extend data \\
+Fusion $\le$ Financial + NLP & No incremental value & Report negative finding \\
 \bottomrule
 \end{tabular}
 \end{center}
-Failed and negative experiments are archived, never deleted.
 
 \section{Ethical Considerations and Limitations}
 \label{sec:ethics}
-
-\begin{itemize}
-\item \textbf{Not a legal determination.} A score is a statistical association with historical enforcement outcomes and is always presented with its evidence, versions and evaluation basis.
-\item \textbf{Selection bias.} AAER cases are a biased sample of fraud: large, investigated and provable. The model learns what regulators have pursued, not all fraud, and may under-flag types of misconduct that are rarely prosecuted.
-\item \textbf{Harm from false positives.} A flag on a real company can cause reputational harm. Outputs are for analyst triage, carry a stated evaluation basis, and are never published as accusations.
-\item \textbf{Data.} Only public filings are used; no personal data are collected. EDGAR access follows the SEC fair-access policy.
-\item \textbf{Limitations.} U.S.\ listed companies only; XBRL coverage restricts the window to 2009 onward; MD\&A extraction quality varies across filings; local-LLM output depends on the model and prompt, which are frozen and versioned; results may not generalise to other jurisdictions or filing types.
-\end{itemize}
+Scores are statistical associations for analyst triage, never accusations, and always carry their evidence and evaluation basis. AAER cases over-represent large, provable, prosecuted frauds, so the model learns what regulators pursue. Only public filings are used; no personal data. Scope is limited to U.S.\ listed firms from 2009 onward, and LLM output depends on the frozen model and prompt.
 
 \begin{thebibliography}{99}
 \setlength{\itemsep}{1pt}
