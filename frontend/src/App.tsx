@@ -31,6 +31,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>("analyze");
   const [current, setCurrent] = useState<Draft>({});
   const [previous, setPrevious] = useState<Draft>({});
+  const [ratios, setRatios] = useState<Draft>({});
   const [mda, setMda] = useState("");
   const [problems, setProblems] = useState<Problems>({ fields: {} });
   const [status, setStatus] = useState<Status>("idle");
@@ -55,15 +56,15 @@ export default function App() {
 
   const loading = status === "loading" || comparing !== null;
 
-  const edit = (scope: "current" | "previous", key: string, value: string) => {
-    (scope === "current" ? setCurrent : setPrevious)((d) => ({ ...d, [key]: value }));
+  const edit = (scope: "current" | "previous" | "ratio", key: string, value: string) => {
+    (scope === "current" ? setCurrent : scope === "previous" ? setPrevious : setRatios)((d) => ({ ...d, [key]: value }));
     setActive(null);
     setProblems((p) => ({ ...p, fields: Object.fromEntries(Object.entries(p.fields).filter(([k]) => k !== `${scope}.${key}`)) }));
   };
 
-  const analyze = async (cur: Draft, prev: Draft, text: string) => {
+  const analyze = async (cur: Draft, prev: Draft, text: string, rat: Draft) => {
     if (loading) return;
-    const found = validate(cur, prev, text);
+    const found = validate(cur, prev, text, rat);
     setProblems(found);
     if (hasProblems(found)) {
       setStatus("idle");
@@ -73,7 +74,7 @@ export default function App() {
     setStatus("loading");
     setError(null);
     try {
-      setResult(await predict(buildRequest(cur, prev, text)));
+      setResult(await predict(buildRequest(cur, prev, text, rat)));
       setStatus("success");
       setTimeout(() => resultRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" }), 50);
     } catch (e) {
@@ -86,9 +87,10 @@ export default function App() {
   const pick = (c: DemoCompany) => {
     setCurrent(c.current);
     setPrevious(c.previous);
+    setRatios(c.ratios);
     setMda(c.mdaText);
     setActive(c);
-    void analyze(c.current, c.previous, c.mdaText);
+    void analyze(c.current, c.previous, c.mdaText, c.ratios);
   };
 
   const compareAll = async () => {
@@ -99,7 +101,7 @@ export default function App() {
     try {
       for (const [i, c] of demos.entries()) {
         setComparing(`Analyzing ${i + 1}/${demos.length}...`);
-        out.push({ id: c.id, name: c.name, result: await predict(buildRequest(c.current, c.previous, c.mdaText)) });
+        out.push({ id: c.id, name: c.name, result: await predict(buildRequest(c.current, c.previous, c.mdaText, c.ratios)) });
       }
       setRows(out);
     } catch (e) {
@@ -162,7 +164,7 @@ export default function App() {
 
             <div className="grid gap-5 lg:grid-cols-12">
               <div className="lg:col-span-7">
-                <FinancialForm current={current} previous={previous} problems={problems} onChange={edit} disabled={loading} />
+                <FinancialForm current={current} previous={previous} ratios={ratios} problems={problems} onChange={edit} disabled={loading} />
               </div>
               <div className="lg:col-span-5">
                 <MdaInput
@@ -179,7 +181,7 @@ export default function App() {
             </div>
 
             <div className="flex flex-wrap items-center gap-4">
-              <button type="button" onClick={() => void analyze(current, previous, mda)} disabled={loading}
+              <button type="button" onClick={() => void analyze(current, previous, mda, ratios)} disabled={loading}
                 className="rounded-xl bg-indigo-600 px-8 py-3.5 text-base font-bold tracking-wide text-white shadow-md shadow-indigo-900/40 transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60">
                 ANALYZE FRAUD RISK
               </button>

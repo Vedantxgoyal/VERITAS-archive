@@ -168,7 +168,7 @@ def test_demos_are_fictional_inputs_only_and_all_score(client):
     for co in d["companies"]:
         assert {"id", "name", "description", "financial_features", "mda_text"} <= set(co) and "synthetic" in co["name"]
         assert not any("score" in k or "risk" in k for k in co)
-        body = {k: co[k] for k in ("financial_features", "previous_year_features", "mda_text")}
+        body = {k: co[k] for k in ("financial_features", "previous_year_features", "mda_text", "supplied_ratios") if k in co}
         assert client.post("/predict", json=body).status_code == 200
 
 
@@ -224,6 +224,19 @@ def test_real_model_demo_runs_and_is_deterministic(real_client):
     assert a.status_code == 200 and same(a, b)
     r = a.json()
     assert r["model_version"] == "veritas-fusion-v1" and r["top_text_signals"] and r["top_financial_factors"]
+
+
+@real
+def test_real_model_scores_the_high_band_examples_high_and_the_ordinary_ones_lower(real_client):
+    companies = real_client.get("/demos").json()["companies"]
+    assert len(companies) >= 15
+    levels = {}
+    for co in companies:
+        body = {k: co[k] for k in ("financial_features", "previous_year_features", "mda_text", "supplied_ratios") if k in co}
+        levels[co["id"]] = real_client.post("/predict", json=body).json()["risk_level"]
+    high_band = [i for i in levels if i.startswith("high-")]
+    assert len(high_band) >= 5 and sum(levels[i] == "High" for i in high_band) >= 4
+    assert {levels[i] for i in levels if not i.startswith("high-")} <= {"Low", "Medium"}
 
 
 @real

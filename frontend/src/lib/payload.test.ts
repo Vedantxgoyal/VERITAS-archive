@@ -13,6 +13,12 @@ describe("payload", () => {
     expect(buildRequest({ at: "10" }, { at: "9" }, "x").previous_year_features).toEqual({ at: 9 });
   });
 
+  it("sends supplied ratios only when some are given and flags bad ones", () => {
+    expect(buildRequest({ at: "10" }, {}, "x").supplied_ratios).toBeUndefined();
+    expect(buildRequest({ at: "10" }, {}, "x", { dch_rec: "0.2", soft_assets: "" }).supplied_ratios).toEqual({ dch_rec: 0.2 });
+    expect(validate({ at: "5" }, {}, TEXT, { dch_rec: "x" }).fields["ratio.dch_rec"]).toBe("Enter a number");
+  });
+
   it("round-trips demo items through the form", () => {
     expect(parseItems(toDraft({ at: 905.3, sale: 812.6 }))).toEqual({ at: 905.3, sale: 812.6 });
   });

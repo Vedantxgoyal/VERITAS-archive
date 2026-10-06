@@ -1,10 +1,11 @@
-import { FIELD_GROUPS, type Draft, type Problems } from "@/lib/payload";
+import { FIELD_GROUPS, RATIO_FIELDS, type Draft, type Problems } from "@/lib/payload";
 
 interface Props {
   current: Draft;
   previous: Draft;
+  ratios: Draft;
   problems: Problems;
-  onChange: (scope: "current" | "previous", key: string, value: string) => void;
+  onChange: (scope: "current" | "previous" | "ratio", key: string, value: string) => void;
   disabled: boolean;
 }
 
@@ -29,7 +30,7 @@ function Cell({ id, value, error, onChange, disabled, label }: { id: string; val
   );
 }
 
-export default function FinancialForm({ current, previous, problems, onChange, disabled }: Props) {
+export default function FinancialForm({ current, previous, ratios, problems, onChange, disabled }: Props) {
   return (
     <section className="rounded-2xl border border-slate-800 bg-slate-900 shadow-lg shadow-black/20" aria-labelledby="fin-title">
       <header className="border-b border-slate-800 px-6 py-4">
@@ -76,6 +77,27 @@ export default function FinancialForm({ current, previous, problems, onChange, d
             </table>
           </details>
         ))}
+        <details className="group px-6 py-2.5" open={Object.keys(ratios).length > 0}>
+          <summary className="cursor-pointer select-none py-1 text-sm font-semibold text-slate-300">Pre-computed ratios (optional)</summary>
+          <p className="mb-1 text-xs text-slate-400">
+            Ratios the model uses that need data beyond the items above. Blank ones are replaced by training medians; some examples fill these in.
+          </p>
+          <table className="mt-1 w-full text-sm">
+            <tbody>
+              {RATIO_FIELDS.map((f) => (
+                <tr key={f.key} className="align-top">
+                  <td className="w-3/4 py-1 pr-2">
+                    <label htmlFor={`ratio-${f.key}`} className="text-slate-300">{f.label}</label>
+                    <span className="ml-1 font-mono text-xs text-slate-500">{f.key}</span>
+                  </td>
+                  <td className="w-1/4 py-1">
+                    <Cell id={`ratio-${f.key}`} label={`${f.label} (ratio)`} value={ratios[f.key] ?? ""} error={problems.fields[`ratio.${f.key}`]} disabled={disabled} onChange={(v) => onChange("ratio", f.key, v)} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
       </div>
     </section>
   );

@@ -1,3 +1,4 @@
+import { fmtPct } from "@/lib/format";
 import type { ReactNode } from "react";
 import type { PredictResponse } from "@/lib/types";
 import Gauge from "./Gauge";
@@ -27,10 +28,10 @@ function ModelCard({ name, score, pct, note }: { name: string; score: number; pc
         <span className="font-mono text-xs text-slate-400">score {score.toFixed(2)}</span>
       </div>
       <p className="mt-2 text-3xl font-bold tabular-nums text-slate-100">
-        {pct.toFixed(0)}
+        {fmtPct(pct)}
         <span className="ml-1 text-sm font-medium text-slate-400">th percentile</span>
       </p>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-700" role="img" aria-label={`${name} percentile ${pct.toFixed(0)}`}>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-700" role="img" aria-label={`${name} percentile ${fmtPct(pct)}`}>
         <div className={`h-full rounded-full ${MODEL_COLOR[name]}`} style={{ width: `${Math.max(2, Math.min(100, pct))}%` }} />
       </div>
       <p className="mt-2 text-xs text-slate-400">{note}</p>
@@ -83,7 +84,7 @@ export default function ResultsDashboard({ r, company }: { r: PredictResponse; c
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Rank among training-period firm-years</p>
                 <p className={`text-5xl font-bold tabular-nums ${lvl.text}`} data-testid="fusion-percentile">
-                  {r.fusion_percentile.toFixed(0)}
+                  {fmtPct(r.fusion_percentile)}
                   <span className="ml-1 text-xl font-medium text-slate-400">th percentile</span>
                 </p>
               </div>

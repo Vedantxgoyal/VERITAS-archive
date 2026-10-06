@@ -79,6 +79,56 @@ PROFILES = [
          at0=96000, g=0.05, at_g=0.07, s_at=0.52, gm=(0.30, 0.31), nm=(0.058, 0.061), dso=(61, 58), dio=(66, 63), lev=(0.74, 0.72), cash=0.05, ppe=0.62,
          std=0.05, ltd=0.30, act=0.38, re=0.22, csho=1250.0, px=42.0,
          themes=dict(sales="steady", margin="costs", recv="normal", inv="normal", liq="adequate", acct="none", legal="regulatory", outlook="moderate")),
+    dict(id="high-serial-acquirer", name="Redwater Acquisition Holdings", tags=["high-risk band", "very large", "acquisitions", "restated"],
+         desc="High-band illustration: very large serial acquirer with surging receivables, restated prior periods and an SEC information request.",
+         at0=64000, g=0.52, at_g=0.66, s_at=0.58, gm=(0.27, 0.31), nm=(0.071, 0.064), dso=(96, 62), dio=(88, 63), lev=(0.83, 0.64), cash=0.03, ppe=0.40,
+         std=0.07, ltd=0.38, act=0.30, re=0.07, csho=880.0, px=51.0,
+         ratios=dict(dch_rec=0.20, dch_inv=0.14, soft_assets=0.85, ch_rsst=0.9, ch_cs=1.5),
+         themes=dict(sales="acquisition", margin="mix", recv="acquired", inv="build", liq="stretched", acct="purchase", legal="inquiry", outlook="integration"),
+         extra="Acquisitions. During the year the Company completed several business acquisitions with an aggregate purchase price of approximately $2.4 billion, financed "
+               "through our revolving credit facility and the issuance of additional shares. The acquisitions contributed increased sales, but at a lower margin, and the "
+               "expansion of our platforms required substantial investment. Diluted earnings per share and net income reflect an extraordinary charge related to the "
+               "acquisitions. Restatement. In connection with a review by the SEC, the Company restated its financial statements for prior periods to correct the timing of "
+               "revenue and certain derivative transactions. The restated results are incorporated herein by reference, and the Company has received a request from the SEC "
+               "for additional information."),
+    dict(id="high-receivables-surge", name="Crestline Global Services", tags=["high-risk band", "very large", "receivables surge", "revenue policy"],
+         desc="High-band illustration: large services group whose receivables and accruals jumped after a change in revenue recognition.",
+         at0=41000, g=0.38, at_g=0.44, s_at=0.66, gm=(0.38, 0.34), nm=(0.121, 0.070), dso=(121, 66), dio=(40, 31), lev=(0.79, 0.65), cash=0.025, ppe=0.22,
+         std=0.06, ltd=0.30, act=0.52, re=0.09, csho=640.0, px=39.0,
+         ratios=dict(dch_rec=0.24, dch_inv=0.10, soft_assets=0.90, ch_rsst=1.1, ch_cs=2.5),
+         themes=dict(sales="rapid", margin="improving", recv="extended", inv="normal", liq="stretched", acct="revenue_policy", legal="inquiry", outlook="confident"),
+         extra="Revenue Recognition. During the year management changed the timing of revenue recognition for certain long-term contracts and recorded increased sales and "
+               "earnings per share as a result. Receivables increased by approximately $1.1 billion, and the Company extended its revolving credit and credit facility to fund "
+               "working capital. Prior periods were restated for the change, and the results are incorporated herein by reference. The SEC has requested information about "
+               "the contracts, and a class action has been filed on behalf of shareholders."),
+    dict(id="high-healthcare-roll-up", name="Ironbridge Healthcare Systems", tags=["high-risk band", "large", "acquisitions", "class action"],
+         desc="High-band illustration: mid-large healthcare roll-up with fast growth through acquisitions, higher leverage and shareholder litigation.",
+         at0=19500, g=0.44, at_g=0.58, s_at=0.72, gm=(0.30, 0.34), nm=(0.066, 0.058), dso=(104, 72), dio=(34, 28), lev=(0.80, 0.62), cash=0.03, ppe=0.30,
+         std=0.06, ltd=0.36, act=0.34, re=0.06, csho=410.0, px=36.0,
+         ratios=dict(dch_rec=0.19, dch_inv=0.13, soft_assets=0.84, ch_rsst=0.85, ch_cs=1.2),
+         themes=dict(sales="acquisition", margin="pressure", recv="acquired", inv="build", liq="stretched", acct="purchase", legal="inquiry", outlook="integration"),
+         extra="Growth Through Acquisitions. The acquisitions completed during the year, including business acquisitions in three new markets, increased sales by approximately "
+               "$3.2 billion. The expansion of our platforms and the integration of the acquisitions resulted in a lower margin. We funded the acquisitions through the "
+               "revolving credit facility and the issuance of shares, and net interest expense increased. A class action has been filed against the Company; the Company "
+               "has also been asked by the SEC to provide documents, and certain prior-period results may be restated."),
+    dict(id="high-telecom-expansion", name="Tidewater Telecom Expansion", tags=["high-risk band", "very large", "expansion", "leverage"],
+         desc="High-band illustration: very large telecom builder expanding networks on borrowed money, with accrual changes and restated results.",
+         at0=82000, g=0.33, at_g=0.48, s_at=0.41, gm=(0.52, 0.55), nm=(0.052, 0.084), dso=(98, 66), dio=(52, 38), lev=(0.88, 0.74), cash=0.02, ppe=0.95,
+         std=0.08, ltd=0.50, act=0.17, re=0.04, csho=1900.0, px=28.0,
+         ratios=dict(dch_rec=0.30, dch_inv=0.22, soft_assets=0.95, ch_rsst=1.3, ch_cs=5.0),
+         themes=dict(sales="rapid", margin="pressure", recv="extended", inv="build", liq="stretched", acct="revenue_policy", legal="inquiry", outlook="confident"),
+         extra="Expansion. The expansion of our network platforms required capital expenditures of approximately $9 billion, financed under our revolving credit facility and "
+               "the issuance of additional debt and shares. Net interest expense increased, and the Company is not in compliance with certain terms of its credit facility. "
+               "Growth in increased sales and earnings per share was affected by the timing of certain transactions, which the Company restated; the restated results "
+               "and derivative disclosures are incorporated herein by reference, and the SEC has requested additional information."),
+    dict(id="high-mid-size-distributor", name="Foxhall Industrial Distribution", tags=["high-risk band", "mid-size", "receivables growth"],
+         desc="High-band illustration: mid-size distributor (about $4 billion of assets); the elevated receivables and soft-asset ratios still reach High, a little below the largest firms.",
+         at0=3200, g=0.31, at_g=0.40, s_at=0.95, gm=(0.22, 0.25), nm=(0.058, 0.044), dso=(94, 60), dio=(96, 66), lev=(0.76, 0.62), cash=0.03, ppe=0.25,
+         std=0.08, ltd=0.26, act=0.62, re=0.08, csho=95.0, px=22.0,
+         ratios=dict(dch_rec=0.18, dch_inv=0.12, soft_assets=0.80, ch_rsst=0.7, ch_cs=1.0),
+         themes=dict(sales="rapid", margin="improving", recv="extended", inv="build", liq="stretched", acct="estimates", legal="ordinary", outlook="confident"),
+         extra="Acquisitions and Credit Facility. We completed two business acquisitions during the year, which increased sales, and drew on our revolving credit facility to fund "
+               "them. Receivables and inventories grew faster than sales."),
     dict(id="micro-cap-startup", name="Pinecone Wireless Micro", tags=["micro-cap", "very small", "thin disclosure"],
          desc="Very small company with tiny assets, thin margins and short, cautious disclosure.",
          at0=4.2, g=0.18, at_g=0.10, s_at=1.10, gm=(0.27, 0.29), nm=(-0.021, -0.006), dso=(64, 52), dio=(70, 61), lev=(0.69, 0.61), cash=0.05, ppe=0.30,
@@ -225,10 +275,17 @@ def build() -> dict:
     for p in PROFILES:
         cur, prev = year(p, 0), year(p, 1)
         text = compose(p, cur, prev)
-        companies.append({"id": p["id"], "name": p["name"] + " (synthetic)", "description": p["desc"], "tags": p["tags"],
-                          "financial_features": cur, "previous_year_features": prev, "mda_text": text})
-    return {"disclaimer": "All thirteen companies are fictional and synthetic: inputs only. They are not real firms, not accusations, and not labelled as "
-                          "fraud or non-fraud. Every score shown in the application is computed live by the trained models.",
+        if p.get("extra"):
+            text += "\n\n" + p["extra"]
+        entry = {"id": p["id"], "name": p["name"] + " (synthetic)", "description": p["desc"], "tags": p["tags"],
+                 "financial_features": cur, "previous_year_features": prev, "mda_text": text}
+        if p.get("ratios"):
+            entry["supplied_ratios"] = p["ratios"]
+        companies.append(entry)
+    return {"disclaimer": "All companies are fictional and synthetic: inputs only. They are not real firms, not accusations, and not labelled as "
+                          "fraud or non-fraud. The high-risk-band examples were built to contain the signals the models weight most (receivables and accrual growth, "
+                          "size, acquisition and restatement language) to show what the models react to; they do not imply that a real filing like this is fraudulent. "
+                          "Every score shown in the application is computed live by the trained models.",
             "companies": companies}
 
 

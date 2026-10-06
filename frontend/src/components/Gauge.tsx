@@ -1,3 +1,4 @@
+import { fmtPct } from "@/lib/format";
 const CX = 150;
 const CY = 140;
 const R = 110;
@@ -25,7 +26,7 @@ export default function Gauge({ percentile, level }: { percentile: number; level
   const [nx, ny] = point(p, R - 22);
   const [mx, my] = point(p, R);
   return (
-    <svg viewBox="0 0 300 175" className="w-full max-w-xs" role="img" aria-label={`Risk gauge: ${p.toFixed(0)}th percentile, ${level} risk`}>
+    <svg viewBox="0 0 300 175" className="w-full max-w-xs" role="img" aria-label={`Risk gauge: ${fmtPct(p)}th percentile, ${level} risk`}>
       {BANDS.map((b) => (
         <path key={b.name} d={arc(b.from + 0.4, b.to - 0.4)} fill="none" stroke={b.color} strokeWidth="16" strokeLinecap="butt" />
       ))}
