@@ -3,3 +3,7 @@
 *.png binary
 *.pdf binary
 *.pptx binary
+
+# Research artifacts whose SHA-256 hashes are pinned by the experiment contract: store bytes exactly.
+ml/dataset/manifests/*.json -text
+ml/evaluation/results/** -text
