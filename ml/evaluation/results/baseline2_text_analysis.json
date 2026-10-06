@@ -1,0 +1,389 @@
+{
+  "population": "text",
+  "n_boot": 2000,
+  "identical_rows": true,
+  "baseline": "baseline1",
+  "note": "intervals are unadjusted; the Holm family is applied when all comparisons exist",
+  "splits": {
+    "test": {
+      "pr_auc": {
+        "n_boot": 2000,
+        "skipped_resamples": 0,
+        "clusters": 5095,
+        "models": {
+          "baseline2_nlp": {
+            "estimate": 0.0179848323625078,
+            "ci95": [
+              0.012334747430633562,
+              0.028168650373266924
+            ]
+          },
+          "baseline1": {
+            "estimate": 0.017418931685429143,
+            "ci95": [
+              0.011753134280853238,
+              0.0282560023857527
+            ]
+          },
+          "b0_altman_z": {
+            "estimate": 0.0066233532829604175,
+            "ci95": [
+              0.005171292197533647,
+              0.008421349253705128
+            ]
+          }
+        },
+        "versus_baseline": {
+          "baseline": "baseline1",
+          "baseline2_nlp": {
+            "delta": 0.0005659006770786582,
+            "ci95": [
+              -0.00741459938889668,
+              0.007464703989221321
+            ],
+            "share_not_positive": 0.4235
+          },
+          "b0_altman_z": {
+            "delta": -0.010795578402468725,
+            "ci95": [
+              -0.021279541630040255,
+              -0.005834210960476188
+            ],
+            "share_not_positive": 1.0
+          }
+        }
+      },
+      "roc_auc": {
+        "n_boot": 2000,
+        "skipped_resamples": 0,
+        "clusters": 5095,
+        "models": {
+          "baseline2_nlp": {
+            "estimate": 0.6525452810533043,
+            "ci95": [
+              0.5843308080245864,
+              0.7162163249974753
+            ]
+          },
+          "baseline1": {
+            "estimate": 0.65933240538908,
+            "ci95": [
+              0.5968893998666804,
+              0.7189061336964258
+            ]
+          },
+          "b0_altman_z": {
+            "estimate": 0.37825240083690065,
+            "ci95": [
+              0.3248365706677469,
+              0.4337323261702239
+            ]
+          }
+        },
+        "versus_baseline": {
+          "baseline": "baseline1",
+          "baseline2_nlp": {
+            "delta": -0.006787124335775663,
+            "ci95": [
+              -0.05842333855050133,
+              0.04736453076996847
+            ],
+            "share_not_positive": 0.6165
+          },
+          "b0_altman_z": {
+            "delta": -0.28108000455217935,
+            "ci95": [
+              -0.35174035448425595,
+              -0.2092333658175698
+            ],
+            "share_not_positive": 1.0
+          }
+        }
+      },
+      "precision_at_5pct": {
+        "n_boot": 2000,
+        "skipped_resamples": 0,
+        "clusters": 5095,
+        "models": {
+          "baseline2_nlp": {
+            "estimate": 0.022613065326633167,
+            "ci95": [
+              0.011449655132328438,
+              0.03652508091899841
+            ]
+          },
+          "baseline1": {
+            "estimate": 0.02763819095477387,
+            "ci95": [
+              0.012610340479192938,
+              0.04568673043556781
+            ]
+          },
+          "b0_altman_z": {
+            "estimate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "versus_baseline": {
+          "baseline": "baseline1",
+          "baseline2_nlp": {
+            "delta": -0.0050251256281407045,
+            "ci95": [
+              -0.0201765447667087,
+              0.010215808838074004
+            ],
+            "share_not_positive": 0.7245
+          },
+          "b0_altman_z": {
+            "delta": -0.02763819095477387,
+            "ci95": [
+              -0.04568673043556782,
+              -0.012610340479192938
+            ],
+            "share_not_positive": 1.0
+          }
+        }
+      },
+      "lift_at_5pct": {
+        "n_boot": 2000,
+        "skipped_resamples": 0,
+        "clusters": 5095,
+        "models": {
+          "baseline2_nlp": {
+            "estimate": 2.479795529370993,
+            "ci95": [
+              1.3948047348708428,
+              3.8393598675285485
+            ]
+          },
+          "baseline1": {
+            "estimate": 3.030861202564547,
+            "ci95": [
+              1.5075244086943655,
+              4.7591081087401
+            ]
+          },
+          "b0_altman_z": {
+            "estimate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "versus_baseline": {
+          "baseline": "baseline1",
+          "baseline2_nlp": {
+            "delta": -0.5510656731935542,
+            "ci95": [
+              -2.204474812866727,
+              1.1588044334646093
+            ],
+            "share_not_positive": 0.7245
+          },
+          "b0_altman_z": {
+            "delta": -3.030861202564547,
+            "ci95": [
+              -4.759108108740101,
+              -1.5075244086943673
+            ],
+            "share_not_positive": 1.0
+          }
+        }
+      }
+    },
+    "late": {
+      "pr_auc": {
+        "n_boot": 2000,
+        "skipped_resamples": 0,
+        "clusters": 4247,
+        "models": {
+          "baseline2_nlp": {
+            "estimate": 0.007658382796459623,
+            "ci95": [
+              0.004384456997111051,
+              0.01654181862851395
+            ]
+          },
+          "baseline1": {
+            "estimate": 0.011826230452429662,
+            "ci95": [
+              0.00544452741892965,
+              0.029510882504689022
+            ]
+          },
+          "b0_altman_z": {
+            "estimate": 0.004619273187927568,
+            "ci95": [
+              0.0029346172957103846,
+              0.0070042726914434465
+            ]
+          }
+        },
+        "versus_baseline": {
+          "baseline": "baseline1",
+          "baseline2_nlp": {
+            "delta": -0.004167847655970038,
+            "ci95": [
+              -0.016737750013570328,
+              0.002147532360201328
+            ],
+            "share_not_positive": 0.907
+          },
+          "b0_altman_z": {
+            "delta": -0.007206957264502094,
+            "ci95": [
+              -0.02386535446956982,
+              -0.001610512704543215
+            ],
+            "share_not_positive": 0.9955
+          }
+        }
+      },
+      "roc_auc": {
+        "n_boot": 2000,
+        "skipped_resamples": 0,
+        "clusters": 4247,
+        "models": {
+          "baseline2_nlp": {
+            "estimate": 0.611927705577525,
+            "ci95": [
+              0.5246872429254045,
+              0.6966010857732302
+            ]
+          },
+          "baseline1": {
+            "estimate": 0.6643280499090713,
+            "ci95": [
+              0.5595833858946544,
+              0.7600298405183593
+            ]
+          },
+          "b0_altman_z": {
+            "estimate": 0.46336916636420467,
+            "ci95": [
+              0.38180520262207124,
+              0.5318756953045016
+            ]
+          }
+        },
+        "versus_baseline": {
+          "baseline": "baseline1",
+          "baseline2_nlp": {
+            "delta": -0.05240034433154639,
+            "ci95": [
+              -0.138622851960063,
+              0.03166436452999864
+            ],
+            "share_not_positive": 0.9065
+          },
+          "b0_altman_z": {
+            "delta": -0.20095888354486668,
+            "ci95": [
+              -0.3029157298861081,
+              -0.0912020383711688
+            ],
+            "share_not_positive": 0.9985
+          }
+        }
+      },
+      "precision_at_5pct": {
+        "n_boot": 2000,
+        "skipped_resamples": 0,
+        "clusters": 4247,
+        "models": {
+          "baseline2_nlp": {
+            "estimate": 0.008,
+            "ci95": [
+              0.0,
+              0.018109564645940154
+            ]
+          },
+          "baseline1": {
+            "estimate": 0.018,
+            "ci95": [
+              0.002020100195503421,
+              0.04183266932270916
+            ]
+          },
+          "b0_altman_z": {
+            "estimate": 0.002,
+            "ci95": [
+              0.0,
+              0.006048387096774193
+            ]
+          }
+        },
+        "versus_baseline": {
+          "baseline": "baseline1",
+          "baseline2_nlp": {
+            "delta": -0.009999999999999998,
+            "ci95": [
+              -0.029822558671873146,
+              0.002
+            ],
+            "share_not_positive": 0.9635
+          },
+          "b0_altman_z": {
+            "delta": -0.016,
+            "ci95": [
+              -0.0398406374501992,
+              0.0
+            ],
+            "share_not_positive": 0.984
+          }
+        }
+      },
+      "lift_at_5pct": {
+        "n_boot": 2000,
+        "skipped_resamples": 0,
+        "clusters": 4247,
+        "models": {
+          "baseline2_nlp": {
+            "estimate": 1.5067169811320755,
+            "ci95": [
+              0.0,
+              3.328
+            ]
+          },
+          "baseline1": {
+            "estimate": 3.3901132075471696,
+            "ci95": [
+              0.6046679273888204,
+              6.986718445638842
+            ]
+          },
+          "b0_altman_z": {
+            "estimate": 0.3766792452830189,
+            "ci95": [
+              0.0,
+              1.3623647110528156
+            ]
+          }
+        },
+        "versus_baseline": {
+          "baseline": "baseline1",
+          "baseline2_nlp": {
+            "delta": -1.883396226415094,
+            "ci95": [
+              -5.089366300436088,
+              0.41633556308027136
+            ],
+            "share_not_positive": 0.9635
+          },
+          "b0_altman_z": {
+            "delta": -3.0134339622641506,
+            "ci95": [
+              -6.662743125419182,
+              0.0
+            ],
+            "share_not_positive": 0.984
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "splits_version": "splits_v1",
+  "protocol": {
+    "file": "EXPERIMENT_PROTOCOL.md",
+    "version": "1.0",
+    "sha256": "f539b27593142169fc706db1905e36cee7284b760a3dd90e4a67133cf4687a89"
+  },
+  "created_at": "2026-10-06T12:05:43+00:00",
+  "inputs": {
+    "dataset_manifest": {
+      "file": "dataset_v1.json",
+      "sha256": "e58baaaeb7e7aa2fb3cde3094560dbb41a35c87d4812ed75e52a13c13f504e19",
+      "dataset_version": "dataset_v1"
+    },
+    "firm_year_flags_csv_gz": "d5fcd117687a7e6285bc0ddc107ccdea77ddfdb4cb903cb2a6ec463e89704917",
+    "financial_csv": {
+      "sha256": "ed4cefd9db2a23d0a13911d9f482fc755d3dcf6c9be0bc051af95ddcae5b286f",
+      "matches_dataset_manifest": true
+    }
+  },
+  "code_sha256": {
+    "split_assignment.py": "916d4a2058633bb76bc4a4243b2573274ea6311a816365b8d57e81f147a56104",
+    "test_split_assignment.py": "1c6dad44d370e116f9c2971f92f3835e6748ffc8ff58f29fb1072a2b67c63de8",
+    "common.py": "80dbaafbd8d63ce878ab1df44c3a2b80e7d75d56c6e6c75a873c0bf522888935"
+  },
+  "output": {
+    "file": "splits_v1.csv.gz",
+    "sha256": "22b3f252a92823601d3c091f22ae6d986b68e8561a45bc8d645b9072af96d9c1",
+    "rows": 126403,
+    "columns": [
+      "gvkey",
+      "fyear",
+      "split",
+      "eligible_text",
+      "label",
+      "event_id",
+      "event_periods",
+      "purge",
+      "purge_reason",
+      "in_fit_tuning",
+      "in_fit_final"
+    ]
+  },
+  "rules": {
+    "periods": {
+      "train": [
+        1994,
+        2001
+      ],
+      "validation": [
+        2002,
+        2003
+      ],
+      "test": [
+        2004,
+        2008
+      ],
+      "late": [
+        2009,
+        2011
+      ]
+    },
+    "excluded": "FY2012-FY2014 (excluded_immature): immature labels, never fitted or scored",
+    "event": "(gvkey, p_aaer); periods taken from every FY1994+ positive firm-year, text-eligible or not",
+    "purge": "train positives whose event reaches validation, test or late; validation positives whose event reaches test or late",
+    "never_purged": "negatives, test, late, excluded",
+    "fit_sets": {
+      "tuning": "train and not purged (scored on validation)",
+      "final": "train and validation and not purged (scored once on test and late)"
+    },
+    "populations": "financial = all rows; text = eligible_text rows; purge flag identical per row"
+  },
+  "counts": {
+    "financial": {
+      "train": {
+        "rows": 52106,
+        "positives": 416,
+        "purged_positives": 145
+      },
+      "validation": {
+        "rows": 12048,
+        "positives": 146,
+        "purged_positives": 73
+      },
+      "test": {
+        "rows": 29185,
+        "positives": 192,
+        "purged_positives": 0
+      },
+      "late": {
+        "rows": 16160,
+        "positives": 78,
+        "purged_positives": 0
+      },
+      "excluded_immature": {
+        "rows": 16904,
+        "positives": 34,
+        "purged_positives": 0
+      },
+      "fit_tuning": {
+        "rows": 51961,
+        "positives": 271
+      },
+      "fit_final": {
+        "rows": 63936,
+        "positives": 344
+      }
+    },
+    "text": {
+      "train": {
+        "rows": 22467,
+        "positives": 256,
+        "purged_positives": 103
+      },
+      "validation": {
+        "rows": 6278,
+        "positives": 119,
+        "purged_positives": 63
+      },
+      "test": {
+        "rows": 15901,
+        "positives": 145,
+        "purged_positives": 0
+      },
+      "late": {
+        "rows": 9982,
+        "positives": 53,
+        "purged_positives": 0
+      },
+      "excluded_immature": {
+        "rows": 10121,
+        "positives": 26,
+        "purged_positives": 0
+      },
+      "fit_tuning": {
+        "rows": 22364,
+        "positives": 153
+      },
+      "fit_final": {
+        "rows": 28579,
+        "positives": 209
+      }
+    }
+  },
+  "tests": {
+    "pytest_exit_code": 0,
+    "tests": {
+      "test_years_disjoint_and_exhaustive": {
+        "outcome": "passed"
+      },
+      "test_out_of_range_years_are_rejected": {
+        "outcome": "passed"
+      },
+      "test_no_duplicate_firm_years": {
+        "outcome": "passed"
+      },
+      "test_row_and_positive_counts_match_protocol[financial]": {
+        "outcome": "passed"
+      },
+      "test_row_and_positive_counts_match_protocol[text]": {
+        "outcome": "passed"
+      },
+      "test_purge_counts_match_protocol[financial]": {
+        "outcome": "passed"
+      },
+      "test_purge_counts_match_protocol[text]": {
+        "outcome": "passed"
+      },
+      "test_fit_set_sizes_match_protocol[financial]": {
+        "outcome": "passed"
+      },
+      "test_fit_set_sizes_match_protocol[text]": {
+        "outcome": "passed"
+      },
+      "test_purge_counts_match_independent_analysis": {
+        "outcome": "passed"
+      },
+      "test_purge_only_where_the_protocol_allows": {
+        "outcome": "passed"
+      },
+      "test_purge_reasons_well_formed": {
+        "outcome": "passed"
+      },
+      "test_test_labels_untouched": {
+        "outcome": "passed"
+      },
+      "test_artifact_matches_rebuild": {
+        "outcome": "passed"
+      },
+      "test_no_future_observation_in_fit_sets": {
+        "outcome": "passed"
+      },
+      "test_L01_label_proxies_are_never_features": {
+        "outcome": "passed"
+      },
+      "test_L02_change_features_use_prior_year_not_next_year": {
+        "outcome": "passed"
+      },
+      "test_L03_financial_vintage_is_documented": {
+        "outcome": "passed"
+      },
+      "test_L04_text_belongs_to_its_own_fiscal_year": {
+        "outcome": "passed"
+      },
+      "test_L05_post_event_exposures_are_recorded_and_small": {
+        "outcome": "passed"
+      },
+      "test_L06_aaer_dates_are_not_in_the_split_table_or_features": {
+        "outcome": "passed"
+      },
+      "test_L07_no_event_is_shared_between_fit_and_evaluation_sets[financial]": {
+        "outcome": "passed"
+      },
+      "test_L07_no_event_is_shared_between_fit_and_evaluation_sets[text]": {
+        "outcome": "passed"
+      },
+      "test_L08_L09_L16_preprocessing_can_only_be_fitted_on_the_fit_set": {
+        "outcome": "passed"
+      },
+      "test_L10_each_model_scores_test_and_late_once": {
+        "outcome": "passed"
+      },
+      "test_L11_out_of_fold_folds_keep_each_firm_in_one_fold": {
+        "outcome": "passed"
+      },
+      "test_L12_llm_and_embedding_features_use_only_the_rows_own_text": {
+        "outcome": "skipped",
+        "reason": "not testable yet: no LLM or embedding features exist (U5); control is the model and prompt hash in the run manifest"
+      },
+      "test_L13_llm_world_knowledge_is_documented_not_controlled": {
+        "outcome": "passed"
+      },
+      "test_L14_firm_overlap_between_train_and_test_is_reported_as_in_the_protocol": {
+        "outcome": "passed"
+      },
+      "test_L15_operating_point_is_a_rank_budget_not_a_tuned_threshold": {
+        "outcome": "skipped",
+        "reason": "not testable yet: the evaluation module (rank-budget operating point) is not built"
+      },
+      "test_L16_no_evaluation_period_rows_are_available_to_fit": {
+        "outcome": "passed"
+      }
+    },
+    "summary": {
+      "passed": 29,
+      "failed": 0,
+      "skipped": 2
+    }
+  },
+  "unresolved_issues": [
+    "L12 and L15 are not testable yet: no LLM/embedding features and no evaluation module exist.",
+    "L2 is only partly verified: the ratio definitions are not in the repository (U9).",
+    "L3, L13: restated 2017 financial vintage and LLM world knowledge are documented limitations, not controls (U2, U10).",
+    "No filing dates or form types (U1); event definition (gvkey, p_aaer) is an assumption (U4).",
+    "12 text-eligible positives have an undated AAER (U3); they stay in the primary split."
+  ]
+}

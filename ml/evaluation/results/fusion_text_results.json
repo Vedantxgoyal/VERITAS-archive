@@ -1,0 +1,93 @@
+{
+  "stage": "final",
+  "population": "text",
+  "model_id": "fusion_fin_nlp",
+  "chosen": {
+    "form": "features",
+    "params": {
+      "C": 0.1,
+      "class_weight": null
+    },
+    "val_pr_auc": 0.050024236802822294,
+    "val_roc_auc": 0.7295506609852904
+  },
+  "created_at": "2026-10-06T16:47:49+00:00",
+  "contract": {
+    "splits_sha256": "22b3f252a92823601d3c091f22ae6d986b68e8561a45bc8d645b9072af96d9c1",
+    "protocol_sha256": "f539b27593142169fc706db1905e36cee7284b760a3dd90e4a67133cf4687a89",
+    "splits_manifest_sha256": "b07ee399ec6a82624e88c1394ce43a4f31954150cfed744666d333931aed3e70",
+    "dataset_manifest_sha256": "e58baaaeb7e7aa2fb3cde3094560dbb41a35c87d4812ed75e52a13c13f504e19"
+  },
+  "code_sha256": {
+    "fusion.py": "0fde1f43c98dd77bfc127837d3edf01eb744c0bf6b691fbb9d68169a6bb42979",
+    "nlp_baseline.py": "0cb94af680a23f9222d2bcc7faea0a2c52d7f81aca898f44a9dbdb1c8921bf01",
+    "nlp_features.py": "2195240bda93e0bb2340477d1d22199d66b6881ac00a1c02392ee8d60ee15f8a",
+    "financial_baseline.py": "2702e94b2666dcfd296b60903613cb4b48eece14c63fad57a6b6afb9036c74ff",
+    "financial_features.py": "1a958530b1530a79e2703fa08f870d3c4fbc17857b8209b8cca5659845df0ecc",
+    "evaluation.py": "9eda95181fe25b44096e89fa442d8e3c91a45ce800da7ae09d6daf798cbffc29"
+  },
+  "tuning_file_sha256": "8988eefa3c9f644e259662d50d65d44d297f55c5b07b4264203208803d58f8ed",
+  "fit_set": {
+    "stage": "final",
+    "rows": 28579,
+    "positives": 209
+  },
+  "scored_splits": [
+    "test",
+    "late"
+  ],
+  "splits": {
+    "test": {
+      "rows": 15901,
+      "positives": 145,
+      "prevalence": 0.009118923338154833,
+      "pr_auc": 0.018805844274510285,
+      "roc_auc": 0.6637869755145275,
+      "precision_at_1pct": 0.025,
+      "recall_at_1pct": 0.027586206896551724,
+      "lift_at_1pct": 2.7415517241379312,
+      "precision_at_5pct": 0.026381909547738693,
+      "recall_at_5pct": 0.14482758620689656,
+      "lift_at_5pct": 2.8930947842661583,
+      "precision_at_10pct": 0.02199874292897549,
+      "recall_at_10pct": 0.2413793103448276,
+      "lift_at_10pct": 2.412427664231995,
+      "operating_point": {
+        "alert_budget": 0.05,
+        "tp": 21,
+        "fp": 775,
+        "fn": 124,
+        "tn": 14981,
+        "precision": 0.026381909547738693,
+        "recall": 0.14482758620689656,
+        "f1": 0.04463336875664187
+      }
+    },
+    "late": {
+      "rows": 9982,
+      "positives": 53,
+      "prevalence": 0.005309557202965338,
+      "pr_auc": 0.011330985333425934,
+      "roc_auc": 0.6624467682812117,
+      "precision_at_1pct": 0.01,
+      "recall_at_1pct": 0.018867924528301886,
+      "lift_at_1pct": 1.8833962264150943,
+      "precision_at_5pct": 0.02,
+      "recall_at_5pct": 0.18867924528301888,
+      "lift_at_5pct": 3.7667924528301886,
+      "precision_at_10pct": 0.014014014014014014,
+      "recall_at_10pct": 0.2641509433962264,
+      "lift_at_10pct": 2.639394111092224,
+      "operating_point": {
+        "alert_budget": 0.05,
+        "tp": 10,
+        "fp": 490,
+        "fn": 43,
+        "tn": 9439,
+        "precision": 0.02,
+        "recall": 0.18867924528301888,
+        "f1": 0.03616636528028933
+      }
+    }
+  }
+}

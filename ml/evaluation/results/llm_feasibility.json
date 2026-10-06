@@ -1,0 +1,15 @@
+{
+  "model": "llama3.2:3b (Ollama 0.17.1, digest a80c4f17acd5), CPU only, temperature 0, seed 0, num_ctx 4096, num_predict 120, JSON output mode",
+  "task": "5 integer 0-5 MD&A risk ratings per 6,000-character excerpt (first 6,000 chars of Item 7)",
+  "sample": "6 documents, FY1996-2000 (train years); labels not read; test ledger untouched",
+  "load_and_first_call_s": 15.4,
+  "memory_gb_ollama_working_set": 2.5,
+  "per_document_s": {"mean": 235, "median": 220, "max": 297},
+  "prompt_tokens_mean": 1321, "prompt_eval_s_mean": 216, "prompt_tokens_per_s": 6.1,
+  "generated_tokens": 49, "generation_tokens_per_s": 3.7,
+  "json_valid_rate": 1.0, "deterministic_on_repeat": true,
+  "corpus": {"documents": 64749, "median_chars": 39679, "mean_chars": 46047},
+  "projection_hours_one_6000_char_excerpt_per_doc": {"100": 6.5, "1000": 65, "64749": 4230},
+  "caveat": "prompt processing was unusually slow for a 3B model; run alone on an otherwise idle machine to confirm before a final decision",
+  "verdict": "not practical for the full corpus as an LLM scorer on this CPU"
+}

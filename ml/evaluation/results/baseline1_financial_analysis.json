@@ -1,0 +1,268 @@
+{
+  "population": "financial",
+  "n_boot": 2000,
+  "seed": 20260915,
+  "splits": {
+    "test": {
+      "pr_auc": {
+        "n_boot": 2000,
+        "skipped_resamples": 0,
+        "clusters": 8257,
+        "models": {
+          "baseline1": {
+            "estimate": 0.0137016902795472,
+            "ci95": [
+              0.009843443815123193,
+              0.019878192410443734
+            ]
+          },
+          "b0_altman_z": {
+            "estimate": 0.004653563889658181,
+            "ci95": [
+              0.003749584728620897,
+              0.005840771872187139
+            ]
+          }
+        },
+        "versus_baseline": {
+          "baseline": "b0_altman_z",
+          "baseline1": {
+            "delta": 0.00904812638988902,
+            "ci95": [
+              0.005693925995183537,
+              0.01465873289094582
+            ],
+            "share_not_positive": 0.0
+          }
+        }
+      },
+      "roc_auc": {
+        "n_boot": 2000,
+        "skipped_resamples": 0,
+        "clusters": 8257,
+        "models": {
+          "baseline1": {
+            "estimate": 0.7099671687993654,
+            "ci95": [
+              0.6617704757153328,
+              0.757512633926067
+            ]
+          },
+          "b0_altman_z": {
+            "estimate": 0.3654957302912197,
+            "ci95": [
+              0.3194685931492502,
+              0.4128160353990469
+            ]
+          }
+        },
+        "versus_baseline": {
+          "baseline": "b0_altman_z",
+          "baseline1": {
+            "delta": 0.3444714385081457,
+            "ci95": [
+              0.2814741386455508,
+              0.4041515336922909
+            ],
+            "share_not_positive": 0.0
+          }
+        }
+      },
+      "precision_at_5pct": {
+        "n_boot": 2000,
+        "skipped_resamples": 0,
+        "clusters": 8257,
+        "models": {
+          "baseline1": {
+            "estimate": 0.018493150684931507,
+            "ci95": [
+              0.009602030253541944,
+              0.02886647570158397
+            ]
+          },
+          "b0_altman_z": {
+            "estimate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "versus_baseline": {
+          "baseline": "b0_altman_z",
+          "baseline1": {
+            "delta": 0.018493150684931507,
+            "ci95": [
+              0.009602030253541944,
+              0.02886647570158397
+            ],
+            "share_not_positive": 0.0
+          }
+        }
+      },
+      "lift_at_5pct": {
+        "n_boot": 2000,
+        "skipped_resamples": 0,
+        "clusters": 8257,
+        "models": {
+          "baseline1": {
+            "estimate": 2.81105522260274,
+            "ci95": [
+              1.5758373608689162,
+              4.208968203519482
+            ]
+          },
+          "b0_altman_z": {
+            "estimate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "versus_baseline": {
+          "baseline": "b0_altman_z",
+          "baseline1": {
+            "delta": 2.81105522260274,
+            "ci95": [
+              1.5758373608689162,
+              4.208968203519482
+            ],
+            "share_not_positive": 0.0
+          }
+        }
+      }
+    },
+    "late": {
+      "pr_auc": {
+        "n_boot": 2000,
+        "skipped_resamples": 0,
+        "clusters": 6639,
+        "models": {
+          "baseline1": {
+            "estimate": 0.011532063979463554,
+            "ci95": [
+              0.006768113767925707,
+              0.02006376285237336
+            ]
+          },
+          "b0_altman_z": {
+            "estimate": 0.004260694710856266,
+            "ci95": [
+              0.002957148132697547,
+              0.006109372545708315
+            ]
+          }
+        },
+        "versus_baseline": {
+          "baseline": "b0_altman_z",
+          "baseline1": {
+            "delta": 0.007271369268607288,
+            "ci95": [
+              0.003239316073598684,
+              0.014799747377932163
+            ],
+            "share_not_positive": 0.0
+          }
+        }
+      },
+      "roc_auc": {
+        "n_boot": 2000,
+        "skipped_resamples": 0,
+        "clusters": 6639,
+        "models": {
+          "baseline1": {
+            "estimate": 0.7226434076639275,
+            "ci95": [
+              0.6407210334569707,
+              0.7896410597852169
+            ]
+          },
+          "b0_altman_z": {
+            "estimate": 0.47663018695850434,
+            "ci95": [
+              0.40788237214845974,
+              0.5425011675270301
+            ]
+          }
+        },
+        "versus_baseline": {
+          "baseline": "b0_altman_z",
+          "baseline1": {
+            "delta": 0.2460132207054232,
+            "ci95": [
+              0.15030506309579253,
+              0.3256357432847146
+            ],
+            "share_not_positive": 0.0
+          }
+        }
+      },
+      "precision_at_5pct": {
+        "n_boot": 2000,
+        "skipped_resamples": 0,
+        "clusters": 6639,
+        "models": {
+          "baseline1": {
+            "estimate": 0.013613861386138614,
+            "ci95": [
+              0.003708281829419036,
+              0.02832687161710149
+            ]
+          },
+          "b0_altman_z": {
+            "estimate": 0.0012376237623762376,
+            "ci95": [
+              0.0,
+              0.0037313432835820895
+            ]
+          }
+        },
+        "versus_baseline": {
+          "baseline": "b0_altman_z",
+          "baseline1": {
+            "delta": 0.012376237623762377,
+            "ci95": [
+              0.002459949046664914,
+              0.027194066749072928
+            ],
+            "share_not_positive": 0.011
+          }
+        }
+      },
+      "lift_at_5pct": {
+        "n_boot": 2000,
+        "skipped_resamples": 0,
+        "clusters": 6639,
+        "models": {
+          "baseline1": {
+            "estimate": 2.8205128205128207,
+            "ci95": [
+              0.8678602627235167,
+              5.333158455067453
+            ]
+          },
+          "b0_altman_z": {
+            "estimate": 0.25641025641025644,
+            "ci95": [
+              0.0,
+              0.908537598553684
+            ]
+          }
+        },
+        "versus_baseline": {
+          "baseline": "b0_altman_z",
+          "baseline1": {
+            "delta": 2.5641025641025643,
+            "ci95": [
+              0.4872711169062758,
+              5.192505049443361
+            ],
+            "share_not_positive": 0.011
+          }
+        }
+      }
+    }
+  },
+  "note": "intervals are unadjusted; the Holm family is applied when all comparisons exist"
+}

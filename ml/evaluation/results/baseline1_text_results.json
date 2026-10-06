@@ -1,0 +1,209 @@
+{
+  "stage": "final",
+  "population": "text",
+  "model_id": "baseline1_financial",
+  "chosen": {
+    "family": "lr",
+    "params": {
+      "C": 0.1,
+      "class_weight": null
+    },
+    "val_pr_auc": 0.048676013231734705,
+    "val_roc_auc": 0.7232525742883613
+  },
+  "created_at": "2026-10-06T12:29:59+00:00",
+  "contract": {
+    "splits_sha256": "22b3f252a92823601d3c091f22ae6d986b68e8561a45bc8d645b9072af96d9c1",
+    "protocol_sha256": "f539b27593142169fc706db1905e36cee7284b760a3dd90e4a67133cf4687a89",
+    "splits_manifest_sha256": "b07ee399ec6a82624e88c1394ce43a4f31954150cfed744666d333931aed3e70",
+    "dataset_manifest_sha256": "e58baaaeb7e7aa2fb3cde3094560dbb41a35c87d4812ed75e52a13c13f504e19"
+  },
+  "code_sha256": {
+    "financial_baseline.py": "2702e94b2666dcfd296b60903613cb4b48eece14c63fad57a6b6afb9036c74ff",
+    "financial_features.py": "1a958530b1530a79e2703fa08f870d3c4fbc17857b8209b8cca5659845df0ecc",
+    "evaluation.py": "9eda95181fe25b44096e89fa442d8e3c91a45ce800da7ae09d6daf798cbffc29"
+  },
+  "tuning_file_sha256": "a19f2a182e03ac6754a0146cb3b51075f276fd2af7dc35953612fc064e2c1513",
+  "fit_set": {
+    "stage": "final",
+    "rows": 28579,
+    "positives": 209
+  },
+  "scored_splits": [
+    "test",
+    "late"
+  ],
+  "splits": {
+    "test": {
+      "baseline1": {
+        "rows": 15901,
+        "positives": 145,
+        "prevalence": 0.009118923338154833,
+        "pr_auc": 0.017418931685429143,
+        "roc_auc": 0.65933240538908,
+        "precision_at_1pct": 0.025,
+        "recall_at_1pct": 0.027586206896551724,
+        "lift_at_1pct": 2.7415517241379312,
+        "precision_at_5pct": 0.02763819095477387,
+        "recall_at_5pct": 0.15172413793103448,
+        "lift_at_5pct": 3.030861202564547,
+        "precision_at_10pct": 0.021370207416719043,
+        "recall_at_10pct": 0.23448275862068965,
+        "lift_at_10pct": 2.3435011595396515,
+        "operating_point": {
+          "alert_budget": 0.05,
+          "tp": 22,
+          "fp": 774,
+          "fn": 123,
+          "tn": 14982,
+          "precision": 0.02763819095477387,
+          "recall": 0.15172413793103448,
+          "f1": 0.04675876726886292
+        }
+      },
+      "b0_altman_z": {
+        "rows": 15901,
+        "positives": 145,
+        "prevalence": 0.009118923338154833,
+        "pr_auc": 0.0066233532829604175,
+        "roc_auc": 0.37825240083690065,
+        "precision_at_1pct": 0.0,
+        "recall_at_1pct": 0.0,
+        "lift_at_1pct": 0.0,
+        "precision_at_5pct": 0.0,
+        "recall_at_5pct": 0.0,
+        "lift_at_5pct": 0.0,
+        "precision_at_10pct": 0.0006285355122564425,
+        "recall_at_10pct": 0.006896551724137931,
+        "lift_at_10pct": 0.0689265046923427,
+        "operating_point": {
+          "alert_budget": 0.05,
+          "tp": 0,
+          "fp": 796,
+          "fn": 145,
+          "tn": 14960,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      }
+    },
+    "late": {
+      "baseline1": {
+        "rows": 9982,
+        "positives": 53,
+        "prevalence": 0.005309557202965338,
+        "pr_auc": 0.011826230452429662,
+        "roc_auc": 0.6643280499090713,
+        "precision_at_1pct": 0.02,
+        "recall_at_1pct": 0.03773584905660377,
+        "lift_at_1pct": 3.7667924528301886,
+        "precision_at_5pct": 0.018,
+        "recall_at_5pct": 0.16981132075471697,
+        "lift_at_5pct": 3.3901132075471696,
+        "precision_at_10pct": 0.014014014014014014,
+        "recall_at_10pct": 0.2641509433962264,
+        "lift_at_10pct": 2.639394111092224,
+        "operating_point": {
+          "alert_budget": 0.05,
+          "tp": 9,
+          "fp": 491,
+          "fn": 44,
+          "tn": 9438,
+          "precision": 0.018,
+          "recall": 0.16981132075471697,
+          "f1": 0.03254972875226039
+        }
+      },
+      "b0_altman_z": {
+        "rows": 9982,
+        "positives": 53,
+        "prevalence": 0.005309557202965338,
+        "pr_auc": 0.004619273187927568,
+        "roc_auc": 0.46336916636420467,
+        "precision_at_1pct": 0.0,
+        "recall_at_1pct": 0.0,
+        "lift_at_1pct": 0.0,
+        "precision_at_5pct": 0.002,
+        "recall_at_5pct": 0.018867924528301886,
+        "lift_at_5pct": 0.3766792452830189,
+        "precision_at_10pct": 0.001001001001001001,
+        "recall_at_10pct": 0.018867924528301886,
+        "lift_at_10pct": 0.18852815079230173,
+        "operating_point": {
+          "alert_budget": 0.05,
+          "tp": 1,
+          "fp": 499,
+          "fn": 52,
+          "tn": 9430,
+          "precision": 0.002,
+          "recall": 0.018867924528301886,
+          "f1": 0.003616636528028934
+        }
+      }
+    }
+  },
+  "ledger": "test_ledger.jsonl",
+  "top_features": [
+    {
+      "feature": "log_at",
+      "importance": 0.722345845640068
+    },
+    {
+      "feature": "dch_rec",
+      "importance": 0.3034476133242842
+    },
+    {
+      "feature": "ivst_at",
+      "importance": 0.29135695469579603
+    },
+    {
+      "feature": "soft_assets",
+      "importance": 0.2903018266774972
+    },
+    {
+      "feature": "ppegt_at",
+      "importance": 0.26552736422568235
+    },
+    {
+      "feature": "issue",
+      "importance": 0.2438642072846589
+    },
+    {
+      "feature": "lvgi__missing",
+      "importance": 0.22976960012578354
+    },
+    {
+      "feature": "invt_at",
+      "importance": 0.22580360369026253
+    },
+    {
+      "feature": "dlc_at",
+      "importance": 0.18396303643374098
+    },
+    {
+      "feature": "reoa",
+      "importance": 0.16058773832970233
+    },
+    {
+      "feature": "re_at",
+      "importance": 0.1605136754510389
+    },
+    {
+      "feature": "xint_at",
+      "importance": 0.14678175587872525
+    },
+    {
+      "feature": "ch_cm__missing",
+      "importance": 0.14108298599895838
+    },
+    {
+      "feature": "dsri__missing",
+      "importance": 0.128781177375979
+    },
+    {
+      "feature": "prcc_f_at",
+      "importance": 0.12662651100287406
+    }
+  ]
+}
