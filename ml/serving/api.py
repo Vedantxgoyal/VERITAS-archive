@@ -1,0 +1,297 @@
+"""VERITAS prediction API (research demo).
+
+    uvicorn api:app --port 8001          (from ml/serving)
+
+Loads the persisted, already-fitted pipeline once at startup (built by `build_artifact.py`) and answers
+`POST /predict`. It never fits a model, never scores the research test set and never touches the
+evaluation ledger. The model path can be set with VERITAS_MODEL_PATH.
+"""
+
+import json
+import logging
+import math
+import os
+import platform
+import re
+import sys
+import time
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+import joblib
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import serving_model  # noqa: E402,F401  (imported so joblib can unpickle ServingModel)
+
+log = logging.getLogger("veritas.api")
+DEFAULT_MODEL = HERE.parent / "data" / "processed" / "models" / "veritas_fusion_v1.joblib"
+DEMO_PATH = HERE / "demo_companies.json"
+RESULTS_DIR = HERE.parent / "evaluation" / "results"
+MIN_TEXT_CHARS, MAX_TEXT_CHARS, MIN_WORDS = 200, 2_000_000, 30
+
+ITEM_DOC = {
+    "at": "Total assets", "sale": "Net sales / revenue", "act": "Current assets", "ap": "Accounts payable",
+    "ceq": "Common equity", "che": "Cash and equivalents", "cogs": "Cost of goods sold", "csho": "Shares outstanding (millions)",
+    "dlc": "Debt in current liabilities", "dltis": "Long-term debt issuance", "dltt": "Long-term debt", "dp": "Depreciation",
+    "ib": "Income before extraordinary items", "invt": "Inventories", "ivao": "Other investments and advances",
+    "ivst": "Short-term investments", "lct": "Current liabilities", "lt": "Total liabilities", "ni": "Net income",
+    "ppegt": "Gross PP&E", "pstk": "Preferred stock", "re": "Retained earnings", "rect": "Receivables", "sstk": "Stock sale",
+    "txp": "Income taxes payable", "txt": "Income taxes", "xint": "Interest expense", "prcc_f": "Fiscal-year-end share price (US$)",
+}
+RATIO_NAMES = ["dch_wc", "ch_rsst", "dch_rec", "dch_inv", "soft_assets", "ch_cs", "ch_cm", "ch_roa", "issue", "bm", "dpi", "reoa", "EBIT", "ch_fcf"]
+
+
+class Items(BaseModel):
+    """Fundamentals in Compustat units (US$ millions; share price in US$). Unknown keys are rejected."""
+    model_config = ConfigDict(extra="forbid")
+    at: float | None = Field(None, gt=0, allow_inf_nan=False, description=ITEM_DOC["at"])
+    sale: float | None = Field(None, allow_inf_nan=False, description=ITEM_DOC["sale"])
+    revt: float | None = Field(None, allow_inf_nan=False, description="Alias for `sale` when `sale` is not given")
+    act: float | None = Field(None, allow_inf_nan=False)
+    ap: float | None = Field(None, allow_inf_nan=False)
+    ceq: float | None = Field(None, allow_inf_nan=False)
+    che: float | None = Field(None, allow_inf_nan=False)
+    cogs: float | None = Field(None, allow_inf_nan=False)
+    csho: float | None = Field(None, allow_inf_nan=False)
+    dlc: float | None = Field(None, allow_inf_nan=False)
+    dltis: float | None = Field(None, allow_inf_nan=False)
+    dltt: float | None = Field(None, allow_inf_nan=False)
+    dp: float | None = Field(None, allow_inf_nan=False)
+    ib: float | None = Field(None, allow_inf_nan=False)
+    invt: float | None = Field(None, allow_inf_nan=False)
+    ivao: float | None = Field(None, allow_inf_nan=False)
+    ivst: float | None = Field(None, allow_inf_nan=False)
+    lct: float | None = Field(None, allow_inf_nan=False)
+    lt: float | None = Field(None, allow_inf_nan=False)
+    ni: float | None = Field(None, allow_inf_nan=False)
+    ppegt: float | None = Field(None, allow_inf_nan=False)
+    pstk: float | None = Field(None, allow_inf_nan=False)
+    re: float | None = Field(None, allow_inf_nan=False)
+    rect: float | None = Field(None, allow_inf_nan=False)
+    sstk: float | None = Field(None, allow_inf_nan=False)
+    txp: float | None = Field(None, allow_inf_nan=False)
+    txt: float | None = Field(None, allow_inf_nan=False)
+    xint: float | None = Field(None, allow_inf_nan=False)
+    prcc_f: float | None = Field(None, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def alias_revenue(self):
+        if self.sale is None and self.revt is not None:
+            self.sale = self.revt
+        return self
+
+    def items(self) -> dict:
+        d = self.model_dump(exclude_none=True)
+        d.pop("revt", None)
+        return d
+
+
+class PredictRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    financial_features: Items
+    previous_year_features: Items | None = Field(None, description="Same items for the previous fiscal year; enables the growth/index features")
+    supplied_ratios: dict[str, float] | None = Field(None, description="Optional Bao et al. ratios; others are imputed")
+    mda_text: str
+
+    @field_validator("financial_features")
+    @classmethod
+    def need_assets(cls, v: Items):
+        if v.at is None:
+            raise ValueError("financial_features.at (total assets, US$ millions) is required")
+        return v
+
+    @field_validator("supplied_ratios")
+    @classmethod
+    def known_ratios(cls, v):
+        if v is None:
+            return v
+        bad = [k for k in v if k not in RATIO_NAMES]
+        if bad:
+            raise ValueError(f"unknown ratio names: {bad}")
+        if any(not math.isfinite(x) for x in v.values()):
+            raise ValueError("ratios must be finite")
+        return v
+
+    @field_validator("mda_text")
+    @classmethod
+    def clean_text(cls, v: str):
+        v = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", v).strip()
+        if len(v) < MIN_TEXT_CHARS:
+            raise ValueError(f"mda_text must have at least {MIN_TEXT_CHARS} characters")
+        if len(v) > MAX_TEXT_CHARS:
+            raise ValueError(f"mda_text is longer than {MAX_TEXT_CHARS:,} characters")
+        if len(re.findall(r"[A-Za-z]{2,}", v)) < MIN_WORDS:
+            raise ValueError(f"mda_text must contain at least {MIN_WORDS} words of ordinary text")
+        return v
+
+
+class Factor(BaseModel):
+    feature: str
+    label: str
+    value: float | None
+    standardised_value: float
+    contribution: float
+    direction: str
+
+
+class Signal(BaseModel):
+    term: str
+    contribution: float
+    direction: str
+
+
+class Agreement(BaseModel):
+    label: str
+    percentile_gap: float
+    note: str
+
+
+class Trace(BaseModel):
+    financial_features_total: int
+    financial_features_imputed: int
+    financial_features_clipped: int
+    text_characters: int
+    vocabulary_size: int
+    vocabulary_terms_matched: int
+    previous_year_supplied: bool
+    ratios_supplied: int
+
+
+class PredictResponse(BaseModel):
+    financial_score: float
+    nlp_score: float
+    fusion_score: float
+    financial_percentile: float
+    nlp_percentile: float
+    fusion_percentile: float
+    score_type: str
+    risk_level: str
+    model_agreement: Agreement
+    top_financial_factors: list[Factor]
+    top_text_signals: list[Signal]
+    text_contribution_to_fusion: float
+    trace: Trace
+    timing_ms: float = 0.0
+    warnings: list[str]
+    limitations: list[str]
+    model_version: str
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    path = Path(os.environ.get("VERITAS_MODEL_PATH", DEFAULT_MODEL))
+    app.state.model, app.state.error = None, None
+    app.state.started, app.state.requests, app.state.last_ms, app.state.load_s = time.time(), 0, None, None
+    t0 = time.perf_counter()
+    try:
+        app.state.model = joblib.load(path)
+        app.state.load_s = round(time.perf_counter() - t0, 2)
+        app.state.path = path
+        log.info("loaded %s", path)
+    except Exception as exc:  # the service stays up and reports the problem
+        app.state.error = f"{type(exc).__name__}: {exc}"
+        log.error("model failed to load from %s: %s", path, app.state.error)
+    yield
+
+
+app = FastAPI(title="VERITAS prediction API", version="1.0.0", lifespan=lifespan,
+              description="Research prototype: historical fraud-risk classification, not a determination of fraud.")
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+                   allow_methods=["GET", "POST"], allow_headers=["*"])
+
+
+@app.get("/health")
+def health() -> dict:
+    ok = app.state.model is not None
+    out = {"status": "ok" if ok else "model_unavailable", "model_loaded": ok}
+    if ok:
+        out["model_version"] = app.state.model.version
+    else:
+        out["error"] = app.state.error
+    return out
+
+
+def _demos() -> dict:
+    return json.loads(DEMO_PATH.read_text(encoding="utf-8"))
+
+
+@app.get("/demos")
+def demos() -> dict:
+    """Fictional, synthetic example companies (inputs only; every result comes from /predict)."""
+    return _demos()
+
+
+@app.get("/demo")
+def demo() -> dict:
+    """The first synthetic example company (inputs only)."""
+    first = _demos()["companies"][0]
+    return {"label": first["name"] + ": synthetic demo, inputs only", **{k: first[k] for k in ("financial_features", "previous_year_features", "mda_text")}}
+
+
+def _research_summary() -> dict | None:
+    """Saved research results (read-only files; nothing is scored and the evaluation ledger is not read)."""
+    try:
+        a = json.loads((RESULTS_DIR / "fusion_text_analysis.json").read_text(encoding="utf-8"))
+        out = {}
+        for split in ("test", "late"):
+            d = a["splits"][split]["pr_auc"]
+            out[split] = {"pr_auc": {k: round(v["estimate"], 4) for k, v in d["models"].items()},
+                          "fusion_minus_financial": {"delta": round(d["versus_baseline"]["fusion"]["delta"], 4),
+                                                     "ci95": [round(x, 4) for x in d["versus_baseline"]["fusion"]["ci95"]]}}
+        return out
+    except Exception:
+        return None
+
+
+@app.get("/system")
+def system() -> dict:
+    """What is running: model artifact, pipeline, live counters and the saved research results."""
+    m = app.state.model
+    meta = {}
+    if m is not None:
+        side = Path(app.state.path).with_suffix(".json")
+        if side.exists():
+            meta = json.loads(side.read_text(encoding="utf-8"))
+    return {
+        "api": {"status": "ok" if m is not None else "model_unavailable", "python": platform.python_version(), "uptime_s": round(time.time() - app.state.started),
+                "requests_served": app.state.requests, "last_predict_ms": app.state.last_ms, "model_load_s": app.state.load_s, "error": app.state.error},
+        "model": None if m is None else {
+            "version": m.version, "created_at": meta.get("created_at"), "artifact_bytes": meta.get("artifact_bytes"),
+            "artifact_sha256": (meta.get("artifact_sha256") or "")[:16], "fit_set": meta.get("fit_set"), "sklearn": (meta.get("versions") or {}).get("sklearn"),
+            "financial_features": len(serving_model.ff.FEATURES), "model_inputs": len(m.fin_pre.feature_names()), "vocabulary_terms": int(len(m.terms)),
+            "fusion_form": m.form, "equivalence_check_max_abs_diff": (meta.get("equivalence_with_research_pipeline") or {}).get("max_abs_diff"),
+            "oof": meta.get("oof")},
+        "pipeline": [
+            {"step": "Validate input", "detail": "Pydantic schema: numeric items in US$ millions, MD&A text 200+ characters"},
+            {"step": "Financial features", "detail": "research feature code builds 49 features from the items (and previous year)"},
+            {"step": "Financial model", "detail": "winsorise, impute, standardise, then logistic regression (C=0.1)"},
+            {"step": "Text model", "detail": "1-2-gram TF-IDF over a 50,000-term vocabulary, then logistic regression"},
+            {"step": "Fusion", "detail": "logistic regression on financial features + out-of-fold-trained NLP score"},
+            {"step": "Rank and explain", "detail": "percentile vs training-period scores; exact per-feature and per-term contributions"},
+        ],
+        "research": _research_summary(),
+        "notes": ["Inference only: no model is trained or updated by a request, and nothing you enter is stored.",
+                  "Scores are logits, not probabilities. The research found weak discrimination; firm size explains a large part of it."],
+    }
+
+
+@app.post("/predict", response_model=PredictResponse)
+def predict(req: PredictRequest) -> dict:
+    model = app.state.model
+    if model is None:
+        raise HTTPException(503, detail=f"model unavailable: {app.state.error}")
+    try:
+        t0 = time.perf_counter()
+        out = model.predict(req.financial_features.items(), req.mda_text,
+                            req.previous_year_features.items() if req.previous_year_features else None, req.supplied_ratios)
+        out["timing_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+        app.state.requests += 1
+        app.state.last_ms = out["timing_ms"]
+        return out
+    except Exception:
+        log.exception("prediction failed")
+        raise HTTPException(500, detail="prediction failed; see server log") from None
