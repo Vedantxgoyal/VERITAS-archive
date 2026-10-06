@@ -26,47 +26,36 @@ Action items before pulling model weights or bringing containers up for real:
 - Keep `ml/data/raw` (EDGAR/AAER corpora) on D: — already the case since the whole repo lives
   on D:\Projects\VERITAS.
 
-## Model Selection — status: PENDING PILOT
+## Models (research checkpoint, 2026-10-07)
 
-Per Section 6, the following is a *procedure*, not a decision made in advance:
+Population: 64,749 text-eligible firm-years, 599 positives (AAER-based labels). Split: train FY1994-2001,
+validation 2002-2003, test 2004-2008, late 2009-2011 (frozen; see `ml/dataset/EXPERIMENT_PROTOCOL.md`).
 
-```
-Hardware inspection (done above)
-        ↓
-Candidate local models: llama3.2:3b, qwen2.5:3b, phi3:mini (2-4B class, CPU-feasible on 4 threads / 16GB RAM)
-        ↓
-20-example structured-extraction pilot   ← NOT YET RUN
-        ↓
-Validity + consistency + latency check   ← NOT YET RUN
-        ↓
-Select model                              ← NOT YET DECIDED
-        ↓
-Freeze model version + prompt version for the full run
-```
+| Model | Learner | Val PR-AUC | Test PR-AUC | Test ROC-AUC |
+|---|---|---:|---:|---:|
+| Financial | logistic regression, C=0.1, 44-feature set | 0.0487 | 0.0174 | 0.659 |
+| MD&A NLP | word 1-2-gram TF-IDF + logistic regression, C=0.1, balanced | 0.0405 | 0.0180 | 0.653 |
+| Financial + NLP | logistic regression on financial features + out-of-fold NLP score, C=0.1 | 0.0500 | 0.0188 | 0.664 |
 
-Given the CPU-only, 2-core constraint, expect to lean toward the smallest viable candidate
-(likely `phi3:mini` or `qwen2.5:3b`) unless the pilot shows a larger model is still fast
-enough for overnight batch extraction. **Do not write LLM extraction code before this pilot
-runs and this section is updated with the actual selection, prompt version, and measured
-latency/consistency numbers.**
+Fusion is out-of-fold stacking: the NLP score of every training row comes from an NLP model that never saw
+that row (5 folds grouped by firm, IDF and preprocessing refit per fold). Scores are logits of logistic
+regressions, not calibrated probabilities. Financial + NLP minus Financial on test: +0.0014 PR-AUC, 95% CI
+[+0.00001, +0.0070]; late period -0.0005. The effect is small, not robust across periods, and the test set
+is underpowered for modest gains. Firm size explains a substantial part of the signal (size-only validation
+PR-AUC 0.0369).
 
-### Embedding model (candidate, per Section 6)
+Intended use: research prototype for historical fraud-risk classification. Not a determination of fraud;
+not for investment, legal or regulatory decisions.
 
-`all-MiniLM-L6-v2` — fast, CPU-friendly, well-proven for retrieval. No larger alternative is
-justified given the hardware above; confirm during Phase 2 (feature pipeline) rather than
-re-litigating here.
+## LLM component - status: UNRESOLVED
 
-### Reranker model (candidate, per Section 6)
-
-`cross-encoder/ms-marco-MiniLM-L-6-v2`.
-
-## Fusion model family — status: TBD (Section 8 / Section 15 research gate)
-
-GBM (XGBoost/LightGBM) vs. logistic regression fusion will be decided empirically once the
-dataset is built and temporal-split sample sizes are known (expected ~1,000 firm-year events
-total, so train-split size after splitting may be too small for GBM to avoid overfitting).
-Not decided yet — do not hardcode this choice into scaffolding.
+Pilot on 2026-10-06, `llama3.2:3b` via Ollama, CPU only: about 235 s per 6,000-character excerpt, 3.7 generated
+tokens/s, 2.5 GB RAM, valid JSON 6/6, deterministic at temperature 0. Projected corpus time is about 176 days,
+so the full-corpus LLM experiment is not run. A lightweight embedding model would be a separate, documented
+experiment. Results: `ml/evaluation/results/llm_feasibility.json`.
 
 ## Change log
 
-- 2026-09-13: Initial hardware check run and documented. No models selected yet.
+- 2026-09-13: Initial hardware check run and documented.
+- 2026-10-07: Baselines, fusion and power analysis completed; LLM pilot recorded; section on the stale
+  "model selection pending" plan replaced with measured results.
