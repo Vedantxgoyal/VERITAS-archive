@@ -12,21 +12,35 @@ for the architecture, scope and 16-week roadmap.
 | 1. Backend skeleton, auth, Docker, hardware check | Complete |
 | 2. Ground-truth dataset (AAER labels, EDGAR-CORPUS MD&A, CIK matching), `dataset_v1` | Complete, frozen (`ml/dataset/manifests/dataset_v1.json`) |
 | 3. Experiment protocol, leakage-controlled splits with event purge | Complete, frozen (`ml/dataset/EXPERIMENT_PROTOCOL.md`, `splits_v1`) |
-| 4. Baselines: Altman Z, financial model, MD&A NLP model | Complete; test set scored once per model family (`ml/evaluation/results/`) |
-| 5. Fusion (financial + NLP), LLM signals, ablations | Not started |
-| 6. Prediction API and frontend | Not started |
+| 4. Baselines: Altman Z, financial model, MD&A NLP model, size-only control, power analysis | Complete; test set scored once per model (`ml/evaluation/results/`) |
+| 5. Financial + NLP fusion (out-of-fold stacking) | Complete; scored once on test and late (ledger: 12 entries) |
+| 5b. LLM representation | Unresolved: `llama3.2:3b` on this CPU needs ~235 s per excerpt (about 176 days for the corpus), so it is not run; see `ml/evaluation/results/llm_feasibility.json` |
+| 6. Final calibration, error analysis, Holm-adjusted statistics | Pending |
+| 7. Prediction API and interactive frontend | In progress |
+| 8. Final report and presentation | Pending |
 
-Results so far are weak and should be read with their intervals: the financial and NLP baselines
-are statistically indistinguishable on the held-out test years, and much of the financial signal
-is firm size. See the protocol and `ml/evaluation/results/*_analysis.json`. No claim of
-improvement over a baseline has been made.
+Current test results (FY2004-2008, 145 positives, prevalence 0.91%; PR-AUC is the primary metric):
+
+| Model | Test PR-AUC | Test ROC-AUC |
+|---|---:|---:|
+| Altman Z | 0.0066 | 0.378 |
+| Financial | 0.0174 | 0.659 |
+| MD&A NLP | 0.0180 | 0.653 |
+| Financial + NLP | 0.0188 | 0.664 |
+
+Financial + NLP minus Financial: +0.0014 PR-AUC, 95% CI [+0.00001, +0.0070] (unadjusted paired
+firm-level bootstrap). The gain is tiny, does not hold in the late period (FY2009-2011: -0.0005),
+and the test set has only about 13-46% power for a 10-30% relative improvement (about 80% power
+needs roughly +60%; `ml/evaluation/results/power_analysis.md`). Firm size explains a substantial
+part of the financial signal. No claim of multimodal superiority is made, and an inconclusive
+result is not evidence of no effect.
 
 ## Repository layout
 
 ```
 backend/    FastAPI service: auth, health, metrics, ingestion, features, models, prediction API, RAG
-ml/         dataset/ (pipeline, protocol, split contract), modeling/ (baselines, evaluation), evaluation/results/ (run outputs)
-frontend/   React + TypeScript app (dependency manifests only so far)
+ml/         dataset/ (pipeline, protocol, split contract), modeling/ (baselines, fusion, evaluation), serving/ (prediction API), evaluation/results/ (run outputs)
+frontend/   React + TypeScript + Tailwind research demo (talks to the prediction API)
 infra/      Caddy, Prometheus, Alertmanager, backup scripts, CI smoke test
 docs/       MODEL_CARD.md, EVALUATION.md, RESEARCH_METHODOLOGY.md
 ```
