@@ -10,13 +10,22 @@ for the architecture, scope and 16-week roadmap.
 | Phase | State |
 |---|---|
 | 1. Backend skeleton, auth, Docker, hardware check | Complete |
-| 2. EDGAR and AAER ingestion, ground-truth dataset | Not started |
+| 2. Ground-truth dataset (AAER labels, EDGAR-CORPUS MD&A, CIK matching), `dataset_v1` | Complete, frozen (`ml/dataset/manifests/dataset_v1.json`) |
+| 3. Experiment protocol, leakage-controlled splits with event purge | Complete, frozen (`ml/dataset/EXPERIMENT_PROTOCOL.md`, `splits_v1`) |
+| 4. Baselines: Altman Z, financial model, MD&A NLP model | Complete; test set scored once per model family (`ml/evaluation/results/`) |
+| 5. Fusion (financial + NLP), LLM signals, ablations | Not started |
+| 6. Prediction API and frontend | Not started |
+
+Results so far are weak and should be read with their intervals: the financial and NLP baselines
+are statistically indistinguishable on the held-out test years, and much of the financial signal
+is firm size. See the protocol and `ml/evaluation/results/*_analysis.json`. No claim of
+improvement over a baseline has been made.
 
 ## Repository layout
 
 ```
 backend/    FastAPI service: auth, health, metrics, ingestion, features, models, prediction API, RAG
-ml/         Dataset builds, experiments, locked evaluation sets, run results
+ml/         dataset/ (pipeline, protocol, split contract), modeling/ (baselines, evaluation), evaluation/results/ (run outputs)
 frontend/   React + TypeScript app (dependency manifests only so far)
 infra/      Caddy, Prometheus, Alertmanager, backup scripts, CI smoke test
 docs/       MODEL_CARD.md, EVALUATION.md, RESEARCH_METHODOLOGY.md
