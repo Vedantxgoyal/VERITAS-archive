@@ -54,3 +54,6 @@ Thumbs.db
 backend/.coverage
 
 ~$*
+
+# --- TypeScript build cache ---
+*.tsbuildinfo
