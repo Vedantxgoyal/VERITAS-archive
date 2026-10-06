@@ -1,3 +1,4 @@
+import { fmtPct } from "@/lib/format";
 import type { PredictResponse } from "@/lib/types";
 import { Card } from "./ResultsDashboard";
 
@@ -38,11 +39,11 @@ export default function CompareTable({ rows, onSelect }: { rows: CompareRow[]; o
                     <div className="h-2 w-28 overflow-hidden rounded-full bg-slate-700">
                       <div className="h-full rounded-full bg-indigo-600" style={{ width: `${row.result.fusion_percentile}%` }} />
                     </div>
-                    <span className="w-9 tabular-nums">{row.result.fusion_percentile.toFixed(0)}</span>
+                    <span className="w-9 tabular-nums">{fmtPct(row.result.fusion_percentile)}</span>
                   </div>
                 </td>
-                <td className="px-3 py-2 text-right tabular-nums">{row.result.financial_percentile.toFixed(0)}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{row.result.nlp_percentile.toFixed(0)}</td>
+                <td className="px-3 py-2 text-right tabular-nums">{fmtPct(row.result.financial_percentile)}</td>
+                <td className="px-3 py-2 text-right tabular-nums">{fmtPct(row.result.nlp_percentile)}</td>
                 <td className="px-3 py-2">
                   <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${LEVEL[row.result.risk_level]}`}>{row.result.risk_level}</span>
                 </td>

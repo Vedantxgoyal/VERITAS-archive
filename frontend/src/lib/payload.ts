@@ -74,6 +74,24 @@ export const FIELD_GROUPS: { title: string; hint?: string; open: boolean; fields
   },
 ];
 
+/** Optional pre-computed ratios (Bao et al.); blank ones are imputed with training medians. */
+export const RATIO_FIELDS: FieldDef[] = [
+  { key: "dch_rec", label: "Change in receivables / avg assets" },
+  { key: "dch_inv", label: "Change in inventory / avg assets" },
+  { key: "soft_assets", label: "Soft assets / assets" },
+  { key: "ch_rsst", label: "Change in RSST accruals" },
+  { key: "ch_cs", label: "Change in cash sales" },
+  { key: "ch_cm", label: "Change in cash margin" },
+  { key: "ch_roa", label: "Change in ROA" },
+  { key: "ch_fcf", label: "Change in free cash flow" },
+  { key: "dch_wc", label: "Change in working capital" },
+  { key: "issue", label: "Security issuance (0 or 1)" },
+  { key: "bm", label: "Book-to-market" },
+  { key: "dpi", label: "Depreciation index" },
+  { key: "reoa", label: "Retained earnings / assets" },
+  { key: "EBIT", label: "EBIT / assets" },
+];
+
 export const ALL_KEYS = FIELD_GROUPS.flatMap((g) => g.fields.map((f) => f.key));
 export const MIN_MDA_CHARS = 200;
 
@@ -94,11 +112,13 @@ export function parseItems(draft: Draft): Items {
   return out;
 }
 
-export function buildRequest(current: Draft, previous: Draft, mdaText: string): PredictRequest {
+export function buildRequest(current: Draft, previous: Draft, mdaText: string, ratios: Draft = {}): PredictRequest {
   const prev = parseItems(previous);
+  const rat = parseItems(ratios);
   return {
     financial_features: parseItems(current),
     ...(Object.keys(prev).length ? { previous_year_features: prev } : {}),
+    ...(Object.keys(rat).length ? { supplied_ratios: rat } : {}),
     mda_text: mdaText,
   };
 }
@@ -112,9 +132,9 @@ export interface Problems {
   mda?: string;
 }
 
-export function validate(current: Draft, previous: Draft, mdaText: string): Problems {
+export function validate(current: Draft, previous: Draft, mdaText: string, ratios: Draft = {}): Problems {
   const fields: Record<string, string> = {};
-  for (const [scope, draft] of [["current", current], ["previous", previous]] as const) {
+  for (const [scope, draft] of [["current", current], ["previous", previous], ["ratio", ratios]] as const) {
     for (const [key, raw] of Object.entries(draft)) {
       if (raw.trim() !== "" && !Number.isFinite(toNumber(raw))) fields[`${scope}.${key}`] = "Enter a number";
     }

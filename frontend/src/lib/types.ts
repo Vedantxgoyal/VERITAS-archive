@@ -3,6 +3,7 @@ export type Items = Record<string, number>;
 export interface PredictRequest {
   financial_features: Items;
   previous_year_features?: Items;
+  supplied_ratios?: Items;
   mda_text: string;
 }
 
@@ -59,6 +60,7 @@ export interface Preset {
   tags: string[];
   financial_features: Items;
   previous_year_features: Items;
+  supplied_ratios?: Items;
   mda_text: string;
 }
 

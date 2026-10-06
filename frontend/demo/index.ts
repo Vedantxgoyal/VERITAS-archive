@@ -15,6 +15,7 @@ export interface DemoCompany {
   tags: string[];
   current: Draft;
   previous: Draft;
+  ratios: Draft;
   mdaText: string;
 }
 
@@ -25,6 +26,7 @@ export const toDemoCompany = (p: Preset): DemoCompany => ({
   tags: p.tags,
   current: toDraft(p.financial_features),
   previous: toDraft(p.previous_year_features),
+  ratios: toDraft(p.supplied_ratios),
   mdaText: p.mda_text,
 });
 

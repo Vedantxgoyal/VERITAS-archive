@@ -14,6 +14,7 @@ const DEMOS: DemosResponse = {
     financial_features: { at: 900 + i, sale: 800 + i, rect: 100 + i },
     previous_year_features: { at: 850 + i, sale: 750 + i },
     mda_text: TEXT + i,
+    ...(i === 3 ? { supplied_ratios: { dch_rec: 0.2, soft_assets: 0.85 } } : {}),
   })),
 };
 
@@ -81,6 +82,8 @@ describe("App", () => {
     expect(body.financial_features).toEqual({ at: 903, sale: 803, rect: 103 });
     expect(body.previous_year_features).toEqual({ at: 853, sale: 753 });
     expect(body.mda_text).toBe(TEXT + 3);
+    expect(body.supplied_ratios).toEqual({ dch_rec: 0.2, soft_assets: 0.85 });
+    expect(screen.getByLabelText("Change in receivables / avg assets (ratio)")).toHaveValue("0.2");
   });
 
   it("shows the returned scores, level, explanations, trace and limitations", async () => {
