@@ -1,0 +1,271 @@
+{
+  "dataset_version": "dataset_v1",
+  "created_at": "2026-10-06T11:20:14+00:00",
+  "git": {
+    "commit": "301451152da35afe2c4637a53a8bc2ee92616e2f",
+    "ml_tree_dirty": null,
+    "git_cli_available": false
+  },
+  "code_sha256": {
+    "build_dataset.py": "266f85e86e1898950c0a9387aba5b766a4d079e7e9d73299237854e2dcf6f042",
+    "common.py": "80dbaafbd8d63ce878ab1df44c3a2b80e7d75d56c6e6c75a873c0bf522888935",
+    "convert_farr.py": "71f4de512e2fef42229419609373f846887f1fd3d25e927bef1bef36308e04d3",
+    "coverage_report.py": "25a81eae9937a104ce877ea356962d4a950f7f93ff911a04d267ee9ce66cd354",
+    "edgar_filter.py": "216692dd6d8b3c54529d02a1670b02ebb9611aab2b0803d63220e9a3ee50c353",
+    "eligibility.py": "7bbd198aa535e874689f1455f1bd3f4bdadca3826c649885f689cfec0ee2d1b5"
+  },
+  "sources": {
+    "financials_and_labels": "JarFraud/FraudDetection (Bao et al. 2020)",
+    "gvkey_cik_link": "iangow/farr gvkey_ciks (MIT)",
+    "text": "eloukas/edgar-corpus, Item 6/7/7A (+1A when present)",
+    "edgar_corpus_revision": "7e90f0f342569b35213445f809cfaf3b91f9964f",
+    "raw_files": {
+      "jarfraud\\AAER_firm_year.csv": {
+        "bytes": 33000,
+        "sha256": "ee5f8a49da6d549540192bbd85656b9b63a9bc17361cff627b6f3cc0bd14cff5"
+      },
+      "jarfraud\\data_FraudDetection_JAR2020.csv": {
+        "bytes": 47782071,
+        "sha256": "ed4cefd9db2a23d0a13911d9f482fc755d3dcf6c9be0bc051af95ddcae5b286f"
+      },
+      "jarfraud\\identifiers.csv": {
+        "bytes": 1608699,
+        "sha256": "4af80a02f4ae520943ab2774cb9a707d7b797f29a662e3bba78d8cf2dc478291"
+      },
+      "jarfraud\\README.md": {
+        "bytes": 8915,
+        "sha256": "8c676df09f2a93ac4958380c5b73defd34e39ddde3dfbfd542a07f8f137d8603"
+      },
+      "farr\\aaer_dates.RData": {
+        "bytes": 51884,
+        "sha256": "e6ff02c67c474d8ebdab6bdf933e317b3d893491c2c478ed010c3fed1c60e67b"
+      },
+      "farr\\aaer_firm_year.rda": {
+        "bytes": 2568,
+        "sha256": "dfc558f3e84cac460c676e839cccdc9ed3c939241b7fa3e18e669722fbf2b8b2"
+      },
+      "farr\\gvkey_ciks.rda": {
+        "bytes": 436264,
+        "sha256": "43905d85cce236b8b0065017eda7b3443ffa49c96dffdc76e53d4cb24db06c22"
+      }
+    }
+  },
+  "matching_rule": {
+    "primary": "T2",
+    "tiers": {
+      "T1": [
+        "exact"
+      ],
+      "T2": [
+        "exact",
+        "near1y"
+      ],
+      "T3": [
+        "exact",
+        "near1y",
+        "near2y"
+      ]
+    },
+    "exact": "link window covers the fiscal year-end",
+    "near1y": "nearest link window within 365 days of the fiscal year-end",
+    "fiscal_year_end_proxy": "Dec 31 of Compustat fyear",
+    "aaer_only_cik_rescue": false,
+    "fiscal_year_alignment": "corpus year minus 1 when the detected year-end month is Jan-May"
+  },
+  "eligibility_rule": {
+    "text_eligible": "cik_eligible AND filing_found AND len(section_7) >= 1000",
+    "window": "FY1994-FY2014",
+    "financial_rows_modified": false
+  },
+  "counts": {
+    "financial_rows": {
+      "rows": 146045,
+      "positives": 964,
+      "negatives": 145081,
+      "positive_rate_pct": 0.66
+    },
+    "fy1994_plus": {
+      "rows": 126403,
+      "positives": 866,
+      "negatives": 125537,
+      "positive_rate_pct": 0.69
+    },
+    "cik_eligible": {
+      "rows": 102130,
+      "positives": 841,
+      "negatives": 101289,
+      "positive_rate_pct": 0.82
+    },
+    "filing_found": {
+      "rows": 74912,
+      "positives": 711,
+      "negatives": 74201,
+      "positive_rate_pct": 0.95
+    },
+    "text_eligible": {
+      "rows": 64749,
+      "positives": 599,
+      "negatives": 64150,
+      "positive_rate_pct": 0.93
+    }
+  },
+  "sensitivity_text_eligible": {
+    "T1": {
+      "rows": 63792,
+      "positives": 591
+    },
+    "T2": {
+      "rows": 64749,
+      "positives": 599
+    },
+    "T3": {
+      "rows": 64886,
+      "positives": 600
+    }
+  },
+  "text_coverage_of_cik_eligible": {
+    "positive_pct": 71.2,
+    "negative_pct": 63.3
+  },
+  "text_eligible_positives_by_fyear": {
+    "1994": 2,
+    "1995": 10,
+    "1996": 20,
+    "1997": 23,
+    "1998": 32,
+    "1999": 49,
+    "2000": 60,
+    "2001": 60,
+    "2002": 60,
+    "2003": 59,
+    "2004": 47,
+    "2005": 33,
+    "2006": 24,
+    "2007": 23,
+    "2008": 18,
+    "2009": 21,
+    "2010": 16,
+    "2011": 16,
+    "2012": 15,
+    "2013": 7,
+    "2014": 4
+  },
+  "quality_checks": {
+    "duplicate_gvkey_fyear_in_raw": 0,
+    "duplicate_gvkey_fyear_in_flags": 0,
+    "duplicate_cik_fyear_corpus_rows_dropped": 532,
+    "candidate_table_firm_years_with_multiple_ciks": 1148,
+    "firm_years_with_filings_under_multiple_ciks": {
+      "positive": 2,
+      "negative": 422
+    },
+    "text_eligible_with_usable_filings_under_multiple_ciks": {
+      "positive": 1,
+      "negative": 330
+    },
+    "invalid_fiscal_years_in_raw": 0,
+    "corpus_filings_outside_expected_years": 0,
+    "filings_found_but_mdna_shorter_than_min": {
+      "positive": 112,
+      "negative": 10051
+    },
+    "text_eligible_with_unknown_year_end_alignment": {
+      "positive": 38,
+      "negative": 3748
+    },
+    "text_eligible_document_covers_later_period_than_corpus_year": {
+      "positive": 33,
+      "negative": 3375
+    },
+    "text_eligible_text_mentions_AAER": {
+      "positive": 1,
+      "negative": 9
+    }
+  },
+  "edgar_text_files": {
+    "count": 66,
+    "bytes": 1369783585,
+    "sha256": {
+      "1994_test.jsonl.gz": "1483dae0bb9a5f8a55fb21a0fc1143a0b9f4628854dfbf21bea843df1f52a806",
+      "1994_train.jsonl.gz": "81c4a40bb84ca7a48c4b6f75b6c599d1ed6ec8f058af1acdb1a25ac164f4a314",
+      "1994_validate.jsonl.gz": "98c10973e3bd7be9c4f8c7c23c7877de9b613e33d48a81a6dd52b326cf3357d1",
+      "1995_test.jsonl.gz": "09998be691bb8ef408409d99afbff87619f6c9ac079c9c4e1284326b66200207",
+      "1995_train.jsonl.gz": "e4d96e0ec23493ff1af2d7e3459581447725b0cd4a5fb644067cf59c658d110a",
+      "1995_validate.jsonl.gz": "4b44b7b83cd42864727ea54d280b3d70ce6166325aaa548097c99730c6e946c2",
+      "1996_test.jsonl.gz": "194370d9b153e1ff00a33ce04c02d50fdf3b2ebbc7425edb858506d5c5d7962b",
+      "1996_train.jsonl.gz": "e7fcecfe61a9049b98c2840d84063156114ee0dfe6dd6da5f48df5a2afbed48d",
+      "1996_validate.jsonl.gz": "125da79a0287a4892ca8153f8add6867b15eb4158254856babed08c1049036b9",
+      "1997_test.jsonl.gz": "772d1b47d53e0f18c8c6420c9e20141a05ff757552bf03c258a8e71159d1dc00",
+      "1997_train.jsonl.gz": "f338a66ec42d964444b0af58912ebe631f02a19d7689df5082a87c9d8ee2e7a6",
+      "1997_validate.jsonl.gz": "412417045e38144236366d3299432bd8efa0052758346ae8f4bda3eab8ecfb7d",
+      "1998_test.jsonl.gz": "dce6f07600f53c5a62419bab1ebaf331351eb512e73929d3f2ee51306760739d",
+      "1998_train.jsonl.gz": "94806d6fb46dc737ce06ec59b234b6ec20b4bb9603ae186ccd315dd9ed8ba179",
+      "1998_validate.jsonl.gz": "286e6615ea5289c0c5f86c4129f1dd2e47d28a7a8f92455d6b6d577960080fa4",
+      "1999_test.jsonl.gz": "59642a027da581a51f136e8a62852b25d20ba595d924f80c5cbf1c4c657dbdf3",
+      "1999_train.jsonl.gz": "c0a7414ff44c4f63abc5e9e99329a443f6e3041e3d078adb2132c541501505af",
+      "1999_validate.jsonl.gz": "2888632fe4dafe80a48f817fcd2f10d6848aba4a18becbf1a793656f32b80376",
+      "2000_test.jsonl.gz": "8cd7619376c58466d425a657c9d88e51aa9c984f2f249a8a37413e470ee120bc",
+      "2000_train.jsonl.gz": "7a7884e6cac602e535a73f4e51a162565f981c7a2b2f3520d16d135598fda7d2",
+      "2000_validate.jsonl.gz": "38e087970168379101350f3840826851aad8c16e7befe4b785610abad7988824",
+      "2001_test.jsonl.gz": "16882e54fa0b31b419ed1bc7e737be4c87b65025f9aa2ab647933c3ecec6ee22",
+      "2001_train.jsonl.gz": "236b893e8c6b1b0aa856cd246a58ee6900fb98997c31b152793c3addd387f5e4",
+      "2001_validate.jsonl.gz": "ba4f63637d4da26f5e0bab7b46b39e4bbb60c170e2e17ed60ffea98fa6b1487b",
+      "2002_test.jsonl.gz": "e1483b05d95ef1ea0b4ed0071c7ca97e8fde96c949a26b5508c700b65c89abf2",
+      "2002_train.jsonl.gz": "982450be0b492f950a2376d8c4fa287d0f6fe2e7f2614430c5f119c578718968",
+      "2002_validate.jsonl.gz": "abf4cfd2b19ba62d58d3c569472ff31e0c8870ff648705fc9c6e04cc345295e8",
+      "2003_test.jsonl.gz": "37fea94a7510337b912b9322d6160d5e33fe66b29ea036d9473d083e10867401",
+      "2003_train.jsonl.gz": "a05c7cb071bf69127e8b5c2ca20997471555c5b999ef38543b41660724fce5b7",
+      "2003_validate.jsonl.gz": "e1a8e11084e5d6b84b01635979cc8548cd8cbba467c235dcb313abe4b06edd6b",
+      "2004_test.jsonl.gz": "ba98204411b7d33b7beaebce6edd112675afd00fef71a4b678b40ef36d338e3e",
+      "2004_train.jsonl.gz": "ba9b0ae05d30caaff6020fb90b0591443a50985198d0e12196911293cd493617",
+      "2004_validate.jsonl.gz": "b0e0f7755c9f87f96b4715333b8af84dd6e3ae6ab08b14fd0322c83f665eccea",
+      "2005_test.jsonl.gz": "7261f333f7048ccc3aae66482038190d7cdb3c197143b422712e3cb4b759ff20",
+      "2005_train.jsonl.gz": "8b76898b81f969873a27128c1b4f8d045fc0a1cea50fdff551bf970cf30b3cd2",
+      "2005_validate.jsonl.gz": "b6d598e00c6b5113bf5d9b263aa39a73c3bdb5ef2fc5d3b3fde9f4e08dc3bea3",
+      "2006_test.jsonl.gz": "e12c26fbf07a76d9cce76490c4ef7d543db6d12ce6d1a89820af585edbc81536",
+      "2006_train.jsonl.gz": "29f426eee33151c1f4f29f63d9a562e3f6a21af0af8c64d3a1a3d1c5c7c09f02",
+      "2006_validate.jsonl.gz": "0be9ed24bf8c043018eb8b6a845fc273ece917763eac16b75ad058f8ca898bfe",
+      "2007_test.jsonl.gz": "d2c895fd6e180b4de38cb61901aa10551021c8b2f71424d3bccf10f5bee48f4a",
+      "2007_train.jsonl.gz": "f9a5640dd89f18a38b49117a60c228210f5d9d18ec9c6ed4eb4d4cfe2a4d9fe1",
+      "2007_validate.jsonl.gz": "24e57cf41c82badc09b95ea9565f98915c1d044a8b13bde8783fe3f99c9c7d20",
+      "2008_test.jsonl.gz": "a3e97824b7f5a6baa693738779a760cbb02dddffba12d450548dae8eeb1a272f",
+      "2008_train.jsonl.gz": "22e44354715e8a06573758d8ea92fdb4f6a11e7cfb06f2f85ffbd99fd7a60159",
+      "2008_validate.jsonl.gz": "878f28fec2b2e614b97c27f50dfbc87b9181adf44b5edbf82c54f3e5213ef9f1",
+      "2009_test.jsonl.gz": "ed421cc323e4610d0c0cf99a0c207f39dac021b859c8ba1215a185a474ce8d71",
+      "2009_train.jsonl.gz": "f48711baee5cba54e22454a3280757e408cd1d1a499a2caea23a79d3b9251d73",
+      "2009_validate.jsonl.gz": "053445d6c81505d6258b26a5e583ae86424f23267c8463f6e0584642f30ee713",
+      "2010_test.jsonl.gz": "b12458d81ea432e95f8ab29316cfefb47b6f080d0f6387719b6d1b3477235bfb",
+      "2010_train.jsonl.gz": "642acba7ae92d2c70c9bdc947c05dac0fc1f8afba4b7e2c0e1a06c1aa6b91053",
+      "2010_validate.jsonl.gz": "93da14a457d696fbfbb025fee064113fab134e7e8c3149e64a836aab33a68362",
+      "2011_test.jsonl.gz": "30fb30e9f48b7db69096839bd4ccf4872a160a196e6529d71a89a5eb7a32ad40",
+      "2011_train.jsonl.gz": "b26e72dd9052650cbc0d881fd1cbfeff59ca0199f650e38c4b573008d6af0d8d",
+      "2011_validate.jsonl.gz": "c5c3193a62337e9febcb467464b78066e83274c8bb32adf8ce32a141aeaea7ff",
+      "2012_test.jsonl.gz": "1dc508b313345f6c3204098ff60448132d6f5b99147291e565d47e1c342906bd",
+      "2012_train.jsonl.gz": "eaa6136238c599061b6f73a41bfcd8e3c7652170e02f830becf976aaf731afe7",
+      "2012_validate.jsonl.gz": "0babe11b4f784dcebd95fcd53b314d086370ae02e7400ef614677cd48ea9427b",
+      "2013_test.jsonl.gz": "315f4c3fc366e753898544306591355e6c36bea5a00fc2716bf582b2b6026b8b",
+      "2013_train.jsonl.gz": "a916417401f01860a0a7e38660c11b14476d9b1185e64294d9072f19c657ca28",
+      "2013_validate.jsonl.gz": "93f4b8f0edb4c3069b12fc6478d6f7dd82a27380ea104970a9bd8de9f2b78dad",
+      "2014_test.jsonl.gz": "50d2896937083d932ff12a56ec07d57be9be07c13ce0db8c11933e8e719a1516",
+      "2014_train.jsonl.gz": "1576ea1d04247b9a8f2a106551b4504260046bebb03ca64b28480dc62b3508b2",
+      "2014_validate.jsonl.gz": "c5afda0baba1c6c4eb3b6a468d6a7af2c2516d85ceae1e4493befd49157ada8c",
+      "2015_test.jsonl.gz": "4f3cffcbcc96f43e2f7331af9ddd66f3d20559294cfce699fe812ec38960687b",
+      "2015_train.jsonl.gz": "92672d977c4fad6af6756ec0384cb9b0c5fc0e49d4ae3088738544b1f1e18ce0",
+      "2015_validate.jsonl.gz": "30608710c39e4b43c5941e0114bf2e894d64bdef28143ab36d1900065eacf9cb"
+    }
+  },
+  "unresolved_issues": [
+    "Single labelling universe: Bao/Dechow AAER labels only; no independent label source.",
+    "AAER labels are right-censored: median enforcement lag is 4.7 years and labels end 2018-12-10, so FY2012+ positives are undercounted.",
+    "Training labels are not all public at prediction time (37-96% depending on the test year); the split policy is undecided.",
+    "No filing dates in the corpus: data_cutoff cannot be enforced until EDGAR index dates are added.",
+    "Text coverage is size-selective: small firms (10-KSB era) and foreign filers (20-F) are mostly absent; MD&A incorporated by reference (Exhibit 13) appears as a stub.",
+    "Fiscal year-end is proxied as Dec 31 for link matching, and about 10% of filings have no detectable year-end (mapped to the corpus year).",
+    "Positive rate in the text set is higher than in the financial set, so PR-AUC is not comparable across the two.",
+    "Early-year yield is low: FY1994-1998 keeps about half of the positives (CIK links start 1993-08, many 1990s filings incorporate MD&A by reference).",
+    "Stub Item 7 (under 1,000 chars) removes about 16% of found positives and 14% of found negatives; most positive stubs refer to the annual report or Exhibit 13. Not recovered.",
+    "The later-period text check is noisy: flagged filings are mostly forward-looking statements inside the same filing, not leakage. Real cutoff enforcement needs filing dates.",
+    "Firm-years with usable filings under more than one candidate CIK are resolved by smallest link gap then longest Item 7, not verified against the SEC.",
+    "Train/validation/test years are not frozen."
+  ]
+}

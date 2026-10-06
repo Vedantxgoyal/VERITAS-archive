@@ -1,0 +1,150 @@
+{
+  "split_scored": "validation",
+  "test_or_late_read": false,
+  "variant": "word",
+  "params": {
+    "C": 0.1,
+    "class_weight": "balanced"
+  },
+  "scalar_features": [
+    "log_words",
+    "fog",
+    "negation_ratio",
+    "hedge_ratio",
+    "yoy_similarity"
+  ],
+  "scalar_missing_share_validation": {
+    "log_words": 0.0,
+    "fog": 0.0,
+    "negation_ratio": 0.0,
+    "hedge_ratio": 0.0,
+    "yoy_similarity": 0.16772857597961133
+  },
+  "metrics": {
+    "scalars_only": {
+      "rows": 6278,
+      "positives": 119,
+      "prevalence": 0.01895508123606244,
+      "pr_auc": 0.03129217032462208,
+      "roc_auc": 0.6330791449555954,
+      "precision_at_1pct": 0.047619047619047616,
+      "recall_at_1pct": 0.025210084033613446,
+      "lift_at_1pct": 2.512204881952781,
+      "precision_at_5pct": 0.03821656050955414,
+      "recall_at_5pct": 0.10084033613445378,
+      "lift_at_5pct": 2.0161644275544615,
+      "precision_at_10pct": 0.041401273885350316,
+      "recall_at_10pct": 0.2184873949579832,
+      "lift_at_10pct": 2.1841781298506664,
+      "operating_point": {
+        "alert_budget": 0.05,
+        "tp": 12,
+        "fp": 302,
+        "fn": 107,
+        "tn": 5857,
+        "precision": 0.03821656050955414,
+        "recall": 0.10084033613445378,
+        "f1": 0.05542725173210162
+      }
+    },
+    "tfidf_only": {
+      "rows": 6278,
+      "positives": 119,
+      "prevalence": 0.01895508123606244,
+      "pr_auc": 0.040513545152461465,
+      "roc_auc": 0.6899365688798655,
+      "precision_at_1pct": 0.09523809523809523,
+      "recall_at_1pct": 0.05042016806722689,
+      "lift_at_1pct": 5.024409763905562,
+      "precision_at_5pct": 0.050955414012738856,
+      "recall_at_5pct": 0.13445378151260504,
+      "lift_at_5pct": 2.688219236739282,
+      "precision_at_10pct": 0.03980891719745223,
+      "recall_at_10pct": 0.21008403361344538,
+      "lift_at_10pct": 2.1001712787025637,
+      "operating_point": {
+        "alert_budget": 0.05,
+        "tp": 16,
+        "fp": 298,
+        "fn": 103,
+        "tn": 5861,
+        "precision": 0.050955414012738856,
+        "recall": 0.13445378151260504,
+        "f1": 0.07390300230946882
+      }
+    },
+    "tfidf_plus_scalars": {
+      "rows": 6278,
+      "positives": 119,
+      "prevalence": 0.01895508123606244,
+      "pr_auc": 0.03382781756745587,
+      "roc_auc": 0.6650225604123773,
+      "precision_at_1pct": 0.047619047619047616,
+      "recall_at_1pct": 0.025210084033613446,
+      "lift_at_1pct": 2.512204881952781,
+      "precision_at_5pct": 0.04777070063694268,
+      "recall_at_5pct": 0.12605042016806722,
+      "lift_at_5pct": 2.5202055344430767,
+      "precision_at_10pct": 0.03662420382165605,
+      "recall_at_10pct": 0.19327731092436976,
+      "lift_at_10pct": 1.9321575764063588,
+      "operating_point": {
+        "alert_budget": 0.05,
+        "tp": 15,
+        "fp": 299,
+        "fn": 104,
+        "tn": 5860,
+        "precision": 0.04777070063694268,
+        "recall": 0.12605042016806722,
+        "f1": 0.06928406466512703
+      }
+    }
+  },
+  "bootstrap": {
+    "n_boot": 2000,
+    "skipped_resamples": 0,
+    "clusters": 3667,
+    "models": {
+      "scalars_only": {
+        "estimate": 0.03129217032462208,
+        "ci95": [
+          0.022654114548417655,
+          0.04621773210401376
+        ]
+      },
+      "tfidf_only": {
+        "estimate": 0.040513545152461465,
+        "ci95": [
+          0.02720008241109152,
+          0.06791377243466803
+        ]
+      },
+      "tfidf_plus_scalars": {
+        "estimate": 0.03382781756745587,
+        "ci95": [
+          0.024438878805384128,
+          0.048964043886726163
+        ]
+      }
+    },
+    "versus_baseline": {
+      "baseline": "tfidf_only",
+      "scalars_only": {
+        "delta": -0.009221374827839385,
+        "ci95": [
+          -0.03173758312371937,
+          0.003483028936363481
+        ],
+        "share_not_positive": 0.916
+      },
+      "tfidf_plus_scalars": {
+        "delta": -0.006685727585005595,
+        "ci95": [
+          -0.02333089674441072,
+          0.0007956825701290226
+        ],
+        "share_not_positive": 0.958
+      }
+    }
+  }
+}

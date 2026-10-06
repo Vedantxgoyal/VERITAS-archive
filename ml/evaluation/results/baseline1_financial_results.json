@@ -1,0 +1,209 @@
+{
+  "stage": "final",
+  "population": "financial",
+  "model_id": "baseline1_financial",
+  "chosen": {
+    "family": "lr",
+    "params": {
+      "C": 0.01,
+      "class_weight": null
+    },
+    "val_pr_auc": 0.03793263762244917,
+    "val_roc_auc": 0.7745181539651446
+  },
+  "created_at": "2026-10-06T12:35:51+00:00",
+  "contract": {
+    "splits_sha256": "22b3f252a92823601d3c091f22ae6d986b68e8561a45bc8d645b9072af96d9c1",
+    "protocol_sha256": "f539b27593142169fc706db1905e36cee7284b760a3dd90e4a67133cf4687a89",
+    "splits_manifest_sha256": "b07ee399ec6a82624e88c1394ce43a4f31954150cfed744666d333931aed3e70",
+    "dataset_manifest_sha256": "e58baaaeb7e7aa2fb3cde3094560dbb41a35c87d4812ed75e52a13c13f504e19"
+  },
+  "code_sha256": {
+    "financial_baseline.py": "2702e94b2666dcfd296b60903613cb4b48eece14c63fad57a6b6afb9036c74ff",
+    "financial_features.py": "1a958530b1530a79e2703fa08f870d3c4fbc17857b8209b8cca5659845df0ecc",
+    "evaluation.py": "9eda95181fe25b44096e89fa442d8e3c91a45ce800da7ae09d6daf798cbffc29"
+  },
+  "tuning_file_sha256": "78d776bbb278955ab2b8800c98dcbffefcd640bfbd269d7f6a75cc27eaa9712f",
+  "fit_set": {
+    "stage": "final",
+    "rows": 63936,
+    "positives": 344
+  },
+  "scored_splits": [
+    "test",
+    "late"
+  ],
+  "splits": {
+    "test": {
+      "baseline1": {
+        "rows": 29185,
+        "positives": 192,
+        "prevalence": 0.006578721946205243,
+        "pr_auc": 0.0137016902795472,
+        "roc_auc": 0.7099671687993654,
+        "precision_at_1pct": 0.02054794520547945,
+        "recall_at_1pct": 0.03125,
+        "lift_at_1pct": 3.1233946917808217,
+        "precision_at_5pct": 0.018493150684931507,
+        "recall_at_5pct": 0.140625,
+        "lift_at_5pct": 2.81105522260274,
+        "precision_at_10pct": 0.01815690304898938,
+        "recall_at_10pct": 0.2760416666666667,
+        "lift_at_10pct": 2.7599438306497657,
+        "operating_point": {
+          "alert_budget": 0.05,
+          "tp": 27,
+          "fp": 1433,
+          "fn": 165,
+          "tn": 27560,
+          "precision": 0.018493150684931507,
+          "recall": 0.140625,
+          "f1": 0.03268765133171913
+        }
+      },
+      "b0_altman_z": {
+        "rows": 29185,
+        "positives": 192,
+        "prevalence": 0.006578721946205243,
+        "pr_auc": 0.004653563889658181,
+        "roc_auc": 0.3654957302912197,
+        "precision_at_1pct": 0.0,
+        "recall_at_1pct": 0.0,
+        "lift_at_1pct": 0.0,
+        "precision_at_5pct": 0.0,
+        "recall_at_5pct": 0.0,
+        "lift_at_5pct": 0.0,
+        "precision_at_10pct": 0.00034258307639602604,
+        "recall_at_10pct": 0.005208333333333333,
+        "lift_at_10pct": 0.05207441189905219,
+        "operating_point": {
+          "alert_budget": 0.05,
+          "tp": 0,
+          "fp": 1460,
+          "fn": 192,
+          "tn": 27533,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      }
+    },
+    "late": {
+      "baseline1": {
+        "rows": 16160,
+        "positives": 78,
+        "prevalence": 0.004826732673267327,
+        "pr_auc": 0.011532063979463554,
+        "roc_auc": 0.7226434076639275,
+        "precision_at_1pct": 0.012345679012345678,
+        "recall_at_1pct": 0.02564102564102564,
+        "lift_at_1pct": 2.5577714466603356,
+        "precision_at_5pct": 0.013613861386138614,
+        "recall_at_5pct": 0.14102564102564102,
+        "lift_at_5pct": 2.8205128205128207,
+        "precision_at_10pct": 0.014232673267326733,
+        "recall_at_10pct": 0.2948717948717949,
+        "lift_at_10pct": 2.948717948717949,
+        "operating_point": {
+          "alert_budget": 0.05,
+          "tp": 11,
+          "fp": 797,
+          "fn": 67,
+          "tn": 15285,
+          "precision": 0.013613861386138614,
+          "recall": 0.14102564102564102,
+          "f1": 0.024830699774266364
+        }
+      },
+      "b0_altman_z": {
+        "rows": 16160,
+        "positives": 78,
+        "prevalence": 0.004826732673267327,
+        "pr_auc": 0.004260694710856266,
+        "roc_auc": 0.47663018695850434,
+        "precision_at_1pct": 0.0,
+        "recall_at_1pct": 0.0,
+        "lift_at_1pct": 0.0,
+        "precision_at_5pct": 0.0012376237623762376,
+        "recall_at_5pct": 0.01282051282051282,
+        "lift_at_5pct": 0.25641025641025644,
+        "precision_at_10pct": 0.0006188118811881188,
+        "recall_at_10pct": 0.01282051282051282,
+        "lift_at_10pct": 0.12820512820512822,
+        "operating_point": {
+          "alert_budget": 0.05,
+          "tp": 1,
+          "fp": 807,
+          "fn": 77,
+          "tn": 15275,
+          "precision": 0.0012376237623762376,
+          "recall": 0.01282051282051282,
+          "f1": 0.002257336343115124
+        }
+      }
+    }
+  },
+  "ledger": "test_ledger.jsonl",
+  "top_features": [
+    {
+      "feature": "log_at",
+      "importance": 0.5488194624906474
+    },
+    {
+      "feature": "ppegt_at",
+      "importance": 0.3545316731120198
+    },
+    {
+      "feature": "soft_assets",
+      "importance": 0.29179172462575603
+    },
+    {
+      "feature": "issue",
+      "importance": 0.20204477141985577
+    },
+    {
+      "feature": "dch_rec",
+      "importance": 0.17067402967713274
+    },
+    {
+      "feature": "dp_at",
+      "importance": 0.14662505928138517
+    },
+    {
+      "feature": "ivst_at",
+      "importance": 0.11341342302156276
+    },
+    {
+      "feature": "ch_cm__missing",
+      "importance": 0.10210950018194175
+    },
+    {
+      "feature": "ch_cs__missing",
+      "importance": 0.0881711187101013
+    },
+    {
+      "feature": "ch_roa",
+      "importance": 0.0797010801614165
+    },
+    {
+      "feature": "ch_cm",
+      "importance": 0.07753647721890373
+    },
+    {
+      "feature": "reoa",
+      "importance": 0.07714949936523835
+    },
+    {
+      "feature": "re_at",
+      "importance": 0.0769128344127976
+    },
+    {
+      "feature": "dltt_at",
+      "importance": 0.07370079310861244
+    },
+    {
+      "feature": "pstk_at",
+      "importance": 0.07308750019547978
+    }
+  ]
+}
