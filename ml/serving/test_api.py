@@ -205,6 +205,15 @@ def test_system_endpoint_reports_the_pipeline_and_counts_requests(client):
     assert any("is stored" in n for n in s["notes"])
 
 
+def test_evidence_endpoint_serves_the_saved_analysis_and_404s_when_missing(client, tmp_path, monkeypatch):
+    r = client.get("/evidence")
+    assert r.status_code == 200
+    d = r.json()
+    assert d["scored_anything"] is False and {"test", "late"} <= set(d["periods"]) and "reliability" in d["periods"]["test"]["models"]["fusion"]
+    monkeypatch.setattr(api, "RESULTS_DIR", tmp_path)
+    assert client.get("/evidence").status_code == 404
+
+
 def test_unavailable_model_is_reported_not_hidden(tmp_path, monkeypatch):
     monkeypatch.setenv("VERITAS_MODEL_PATH", str(tmp_path / "missing.joblib"))
     with TestClient(api.app) as c:

@@ -1,0 +1,1350 @@
+{
+  "created_at": "2026-10-07T10:38:32+00:00",
+  "scored_anything": false,
+  "ledger_read": false,
+  "source": "saved test and late predictions of the frozen models; no model was run or refitted",
+  "probability_definition": "sigmoid of each model's own saved logit; the NLP model used balanced class weights so its probabilities are inflated by design",
+  "brier_reference": "constant forecast at the training-period prevalence",
+  "cut_points": {
+    "size_log_assets": [
+      3.5676153650278133,
+      4.724454316659631,
+      6.096818112417502
+    ],
+    "text_length_chars": [
+      16070.0,
+      23926.0,
+      35914.0
+    ],
+    "from": "training rows only"
+  },
+  "periods": {
+    "test": {
+      "rows": 15901,
+      "positives": 145,
+      "prevalence": 0.009118923338154833,
+      "reference_brier_train_prevalence": 0.00904094677755664,
+      "train_prevalence": 0.011394489695998575,
+      "models": {
+        "financial": {
+          "brier": 0.009030424979754948,
+          "brier_ci95": [
+            0.007082626968860952,
+            0.011282404651455821
+          ],
+          "brier_skill_vs_train_prevalence": 0.0011637937995401249,
+          "mean_predicted": 0.008781249734924237,
+          "observed_rate": 0.009118923338154833,
+          "reliability": [
+            {
+              "n": 1988,
+              "positives": 3,
+              "mean_predicted": 0.0004713465956100121,
+              "observed_rate": 0.0015090543259557343,
+              "ci95": [
+                0.0005133351338151991,
+                0.004427620010409122
+              ]
+            },
+            {
+              "n": 1988,
+              "positives": 7,
+              "mean_predicted": 0.001625546143471081,
+              "observed_rate": 0.0035211267605633804,
+              "ci95": [
+                0.001706656024787514,
+                0.007250682751548919
+              ]
+            },
+            {
+              "n": 1988,
+              "positives": 15,
+              "mean_predicted": 0.002981370026992102,
+              "observed_rate": 0.007545271629778672,
+              "ci95": [
+                0.004577834229579659,
+                0.012412271810980997
+              ]
+            },
+            {
+              "n": 1988,
+              "positives": 19,
+              "mean_predicted": 0.0046437519402338775,
+              "observed_rate": 0.009557344064386318,
+              "ci95": [
+                0.006127002560285229,
+                0.014879487112387542
+              ]
+            },
+            {
+              "n": 1988,
+              "positives": 18,
+              "mean_predicted": 0.006839824311646867,
+              "observed_rate": 0.009054325955734407,
+              "ci95": [
+                0.005734906421039788,
+                0.014267487343604956
+              ]
+            },
+            {
+              "n": 1987,
+              "positives": 26,
+              "mean_predicted": 0.009967993584960913,
+              "observed_rate": 0.013085052843482638,
+              "ci95": [
+                0.00894507518518057,
+                0.019104167908795364
+              ]
+            },
+            {
+              "n": 1987,
+              "positives": 15,
+              "mean_predicted": 0.014903830806206126,
+              "observed_rate": 0.00754906894816306,
+              "ci95": [
+                0.004580140719706705,
+                0.012418499453373866
+              ]
+            },
+            {
+              "n": 1987,
+              "positives": 42,
+              "mean_predicted": 0.02883009612586258,
+              "observed_rate": 0.021137393054856568,
+              "ci95": [
+                0.015675566625041312,
+                0.028447280717509696
+              ]
+            }
+          ]
+        },
+        "nlp": {
+          "brier": 0.11696676670225066,
+          "brier_ci95": [
+            0.11488091185858812,
+            0.11903727159411343
+          ],
+          "brier_skill_vs_train_prevalence": -11.937446661295523,
+          "mean_predicted": 0.3198323424495435,
+          "observed_rate": 0.009118923338154833,
+          "reliability": [
+            {
+              "n": 1988,
+              "positives": 6,
+              "mean_predicted": 0.15057766882349916,
+              "observed_rate": 0.0030181086519114686,
+              "ci95": [
+                0.0013839189081266317,
+                0.006569323960181772
+              ]
+            },
+            {
+              "n": 1988,
+              "positives": 11,
+              "mean_predicted": 0.21283151672989065,
+              "observed_rate": 0.005533199195171026,
+              "ci95": [
+                0.003092435833575163,
+                0.009881286574873381
+              ]
+            },
+            {
+              "n": 1988,
+              "positives": 12,
+              "mean_predicted": 0.2567748348180863,
+              "observed_rate": 0.006036217303822937,
+              "ci95": [
+                0.0034563173825461866,
+                0.010521500933930386
+              ]
+            },
+            {
+              "n": 1988,
+              "positives": 9,
+              "mean_predicted": 0.2960512544986696,
+              "observed_rate": 0.004527162977867203,
+              "ci95": [
+                0.002383565544899483,
+                0.008581965047493006
+              ]
+            },
+            {
+              "n": 1988,
+              "positives": 21,
+              "mean_predicted": 0.3324553908679812,
+              "observed_rate": 0.01056338028169014,
+              "ci95": [
+                0.006919411103325387,
+                0.01609527038540344
+              ]
+            },
+            {
+              "n": 1987,
+              "positives": 19,
+              "mean_predicted": 0.3733486681676361,
+              "observed_rate": 0.009562154001006542,
+              "ci95": [
+                0.006130090269877264,
+                0.014886950965347069
+              ]
+            },
+            {
+              "n": 1987,
+              "positives": 31,
+              "mean_predicted": 0.4228871296502529,
+              "observed_rate": 0.01560140915953699,
+              "ci95": [
+                0.011012622313738635,
+                0.022059622107917006
+              ]
+            },
+            {
+              "n": 1987,
+              "positives": 36,
+              "mean_predicted": 0.513908658046628,
+              "observed_rate": 0.018117765475591345,
+              "ci95": [
+                0.01311534497852883,
+                0.02497990077080653
+              ]
+            }
+          ]
+        },
+        "fusion": {
+          "brier": 0.00903773821878372,
+          "brier_ci95": [
+            0.007086267021957682,
+            0.011279319054334472
+          ],
+          "brier_skill_vs_train_prevalence": 0.00035489189925164144,
+          "mean_predicted": 0.009806873688056963,
+          "observed_rate": 0.009118923338154833,
+          "reliability": [
+            {
+              "n": 1988,
+              "positives": 3,
+              "mean_predicted": 0.0004872117007025285,
+              "observed_rate": 0.0015090543259557343,
+              "ci95": [
+                0.0005133351338151991,
+                0.004427620010409122
+              ]
+            },
+            {
+              "n": 1988,
+              "positives": 6,
+              "mean_predicted": 0.001683135779914768,
+              "observed_rate": 0.0030181086519114686,
+              "ci95": [
+                0.0013839189081266317,
+                0.006569323960181772
+              ]
+            },
+            {
+              "n": 1988,
+              "positives": 17,
+              "mean_predicted": 0.0031192033284677518,
+              "observed_rate": 0.008551307847082495,
+              "ci95": [
+                0.005345837236048548,
+                0.013652460620568168
+              ]
+            },
+            {
+              "n": 1988,
+              "positives": 15,
+              "mean_predicted": 0.004965517983716476,
+              "observed_rate": 0.007545271629778672,
+              "ci95": [
+                0.004577834229579659,
+                0.012412271810980997
+              ]
+            },
+            {
+              "n": 1988,
+              "positives": 20,
+              "mean_predicted": 0.007400956122054235,
+              "observed_rate": 0.01006036217303823,
+              "ci95": [
+                0.0065219029468210656,
+                0.015488682633879734
+              ]
+            },
+            {
+              "n": 1987,
+              "positives": 23,
+              "mean_predicted": 0.010957428360703046,
+              "observed_rate": 0.011575239053850024,
+              "ci95": [
+                0.007725464045386591,
+                0.017309978251981512
+              ]
+            },
+            {
+              "n": 1987,
+              "positives": 20,
+              "mean_predicted": 0.016691016721796886,
+              "observed_rate": 0.010065425264217413,
+              "ci95": [
+                0.0065251898398668885,
+                0.01549645166089339
+              ]
+            },
+            {
+              "n": 1987,
+              "positives": 41,
+              "mean_predicted": 0.03316631132568351,
+              "observed_rate": 0.0206341217916457,
+              "ci95": [
+                0.015246406135251571,
+                0.027871840941763495
+              ]
+            }
+          ]
+        }
+      },
+      "gain": {
+        "fractions": [
+          0.01,
+          0.02,
+          0.03,
+          0.05,
+          0.075,
+          0.1,
+          0.15,
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.8,
+          0.9,
+          1.0
+        ],
+        "random": [
+          0.01,
+          0.02,
+          0.03,
+          0.05,
+          0.075,
+          0.1,
+          0.15,
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.8,
+          0.9,
+          1.0
+        ],
+        "models": {
+          "financial": [
+            0.027586206896551724,
+            0.05517241379310345,
+            0.08275862068965517,
+            0.15172413793103448,
+            0.20689655172413793,
+            0.23448275862068965,
+            0.296551724137931,
+            0.33793103448275863,
+            0.5103448275862069,
+            0.6137931034482759,
+            0.696551724137931,
+            0.8206896551724138,
+            0.8896551724137931,
+            0.9655172413793104,
+            0.9862068965517241,
+            1.0
+          ],
+          "nlp": [
+            0.034482758620689655,
+            0.08275862068965517,
+            0.09655172413793103,
+            0.12413793103448276,
+            0.19310344827586207,
+            0.2206896551724138,
+            0.2896551724137931,
+            0.3586206896551724,
+            0.5379310344827586,
+            0.6068965517241379,
+            0.7379310344827587,
+            0.8,
+            0.8275862068965517,
+            0.9103448275862069,
+            0.9793103448275862,
+            1.0
+          ],
+          "fusion": [
+            0.027586206896551724,
+            0.06896551724137931,
+            0.09655172413793103,
+            0.14482758620689656,
+            0.2206896551724138,
+            0.2413793103448276,
+            0.2896551724137931,
+            0.3448275862068966,
+            0.5172413793103449,
+            0.6,
+            0.7172413793103448,
+            0.8068965517241379,
+            0.903448275862069,
+            0.9724137931034482,
+            0.9862068965517241,
+            1.0
+          ]
+        }
+      },
+      "capture_at_5pct": {
+        "alert_budget": 0.05,
+        "positives": 145,
+        "both_financial_and_text": 8,
+        "financial_only": 14,
+        "text_only": 10,
+        "neither": 113,
+        "fusion": {
+          "tp": 21,
+          "fp": 775,
+          "fn": 124,
+          "flagged": 796
+        }
+      },
+      "by_size": [
+        {
+          "band": "Smallest (under $35M)",
+          "rows": 2977,
+          "positives": 12,
+          "prevalence": 0.004030903594222372,
+          "share_flagged": 0.0006718172657037286,
+          "positives_caught": 0,
+          "roc_auc_financial": 0.8028105677346824,
+          "roc_auc_nlp": 0.5393198426082069,
+          "roc_auc_fusion": 0.7992973580663293
+        },
+        {
+          "band": "Small ($35M-$113M)",
+          "rows": 2813,
+          "positives": 18,
+          "prevalence": 0.006398862424457874,
+          "share_flagged": 0.0007109847138286527,
+          "positives_caught": 0,
+          "roc_auc_financial": 0.6722719141323793,
+          "roc_auc_nlp": 0.5715762273901809,
+          "roc_auc_fusion": 0.6658318425760287
+        },
+        {
+          "band": "Large ($113M-$444M)",
+          "rows": 3746,
+          "positives": 33,
+          "prevalence": 0.008809396689802455,
+          "share_flagged": 0.006139882541377469,
+          "positives_caught": 1,
+          "roc_auc_financial": 0.6168090819316244,
+          "roc_auc_nlp": 0.6383305176733671,
+          "roc_auc_fusion": 0.6270923618082249
+        },
+        {
+          "band": "Largest (over $444M)",
+          "rows": 6344,
+          "positives": 82,
+          "prevalence": 0.012925598991172762,
+          "share_flagged": 0.12121689785624212,
+          "positives_caught": 20,
+          "roc_auc_financial": 0.5857066627197732,
+          "roc_auc_nlp": 0.6217331017130037,
+          "roc_auc_fusion": 0.5976836668718013
+        },
+        {
+          "band": "Not available (value missing)",
+          "rows": 21,
+          "positives": 0,
+          "prevalence": 0.0,
+          "share_flagged": 0.0,
+          "positives_caught": 0,
+          "roc_auc_financial": null,
+          "roc_auc_nlp": null,
+          "roc_auc_fusion": null
+        }
+      ],
+      "by_text_length": [
+        {
+          "band": "Shortest (under 16k chars)",
+          "rows": 680,
+          "positives": 2,
+          "prevalence": 0.0029411764705882353,
+          "share_flagged": 0.004411764705882353,
+          "positives_caught": 0,
+          "roc_auc_financial": null,
+          "roc_auc_nlp": null,
+          "roc_auc_fusion": null
+        },
+        {
+          "band": "Short (16k-24k)",
+          "rows": 795,
+          "positives": 9,
+          "prevalence": 0.011320754716981131,
+          "share_flagged": 0.0025157232704402514,
+          "positives_caught": 0,
+          "roc_auc_financial": 0.7243426632739609,
+          "roc_auc_nlp": 0.6560644614079728,
+          "roc_auc_fusion": 0.7260390161153519
+        },
+        {
+          "band": "Long (24k-36k)",
+          "rows": 2317,
+          "positives": 16,
+          "prevalence": 0.0069054812257229176,
+          "share_flagged": 0.007768666378938282,
+          "positives_caught": 2,
+          "roc_auc_financial": 0.6995871360278141,
+          "roc_auc_nlp": 0.5257496740547588,
+          "roc_auc_fusion": 0.6885049978270318
+        },
+        {
+          "band": "Longest (over 36k)",
+          "rows": 12109,
+          "positives": 118,
+          "prevalence": 0.00974481790403832,
+          "share_flagged": 0.06383681559170865,
+          "positives_caught": 19,
+          "roc_auc_financial": 0.6460643505227792,
+          "roc_auc_nlp": 0.6681154933997109,
+          "roc_auc_fusion": 0.6538272348329043
+        }
+      ],
+      "by_year": [
+        {
+          "fyear": 2004,
+          "rows": 3085,
+          "positives": 47,
+          "prevalence": 0.015235008103727715,
+          "pr_auc_financial": 0.039525470192200075,
+          "roc_auc_financial": 0.6862507528749318,
+          "pr_auc_nlp": 0.034678812132023756,
+          "roc_auc_nlp": 0.6769921420867592,
+          "pr_auc_fusion": 0.04324034518557669,
+          "roc_auc_fusion": 0.6923998151079237
+        },
+        {
+          "fyear": 2005,
+          "rows": 3045,
+          "positives": 33,
+          "prevalence": 0.01083743842364532,
+          "pr_auc_financial": 0.027837274513324243,
+          "roc_auc_financial": 0.6293714032757858,
+          "pr_auc_nlp": 0.0318853027724636,
+          "roc_auc_nlp": 0.7103505171234255,
+          "pr_auc_fusion": 0.03745254437270372,
+          "roc_auc_fusion": 0.6411223791701879
+        },
+        {
+          "fyear": 2006,
+          "rows": 3069,
+          "positives": 24,
+          "prevalence": 0.007820136852394917,
+          "pr_auc_financial": 0.01661727294642176,
+          "roc_auc_financial": 0.6863026819923371,
+          "pr_auc_nlp": 0.020413208464607542,
+          "roc_auc_nlp": 0.6345511767925561,
+          "pr_auc_fusion": 0.017623915720553964,
+          "roc_auc_fusion": 0.6836754241926656
+        },
+        {
+          "fyear": 2007,
+          "rows": 3182,
+          "positives": 23,
+          "prevalence": 0.007228158390949088,
+          "pr_auc_financial": 0.012883546568624601,
+          "roc_auc_financial": 0.6330154011313431,
+          "pr_auc_nlp": 0.009574562558466728,
+          "roc_auc_nlp": 0.5864128714370261,
+          "pr_auc_fusion": 0.012323291437859221,
+          "roc_auc_fusion": 0.6359056938767084
+        },
+        {
+          "fyear": 2008,
+          "rows": 3520,
+          "positives": 18,
+          "prevalence": 0.005113636363636364,
+          "pr_auc_financial": 0.012460289234435705,
+          "roc_auc_financial": 0.6531823085221143,
+          "pr_auc_nlp": 0.0075896627103083135,
+          "roc_auc_nlp": 0.5911383971064154,
+          "pr_auc_fusion": 0.01152452325900679,
+          "roc_auc_fusion": 0.6490259534234406
+        }
+      ],
+      "disagreement": {
+        "rank_gap_threshold": 0.4,
+        "share_of_rows": 0.1201811206842337,
+        "prevalence_when_disagree": 0.00837257980115123,
+        "prevalence_when_agree": 0.009220872051465332,
+        "positives_in_disagreement": 16
+      },
+      "top_ranked": [
+        {
+          "rank": 1,
+          "gvkey": 30006,
+          "fyear": 2007,
+          "known_case": false,
+          "fusion_percentile": 99.993711087353
+        },
+        {
+          "rank": 2,
+          "gvkey": 30185,
+          "fyear": 2007,
+          "known_case": false,
+          "fusion_percentile": 99.987422174706
+        },
+        {
+          "rank": 3,
+          "gvkey": 26523,
+          "fyear": 2005,
+          "known_case": false,
+          "fusion_percentile": 99.98113326205899
+        },
+        {
+          "rank": 4,
+          "gvkey": 30170,
+          "fyear": 2007,
+          "known_case": false,
+          "fusion_percentile": 99.97484434941198
+        },
+        {
+          "rank": 5,
+          "gvkey": 31453,
+          "fyear": 2006,
+          "known_case": false,
+          "fusion_percentile": 99.96855543676499
+        },
+        {
+          "rank": 6,
+          "gvkey": 11721,
+          "fyear": 2007,
+          "known_case": false,
+          "fusion_percentile": 99.96226652411798
+        },
+        {
+          "rank": 7,
+          "gvkey": 32280,
+          "fyear": 2005,
+          "known_case": false,
+          "fusion_percentile": 99.95597761147098
+        },
+        {
+          "rank": 8,
+          "gvkey": 6136,
+          "fyear": 2004,
+          "known_case": false,
+          "fusion_percentile": 99.94968869882396
+        },
+        {
+          "rank": 9,
+          "gvkey": 20904,
+          "fyear": 2008,
+          "known_case": false,
+          "fusion_percentile": 99.94339978617697
+        },
+        {
+          "rank": 10,
+          "gvkey": 7991,
+          "fyear": 2007,
+          "known_case": false,
+          "fusion_percentile": 99.93711087352996
+        },
+        {
+          "rank": 11,
+          "gvkey": 6081,
+          "fyear": 2005,
+          "known_case": true,
+          "fusion_percentile": 99.93082196088297
+        },
+        {
+          "rank": 12,
+          "gvkey": 1773,
+          "fyear": 2007,
+          "known_case": false,
+          "fusion_percentile": 99.92453304823596
+        },
+        {
+          "rank": 13,
+          "gvkey": 13714,
+          "fyear": 2008,
+          "known_case": false,
+          "fusion_percentile": 99.91824413558895
+        },
+        {
+          "rank": 14,
+          "gvkey": 2290,
+          "fyear": 2007,
+          "known_case": false,
+          "fusion_percentile": 99.91195522294196
+        },
+        {
+          "rank": 15,
+          "gvkey": 110685,
+          "fyear": 2005,
+          "known_case": false,
+          "fusion_percentile": 99.90566631029495
+        }
+      ]
+    },
+    "late": {
+      "rows": 9982,
+      "positives": 53,
+      "prevalence": 0.005309557202965338,
+      "reference_brier_train_prevalence": 0.00531839220871855,
+      "train_prevalence": 0.011394489695998575,
+      "models": {
+        "financial": {
+          "brier": 0.005327182678006779,
+          "brier_ci95": [
+            0.00340759484768892,
+            0.007305575075579804
+          ],
+          "brier_skill_vs_train_prevalence": -0.001652843367553558,
+          "mean_predicted": 0.008449502419442952,
+          "observed_rate": 0.005309557202965338,
+          "reliability": [
+            {
+              "n": 1248,
+              "positives": 1,
+              "mean_predicted": 0.00018966076216224182,
+              "observed_rate": 0.0008012820512820513,
+              "ci95": [
+                0.0001414563246778227,
+                0.004524948754047792
+              ]
+            },
+            {
+              "n": 1248,
+              "positives": 3,
+              "mean_predicted": 0.0010017817118222595,
+              "observed_rate": 0.002403846153846154,
+              "ci95": [
+                0.0008178392207182426,
+                0.007043858297562024
+              ]
+            },
+            {
+              "n": 1248,
+              "positives": 4,
+              "mean_predicted": 0.0021660762491328136,
+              "observed_rate": 0.003205128205128205,
+              "ci95": [
+                0.0012470759885062186,
+                0.008212267749551375
+              ]
+            },
+            {
+              "n": 1248,
+              "positives": 7,
+              "mean_predicted": 0.00380008885037081,
+              "observed_rate": 0.005608974358974359,
+              "ci95": [
+                0.0027195733734272027,
+                0.011532709023962369
+              ]
+            },
+            {
+              "n": 1248,
+              "positives": 7,
+              "mean_predicted": 0.006113080798603754,
+              "observed_rate": 0.005608974358974359,
+              "ci95": [
+                0.0027195733734272027,
+                0.011532709023962369
+              ]
+            },
+            {
+              "n": 1248,
+              "positives": 8,
+              "mean_predicted": 0.009458752014364424,
+              "observed_rate": 0.00641025641025641,
+              "ci95": [
+                0.003251660166359936,
+                0.01259826845080696
+              ]
+            },
+            {
+              "n": 1247,
+              "positives": 8,
+              "mean_predicted": 0.014779365820450916,
+              "observed_rate": 0.006415396952686447,
+              "ci95": [
+                0.0032542705388315107,
+                0.012608329489821199
+              ]
+            },
+            {
+              "n": 1247,
+              "positives": 15,
+              "mean_predicted": 0.03010964103486751,
+              "observed_rate": 0.012028869286287089,
+              "ci95": [
+                0.0073029988105403065,
+                0.01975206555572318
+              ]
+            }
+          ]
+        },
+        "nlp": {
+          "brier": 0.1028655311641088,
+          "brier_ci95": [
+            0.10020482489246102,
+            0.10538373860898433
+          ],
+          "brier_skill_vs_train_prevalence": -18.341471468666644,
+          "mean_predicted": 0.2966732972222114,
+          "observed_rate": 0.005309557202965338,
+          "reliability": [
+            {
+              "n": 1248,
+              "positives": 2,
+              "mean_predicted": 0.12637432305271412,
+              "observed_rate": 0.0016025641025641025,
+              "ci95": [
+                0.0004395817432142962,
+                0.005824469555288645
+              ]
+            },
+            {
+              "n": 1248,
+              "positives": 2,
+              "mean_predicted": 0.17884424188215603,
+              "observed_rate": 0.0016025641025641025,
+              "ci95": [
+                0.0004395817432142962,
+                0.005824469555288645
+              ]
+            },
+            {
+              "n": 1248,
+              "positives": 5,
+              "mean_predicted": 0.22806675051041536,
+              "observed_rate": 0.004006410256410256,
+              "ci95": [
+                0.001712451054990721,
+                0.009344538902844198
+              ]
+            },
+            {
+              "n": 1248,
+              "positives": 6,
+              "mean_predicted": 0.27288885531517604,
+              "observed_rate": 0.004807692307692308,
+              "ci95": [
+                0.002205185161155472,
+                0.010449451016456775
+              ]
+            },
+            {
+              "n": 1248,
+              "positives": 12,
+              "mean_predicted": 0.3142912821385499,
+              "observed_rate": 0.009615384615384616,
+              "ci95": [
+                0.005508820849041931,
+                0.016731692647234273
+              ]
+            },
+            {
+              "n": 1248,
+              "positives": 10,
+              "mean_predicted": 0.35735533009887926,
+              "observed_rate": 0.008012820512820512,
+              "ci95": [
+                0.004358130954915068,
+                0.01468709010180648
+              ]
+            },
+            {
+              "n": 1247,
+              "positives": 9,
+              "mean_predicted": 0.40565418899800515,
+              "observed_rate": 0.007217321571772253,
+              "ci95": [
+                0.0038016189540667905,
+                0.013659904551387457
+              ]
+            },
+            {
+              "n": 1247,
+              "positives": 7,
+              "mean_predicted": 0.4901537626385195,
+              "observed_rate": 0.0056134723336006415,
+              "ci95": [
+                0.002721756333153743,
+                0.011541920218697427
+              ]
+            }
+          ]
+        },
+        "fusion": {
+          "brier": 0.0053583972890634025,
+          "brier_ci95": [
+            0.0034523769147065957,
+            0.007331190606714502
+          ],
+          "brier_skill_vs_train_prevalence": -0.007522025223952289,
+          "mean_predicted": 0.00927229617548597,
+          "observed_rate": 0.005309557202965338,
+          "reliability": [
+            {
+              "n": 1248,
+              "positives": 1,
+              "mean_predicted": 0.00020333749700632037,
+              "observed_rate": 0.0008012820512820513,
+              "ci95": [
+                0.0001414563246778227,
+                0.004524948754047792
+              ]
+            },
+            {
+              "n": 1248,
+              "positives": 3,
+              "mean_predicted": 0.0010198066643004279,
+              "observed_rate": 0.002403846153846154,
+              "ci95": [
+                0.0008178392207182426,
+                0.007043858297562024
+              ]
+            },
+            {
+              "n": 1248,
+              "positives": 2,
+              "mean_predicted": 0.0022143447172217417,
+              "observed_rate": 0.0016025641025641025,
+              "ci95": [
+                0.0004395817432142962,
+                0.005824469555288645
+              ]
+            },
+            {
+              "n": 1248,
+              "positives": 10,
+              "mean_predicted": 0.003976385446446166,
+              "observed_rate": 0.008012820512820512,
+              "ci95": [
+                0.004358130954915068,
+                0.01468709010180648
+              ]
+            },
+            {
+              "n": 1248,
+              "positives": 7,
+              "mean_predicted": 0.006482476688641792,
+              "observed_rate": 0.005608974358974359,
+              "ci95": [
+                0.0027195733734272027,
+                0.011532709023962369
+              ]
+            },
+            {
+              "n": 1248,
+              "positives": 7,
+              "mean_predicted": 0.010207947885784429,
+              "observed_rate": 0.005608974358974359,
+              "ci95": [
+                0.0027195733734272027,
+                0.011532709023962369
+              ]
+            },
+            {
+              "n": 1247,
+              "positives": 9,
+              "mean_predicted": 0.016206745963893057,
+              "observed_rate": 0.007217321571772253,
+              "ci95": [
+                0.0038016189540667905,
+                0.013659904551387457
+              ]
+            },
+            {
+              "n": 1247,
+              "positives": 14,
+              "mean_predicted": 0.03389260880535205,
+              "observed_rate": 0.011226944667201283,
+              "ci95": [
+                0.006699256345917321,
+                0.018756884543544624
+              ]
+            }
+          ]
+        }
+      },
+      "gain": {
+        "fractions": [
+          0.01,
+          0.02,
+          0.03,
+          0.05,
+          0.075,
+          0.1,
+          0.15,
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.8,
+          0.9,
+          1.0
+        ],
+        "random": [
+          0.01,
+          0.02,
+          0.03,
+          0.05,
+          0.075,
+          0.1,
+          0.15,
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.8,
+          0.9,
+          1.0
+        ],
+        "models": {
+          "financial": [
+            0.03773584905660377,
+            0.07547169811320754,
+            0.1509433962264151,
+            0.16981132075471697,
+            0.24528301886792453,
+            0.2641509433962264,
+            0.33962264150943394,
+            0.41509433962264153,
+            0.4716981132075472,
+            0.6037735849056604,
+            0.7169811320754716,
+            0.7924528301886793,
+            0.9056603773584906,
+            0.9245283018867925,
+            0.9811320754716981,
+            1.0
+          ],
+          "nlp": [
+            0.018867924528301886,
+            0.05660377358490566,
+            0.05660377358490566,
+            0.07547169811320754,
+            0.09433962264150944,
+            0.1320754716981132,
+            0.1320754716981132,
+            0.20754716981132076,
+            0.3584905660377358,
+            0.5849056603773585,
+            0.7169811320754716,
+            0.8301886792452831,
+            0.8867924528301887,
+            0.9622641509433962,
+            0.9622641509433962,
+            1.0
+          ],
+          "fusion": [
+            0.018867924528301886,
+            0.05660377358490566,
+            0.11320754716981132,
+            0.18867924528301888,
+            0.24528301886792453,
+            0.2641509433962264,
+            0.3018867924528302,
+            0.3584905660377358,
+            0.49056603773584906,
+            0.6226415094339622,
+            0.6981132075471698,
+            0.8490566037735849,
+            0.9245283018867925,
+            0.9245283018867925,
+            0.9811320754716981,
+            1.0
+          ]
+        }
+      },
+      "capture_at_5pct": {
+        "alert_budget": 0.05,
+        "positives": 53,
+        "both_financial_and_text": 2,
+        "financial_only": 7,
+        "text_only": 2,
+        "neither": 42,
+        "fusion": {
+          "tp": 10,
+          "fp": 490,
+          "fn": 43,
+          "flagged": 500
+        }
+      },
+      "by_size": [
+        {
+          "band": "Smallest (under $35M)",
+          "rows": 2769,
+          "positives": 5,
+          "prevalence": 0.0018057060310581437,
+          "share_flagged": 0.0007222824124232575,
+          "positives_caught": 0,
+          "roc_auc_financial": null,
+          "roc_auc_nlp": null,
+          "roc_auc_fusion": null
+        },
+        {
+          "band": "Small ($35M-$113M)",
+          "rows": 1359,
+          "positives": 11,
+          "prevalence": 0.008094186902133923,
+          "share_flagged": 0.0014716703458425313,
+          "positives_caught": 0,
+          "roc_auc_financial": 0.7366468842729971,
+          "roc_auc_nlp": 0.5803210142972755,
+          "roc_auc_fusion": 0.7349608848125169
+        },
+        {
+          "band": "Large ($113M-$444M)",
+          "rows": 1920,
+          "positives": 12,
+          "prevalence": 0.00625,
+          "share_flagged": 0.0026041666666666665,
+          "positives_caught": 1,
+          "roc_auc_financial": 0.7693046820405312,
+          "roc_auc_nlp": 0.49598183088749126,
+          "roc_auc_fusion": 0.7510045422781272
+        },
+        {
+          "band": "Largest (over $444M)",
+          "rows": 3861,
+          "positives": 25,
+          "prevalence": 0.006475006475006475,
+          "share_flagged": 0.12716912716912718,
+          "positives_caught": 9,
+          "roc_auc_financial": 0.6002085505735141,
+          "roc_auc_nlp": 0.5465067778936392,
+          "roc_auc_fusion": 0.5994369134515121
+        },
+        {
+          "band": "Not available (value missing)",
+          "rows": 73,
+          "positives": 0,
+          "prevalence": 0.0,
+          "share_flagged": 0.0,
+          "positives_caught": 0,
+          "roc_auc_financial": null,
+          "roc_auc_nlp": null,
+          "roc_auc_fusion": null
+        }
+      ],
+      "by_text_length": [
+        {
+          "band": "Shortest (under 16k chars)",
+          "rows": 914,
+          "positives": 1,
+          "prevalence": 0.0010940919037199124,
+          "share_flagged": 0.00437636761487965,
+          "positives_caught": 0,
+          "roc_auc_financial": null,
+          "roc_auc_nlp": null,
+          "roc_auc_fusion": null
+        },
+        {
+          "band": "Short (16k-24k)",
+          "rows": 711,
+          "positives": 1,
+          "prevalence": 0.0014064697609001407,
+          "share_flagged": 0.0028129395218002813,
+          "positives_caught": 0,
+          "roc_auc_financial": null,
+          "roc_auc_nlp": null,
+          "roc_auc_fusion": null
+        },
+        {
+          "band": "Long (24k-36k)",
+          "rows": 1411,
+          "positives": 8,
+          "prevalence": 0.005669737774627924,
+          "share_flagged": 0.007087172218284904,
+          "positives_caught": 0,
+          "roc_auc_financial": 0.7956165359942978,
+          "roc_auc_nlp": 0.5646828225231647,
+          "roc_auc_fusion": 0.7802922309337134
+        },
+        {
+          "band": "Longest (over 36k)",
+          "rows": 6946,
+          "positives": 43,
+          "prevalence": 0.006190613302620213,
+          "share_flagged": 0.06968039159228333,
+          "positives_caught": 10,
+          "roc_auc_financial": 0.5915291295661812,
+          "roc_auc_nlp": 0.5459304852288691,
+          "roc_auc_fusion": 0.5923915789899235
+        }
+      ],
+      "by_year": [
+        {
+          "fyear": 2009,
+          "rows": 3388,
+          "positives": 21,
+          "prevalence": 0.006198347107438017,
+          "pr_auc_financial": 0.013616770342470252,
+          "roc_auc_financial": 0.5960088817231675,
+          "pr_auc_nlp": 0.010697420801168867,
+          "roc_auc_nlp": 0.5575119860834146,
+          "pr_auc_fusion": 0.013949936362836854,
+          "roc_auc_fusion": 0.5923175923175923
+        },
+        {
+          "fyear": 2010,
+          "rows": 3329,
+          "positives": 16,
+          "prevalence": 0.004806248122559327,
+          "pr_auc_financial": 0.014071389139300604,
+          "roc_auc_financial": 0.7065914578931481,
+          "pr_auc_nlp": 0.006402911418600348,
+          "roc_auc_nlp": 0.6089835496528826,
+          "pr_auc_fusion": 0.012958214382109888,
+          "roc_auc_fusion": 0.7004980380319952
+        },
+        {
+          "fyear": 2011,
+          "rows": 3265,
+          "positives": 16,
+          "prevalence": 0.004900459418070444,
+          "pr_auc_financial": 0.013514226376312102,
+          "roc_auc_financial": 0.7173745767928593,
+          "pr_auc_nlp": 0.009989517724170938,
+          "roc_auc_nlp": 0.6799207448445675,
+          "pr_auc_fusion": 0.013021565396630231,
+          "roc_auc_fusion": 0.7194329024315174
+        }
+      ],
+      "disagreement": {
+        "rank_gap_threshold": 0.4,
+        "share_of_rows": 0.07533560408735725,
+        "prevalence_when_disagree": 0.006648936170212766,
+        "prevalence_when_agree": 0.005200433369447454,
+        "positives_in_disagreement": 5
+      },
+      "top_ranked": [
+        {
+          "rank": 1,
+          "gvkey": 29804,
+          "fyear": 2010,
+          "known_case": false,
+          "fusion_percentile": 99.98998196754158
+        },
+        {
+          "rank": 2,
+          "gvkey": 264708,
+          "fyear": 2010,
+          "known_case": false,
+          "fusion_percentile": 99.97996393508315
+        },
+        {
+          "rank": 3,
+          "gvkey": 156614,
+          "fyear": 2010,
+          "known_case": false,
+          "fusion_percentile": 99.96994590262473
+        },
+        {
+          "rank": 4,
+          "gvkey": 7171,
+          "fyear": 2010,
+          "known_case": false,
+          "fusion_percentile": 99.9599278701663
+        },
+        {
+          "rank": 5,
+          "gvkey": 3735,
+          "fyear": 2011,
+          "known_case": false,
+          "fusion_percentile": 99.94990983770788
+        },
+        {
+          "rank": 6,
+          "gvkey": 1773,
+          "fyear": 2010,
+          "known_case": false,
+          "fusion_percentile": 99.93989180524945
+        },
+        {
+          "rank": 7,
+          "gvkey": 7171,
+          "fyear": 2009,
+          "known_case": false,
+          "fusion_percentile": 99.92987377279103
+        },
+        {
+          "rank": 8,
+          "gvkey": 1919,
+          "fyear": 2010,
+          "known_case": false,
+          "fusion_percentile": 99.9198557403326
+        },
+        {
+          "rank": 9,
+          "gvkey": 10016,
+          "fyear": 2010,
+          "known_case": false,
+          "fusion_percentile": 99.90983770787417
+        },
+        {
+          "rank": 10,
+          "gvkey": 7171,
+          "fyear": 2011,
+          "known_case": false,
+          "fusion_percentile": 99.89981967541574
+        },
+        {
+          "rank": 11,
+          "gvkey": 31673,
+          "fyear": 2009,
+          "known_case": false,
+          "fusion_percentile": 99.88980164295732
+        },
+        {
+          "rank": 12,
+          "gvkey": 3735,
+          "fyear": 2010,
+          "known_case": false,
+          "fusion_percentile": 99.87978361049889
+        },
+        {
+          "rank": 13,
+          "gvkey": 4066,
+          "fyear": 2010,
+          "known_case": false,
+          "fusion_percentile": 99.86976557804047
+        },
+        {
+          "rank": 14,
+          "gvkey": 29955,
+          "fyear": 2011,
+          "known_case": false,
+          "fusion_percentile": 99.85974754558204
+        },
+        {
+          "rank": 15,
+          "gvkey": 163893,
+          "fyear": 2010,
+          "known_case": false,
+          "fusion_percentile": 99.84972951312362
+        }
+      ]
+    }
+  },
+  "unavailable": [
+    "Industry/sector breakdown: the research dataset has no industry codes."
+  ],
+  "caveats": [
+    "Exploratory analysis of frozen models; it was not used to change any model.",
+    "Few positives per band or year (see counts): treat differences as indicative, not proven."
+  ]
+}

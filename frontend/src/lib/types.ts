@@ -91,3 +91,77 @@ export interface SystemInfo {
   research: Record<"test" | "late", { pr_auc: Record<string, number>; fusion_minus_financial: { delta: number; ci95: number[] } }> | null;
   notes: string[];
 }
+
+export interface RelBin {
+  n: number;
+  positives: number;
+  mean_predicted: number;
+  observed_rate: number;
+  ci95: [number, number];
+}
+
+export interface ModelCalibration {
+  brier: number;
+  brier_ci95: number[];
+  brier_skill_vs_train_prevalence: number;
+  mean_predicted: number;
+  observed_rate: number;
+  reliability: RelBin[];
+}
+
+export interface BandRow {
+  band: string;
+  rows: number;
+  positives: number;
+  prevalence: number;
+  share_flagged: number;
+  positives_caught: number;
+  roc_auc_financial: number | null;
+  roc_auc_nlp: number | null;
+  roc_auc_fusion: number | null;
+}
+
+export interface YearRow {
+  fyear: number;
+  rows: number;
+  positives: number;
+  prevalence: number;
+  pr_auc_financial: number | null;
+  pr_auc_nlp: number | null;
+  pr_auc_fusion: number | null;
+  roc_auc_financial: number | null;
+  roc_auc_nlp: number | null;
+  roc_auc_fusion: number | null;
+}
+
+export interface PeriodEvidence {
+  rows: number;
+  positives: number;
+  prevalence: number;
+  reference_brier_train_prevalence: number;
+  train_prevalence: number;
+  models: Record<"financial" | "nlp" | "fusion", ModelCalibration>;
+  gain: { fractions: number[]; random: number[]; models: Record<"financial" | "nlp" | "fusion", number[]> };
+  capture_at_5pct: {
+    positives: number;
+    both_financial_and_text: number;
+    financial_only: number;
+    text_only: number;
+    neither: number;
+    fusion: { tp: number; fp: number; fn: number; flagged: number };
+  };
+  by_size: BandRow[];
+  by_text_length: BandRow[];
+  by_year: YearRow[];
+  disagreement: { share_of_rows: number; prevalence_when_disagree: number | null; prevalence_when_agree: number; positives_in_disagreement: number };
+  top_ranked: { rank: number; gvkey: number; fyear: number; known_case: boolean; fusion_percentile: number }[];
+}
+
+export interface Evidence {
+  scored_anything: boolean;
+  probability_definition: string;
+  brier_reference: string;
+  periods: Record<"test" | "late", PeriodEvidence>;
+  unavailable: string[];
+  caveats: string[];
+}

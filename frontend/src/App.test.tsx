@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
-import type { DemosResponse, PredictResponse, SystemInfo } from "./lib/types";
+import type { DemosResponse, Evidence, PredictResponse, SystemInfo } from "./lib/types";
 
 const TEXT = "Management discussion and analysis for a fictional company. ".repeat(10);
 const DEMOS: DemosResponse = {
@@ -40,6 +40,22 @@ const SYSTEM: SystemInfo = {
   notes: ["Inference only: nothing you enter is stored."],
 };
 
+const bins = (top: number) => Array.from({ length: 8 }, (_, i) => ({ n: 100, positives: i, mean_predicted: ((i + 1) / 8) * top, observed_rate: i / 100, ci95: [Math.max(0, i / 100 - 0.01), i / 100 + 0.01] as [number, number] }));
+const model = (top: number) => ({ brier: 0.00904, brier_ci95: [0.007, 0.011], brier_skill_vs_train_prevalence: 0.0, mean_predicted: 0.0098, observed_rate: 0.0091, reliability: bins(top) });
+const band = (name: string, k: number) => ({ band: name, rows: 1000 * k, positives: 10 * k, prevalence: 0.01 * k, share_flagged: 0.02 * k, positives_caught: k, roc_auc_financial: 0.6, roc_auc_nlp: null, roc_auc_fusion: 0.62 });
+const period = (positives: number): Evidence["periods"]["test"] => ({
+  rows: 15901, positives, prevalence: positives / 15901, reference_brier_train_prevalence: 0.00904, train_prevalence: 0.0068,
+  models: { financial: model(0.03), nlp: model(0.5), fusion: model(0.033) },
+  gain: { fractions: [0.05, 0.5, 1], random: [0.05, 0.5, 1], models: { financial: [0.15, 0.6, 1], nlp: [0.12, 0.55, 1], fusion: [0.14, 0.6, 1] } },
+  capture_at_5pct: { positives, both_financial_and_text: 8, financial_only: 14, text_only: 10, neither: positives - 32, fusion: { tp: 21, fp: 775, fn: positives - 21, flagged: 796 } },
+  by_size: [band("Smallest (under $35M)", 1), band("Largest (over $450M)", 4)],
+  by_text_length: [band("Shortest (under 16k chars)", 1), band("Longest (over 36k chars)", 4)],
+  by_year: [{ fyear: 2004, rows: 3000, positives: 30, prevalence: 0.01, pr_auc_financial: 0.02, pr_auc_nlp: 0.02, pr_auc_fusion: 0.02, roc_auc_financial: 0.69, roc_auc_nlp: 0.68, roc_auc_fusion: 0.69 }],
+  disagreement: { share_of_rows: 0.12, prevalence_when_disagree: 0.0084, prevalence_when_agree: 0.0092, positives_in_disagreement: 16 },
+  top_ranked: Array.from({ length: 10 }, (_, i) => ({ rank: i + 1, gvkey: 1000 + i, fyear: 2005, known_case: i === 3, fusion_percentile: 99.9 - i * 0.01 })),
+});
+const EVIDENCE: Evidence = { scored_anything: false, probability_definition: "sigmoid of logit", brier_reference: "training prevalence", periods: { test: period(145), late: period(53) }, unavailable: ["Industry breakdown is not available."], caveats: ["Exploratory analysis of frozen models."] };
+
 const json = (body: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }));
 
 function mockApi(overrides: Record<string, () => Promise<Response>> = {}) {
@@ -50,6 +66,7 @@ function mockApi(overrides: Record<string, () => Promise<Response>> = {}) {
     if (path === "/demos") return json(DEMOS);
     if (path === "/predict") return json(result(57.2));
     if (path === "/system") return json(SYSTEM);
+    if (path === "/evidence") return json(EVIDENCE);
     return json({}, 404);
   });
   vi.stubGlobal("fetch", fn);
@@ -176,6 +193,32 @@ describe("App", () => {
     fireEvent.click(screen.getByText(/Run comparison on all 13/));
     const table = await screen.findByTestId("compare");
     expect(within(table).getAllByText("High").length).toBeGreaterThan(0);
+  });
+
+  it("Evidence page shows calibration and error-analysis charts in plain English and can switch period", async () => {
+    mockApi();
+    render(<App />);
+    goto("Evidence");
+    const body = await screen.findByTestId("evidence-body");
+    expect(within(body).getByRole("img", { name: /Reliability chart for Fusion/ })).toBeInTheDocument();
+    expect(within(body).getByRole("img", { name: /Gain chart/ })).toBeInTheDocument();
+    expect(within(body).getByTestId("brier")).toHaveTextContent("0.00904");
+    expect(within(body).getAllByText("Cases caught").length).toBeGreaterThanOrEqual(1);
+    expect(within(body).getByTestId("by-size")).toHaveTextContent("Largest (over $450M)");
+    expect(within(body).getAllByText(/In plain English/).length).toBeGreaterThanOrEqual(4);
+    expect(within(body).getByTestId("top-ranked")).toHaveTextContent("1 of the top 10 are known cases");
+    fireEvent.click(within(body).getByRole("button", { name: "Text (NLP)" }));
+    expect(within(body).getByRole("img", { name: /Reliability chart for Text/ })).toBeInTheDocument();
+    expect(within(body).getByText(/inflated on purpose/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Later years 2009-2011" }));
+    expect((await screen.findByTestId("evidence-body")).textContent).toContain("53");
+  });
+
+  it("shows a clear message when the analysis has not been generated", async () => {
+    mockApi({ "/evidence": () => json({ detail: "analysis not generated" }, 404) });
+    render(<App />);
+    goto("Evidence");
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
   });
 
   it("System tab is transparent about the running models, pipeline and research results", async () => {

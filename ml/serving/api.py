@@ -291,6 +291,15 @@ def system() -> dict:
     }
 
 
+@app.get("/evidence")
+def evidence() -> dict:
+    """Calibration and error analysis of the frozen models (saved, read-only research results)."""
+    path = RESULTS_DIR / "calibration_error_analysis.json"
+    if not path.exists():
+        raise HTTPException(404, detail="analysis not generated; run ml/modeling/calibration_analysis.py")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 @app.post("/predict", response_model=PredictResponse)
 def predict(req: PredictRequest) -> dict:
     model = app.state.model

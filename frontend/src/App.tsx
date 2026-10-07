@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { loadDemoCompanies, type DemoCompany } from "../demo";
 import { ApiError, fetchHealth, predict, UNAVAILABLE_MESSAGE } from "./api/client";
 import About from "./components/About";
+import EvidencePanel from "./components/EvidencePanel";
 import CompareTable, { type CompareRow } from "./components/CompareTable";
 import FinancialForm from "./components/FinancialForm";
 import Limitations from "./components/Limitations";
@@ -228,6 +229,13 @@ export default function App() {
                   </Card>
                 )
               )}
+            </>
+          )}
+
+          {view === "evidence" && (
+            <>
+              <Header eyebrow="Evidence" title="How well does it really work?" subtitle="Calibration and error analysis of the three models on years they were never trained on. Every number is from saved results, with the honest limits spelled out." />
+              <EvidencePanel />
             </>
           )}
 
