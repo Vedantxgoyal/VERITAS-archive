@@ -40,6 +40,7 @@ export default function App() {
   const [health, setHealth] = useState<Health>("checking");
   const [demos, setDemos] = useState<DemoCompany[]>([]);
   const [disclaimer, setDisclaimer] = useState("");
+  const [realNote, setRealNote] = useState<string | undefined>();
   const [active, setActive] = useState<DemoCompany | null>(null);
   const [rows, setRows] = useState<CompareRow[]>([]);
   const [comparing, setComparing] = useState<string | null>(null);
@@ -50,7 +51,7 @@ export default function App() {
       .then((h) => setHealth(h.model_loaded ? "ok" : "down"))
       .catch(() => setHealth("down"));
     loadDemoCompanies()
-      .then((d) => (setDemos(d.companies), setDisclaimer(d.disclaimer)))
+      .then((d) => (setDemos(d.companies), setDisclaimer(d.disclaimer), setRealNote(d.realNote)))
       .catch(() => setHealth("down"));
   }, []);
 
@@ -101,7 +102,7 @@ export default function App() {
     try {
       for (const [i, c] of demos.entries()) {
         setComparing(`Analyzing ${i + 1}/${demos.length}...`);
-        out.push({ id: c.id, name: c.name, result: await predict(buildRequest(c.current, c.previous, c.mdaText, c.ratios)) });
+        out.push({ id: c.id, name: c.name, real: c.real, result: await predict(buildRequest(c.current, c.previous, c.mdaText, c.ratios)) });
       }
       setRows(out);
     } catch (e) {
@@ -156,7 +157,7 @@ export default function App() {
               </p>
             </div>
 
-            <PresetGallery companies={demos} activeId={active?.id ?? null} disabled={loading} disclaimer={disclaimer} onPick={pick} onCompareAll={compareAll} comparing={comparing} />
+            <PresetGallery companies={demos} activeId={active?.id ?? null} disabled={loading} disclaimer={disclaimer} realNote={realNote} onPick={pick} onCompareAll={compareAll} comparing={comparing} />
 
             {rows.length > 0 && (
               <CompareTable rows={rows} onSelect={(id) => { const c = demos.find((d) => d.id === id); if (c) pick(c); }} />
@@ -199,7 +200,7 @@ export default function App() {
               </div>
             )}
 
-            <div ref={resultRef}>{result && status === "success" && <ResultsDashboard r={result} company={active?.name.replace(" (synthetic)", "")} />}</div>
+            <div ref={resultRef}>{result && status === "success" && <ResultsDashboard r={result} real={active?.real} company={active?.name.replace(" (synthetic)", "")} />}</div>
             <Limitations extra={result?.limitations.slice(1)} />
           </>
         )}

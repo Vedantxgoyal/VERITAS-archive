@@ -215,8 +215,20 @@ def health() -> dict:
     return out
 
 
+REAL_NOTE = ("Real companies are historical public filings (FY2012-2014) from the research dataset, never used to train, tune or test the models. "
+             "The score is a statistical rank, not an accusation: it is driven mostly by company size, and the models discriminate only weakly.")
+
+
 def _demos() -> dict:
-    return json.loads(DEMO_PATH.read_text(encoding="utf-8"))
+    """Synthetic examples plus, when the local file exists, real public-company filings (listed first)."""
+    data = json.loads(DEMO_PATH.read_text(encoding="utf-8"))
+    for c in data["companies"]:
+        c.setdefault("real", False)
+    real_path = Path(os.environ.get("VERITAS_REAL_DEMOS", HERE.parent / "data" / "processed" / "demo" / "real_companies.json"))
+    if real_path.exists():
+        data["companies"] = json.loads(real_path.read_text(encoding="utf-8"))["companies"] + data["companies"]
+        data["real_note"] = REAL_NOTE
+    return data
 
 
 @app.get("/demos")

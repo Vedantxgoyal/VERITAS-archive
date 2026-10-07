@@ -166,10 +166,26 @@ def test_demos_are_fictional_inputs_only_and_all_score(client):
     d = client.get("/demos").json()
     assert len(d["companies"]) >= 10 and "fictional" in d["disclaimer"]
     for co in d["companies"]:
-        assert {"id", "name", "description", "financial_features", "mda_text"} <= set(co) and "synthetic" in co["name"]
+        assert {"id", "name", "description", "financial_features", "mda_text"} <= set(co)
+        assert co["real"] or "synthetic" in co["name"]
+        assert not {"label", "misstate"} & set(co)
         assert not any("score" in k or "risk" in k for k in co)
         body = {k: co[k] for k in ("financial_features", "previous_year_features", "mda_text", "supplied_ratios") if k in co}
         assert client.post("/predict", json=body).status_code == 200
+
+
+def test_real_companies_are_listed_first_only_when_their_local_file_exists(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("VERITAS_REAL_DEMOS", str(tmp_path / "missing.json"))
+    plain = client.get("/demos").json()
+    assert not any(c["real"] for c in plain["companies"]) and "real_note" not in plain
+    real = {"companies": [{"id": "real-x", "name": "Example Real Co", "real": True, "fiscal_year": 2013, "description": "d", "tags": ["real filing"],
+                           "financial_features": PAYLOAD["financial_features"], "mda_text": PAYLOAD["mda_text"]}]}
+    path = tmp_path / "real.json"
+    path.write_text(json.dumps(real), encoding="utf-8")
+    monkeypatch.setenv("VERITAS_REAL_DEMOS", str(path))
+    both = client.get("/demos").json()
+    assert both["companies"][0]["id"] == "real-x" and both["companies"][0]["real"] is True
+    assert len(both["companies"]) == len(plain["companies"]) + 1 and "not an accusation" in both["real_note"]
 
 
 def test_trace_and_timing_describe_what_the_request_did(client):
@@ -229,6 +245,7 @@ def test_real_model_demo_runs_and_is_deterministic(real_client):
 @real
 def test_real_model_scores_the_high_band_examples_high_and_the_ordinary_ones_lower(real_client):
     companies = real_client.get("/demos").json()["companies"]
+    companies = [c for c in companies if not c["real"]]
     assert len(companies) >= 15
     levels = {}
     for co in companies:
@@ -236,7 +253,19 @@ def test_real_model_scores_the_high_band_examples_high_and_the_ordinary_ones_low
         levels[co["id"]] = real_client.post("/predict", json=body).json()["risk_level"]
     high_band = [i for i in levels if i.startswith("high-")]
     assert len(high_band) >= 5 and sum(levels[i] == "High" for i in high_band) >= 4
-    assert {levels[i] for i in levels if not i.startswith("high-")} <= {"Low", "Medium"}
+    assert {levels[i] for i in levels if not i.startswith(("high-", "real-"))} <= {"Low", "Medium"}
+
+
+@real
+@pytest.mark.skipif(not api.Path(api.HERE.parent / "data" / "processed" / "demo" / "real_companies.json").exists(), reason="run make_real_companies.py")
+def test_real_company_filings_score_through_the_real_models_without_labels(real_client):
+    companies = [c for c in real_client.get("/demos").json()["companies"] if c["real"]]
+    assert len(companies) >= 10
+    for co in companies:
+        assert co["fiscal_year"] in (2012, 2013, 2014) and "label" not in co and "misstate" not in co
+        body = {k: co[k] for k in ("financial_features", "previous_year_features", "mda_text", "supplied_ratios") if k in co}
+        r = real_client.post("/predict", json=body)
+        assert r.status_code == 200 and r.json()["trace"]["financial_features_imputed"] <= 6
 
 
 @real

@@ -62,9 +62,12 @@ export interface Preset {
   previous_year_features: Items;
   supplied_ratios?: Items;
   mda_text: string;
+  real?: boolean;
+  fiscal_year?: number;
 }
 
 export interface DemosResponse {
+  real_note?: string;
   disclaimer: string;
   companies: Preset[];
 }

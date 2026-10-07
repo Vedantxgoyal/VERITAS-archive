@@ -17,6 +17,8 @@ export interface DemoCompany {
   previous: Draft;
   ratios: Draft;
   mdaText: string;
+  real: boolean;
+  fiscalYear?: number;
 }
 
 export const toDemoCompany = (p: Preset): DemoCompany => ({
@@ -28,9 +30,11 @@ export const toDemoCompany = (p: Preset): DemoCompany => ({
   previous: toDraft(p.previous_year_features),
   ratios: toDraft(p.supplied_ratios),
   mdaText: p.mda_text,
+  real: p.real === true,
+  fiscalYear: p.fiscal_year,
 });
 
-export async function loadDemoCompanies(): Promise<{ disclaimer: string; companies: DemoCompany[] }> {
+export async function loadDemoCompanies(): Promise<{ disclaimer: string; realNote?: string; companies: DemoCompany[] }> {
   const d = await fetchDemos();
-  return { disclaimer: d.disclaimer, companies: d.companies.map(toDemoCompany) };
+  return { disclaimer: d.disclaimer, realNote: d.real_note, companies: d.companies.map(toDemoCompany) };
 }
