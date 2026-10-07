@@ -15,9 +15,11 @@ for the architecture, scope and 16-week roadmap.
 | 4. Baselines: Altman Z, financial model, MD&A NLP model, size-only control, power analysis | Complete; test set scored once per model (`ml/evaluation/results/`) |
 | 5. Financial + NLP fusion (out-of-fold stacking) | Complete; scored once on test and late (ledger: 12 entries) |
 | 5b. LLM representation | Unresolved: `llama3.2:3b` on this CPU needs ~235 s per excerpt (about 176 days for the corpus), so it is not run; see `ml/evaluation/results/llm_feasibility.json` |
-| 6. Final calibration, error analysis, Holm-adjusted statistics | Pending |
-| 7. Prediction API and interactive frontend | In progress |
+| 6a. Calibration and error analysis (Brier, reliability, gain, size/length/year bands, disagreement) | Complete, from saved predictions only (`ml/evaluation/results/calibration_error_analysis.json`, shown on the Evidence page) |
+| 6b. Holm-adjusted statistics | Pending; only one formal comparison (fusion vs financial) has been made, so no adjustment has been needed yet |
+| 7. Prediction API and interactive frontend | Complete: FastAPI on the persisted models (`ml/serving`), React dark-theme app with 18 fictional and 16 real example companies, Compare, Evidence, System and About pages, and a one-command launcher (`python run_frontend.py`) |
 | 8. Final report and presentation | Pending |
+| 9. Financial + LLM and Financial + NLP + LLM ablations | Not built (depends on the LLM decision in 5b) |
 
 Current test results (FY2004-2008, 145 positives, prevalence 0.91%; PR-AUC is the primary metric):
 
@@ -35,10 +37,31 @@ needs roughly +60%; `ml/evaluation/results/power_analysis.md`). Firm size explai
 part of the financial signal. No claim of multimodal superiority is made, and an inconclusive
 result is not evidence of no effect.
 
+Calibration (test years): the financial and fusion probabilities are right on average (about 0.9%
+predicted against 0.91% observed) but over-confident at the top, and their Brier score is no better
+than always predicting the base rate (skill 0.000). With the top 5% flagged, fusion finds 21 of 145
+known cases (14%, random is 5%), and the largest quartile of companies holds 57% of the cases and
+almost all of the flags. NLP probabilities are inflated by design (balanced class weights).
+
+## Run the demo
+
+```bash
+python run_frontend.py      # starts the API and the frontend, opens http://localhost:5173
+```
+
+One-time setup on a new machine (these files are kept out of Git):
+
+1. `cd frontend && npm install`
+2. `python ml/serving/build_artifact.py` (about 10 minutes; rebuilds the persisted models)
+3. Optional, for the real-company examples: `python ml/serving/make_real_companies.py`
+
+The demo is inference only. It stores nothing and never reads the evaluation ledger. Use `--debug` for
+commands and raw logs, and `VERITAS_API_PORT` / `VERITAS_WEB_PORT` to change the ports (8000 / 5173).
+
 ## Repository layout
 
 ```
-backend/    FastAPI service: auth, health, metrics, ingestion, features, models, prediction API, RAG
+backend/    Production-shaped FastAPI skeleton (auth, health, metrics, Postgres); not used by the demo, which runs from ml/serving
 ml/         dataset/ (pipeline, protocol, split contract), modeling/ (baselines, fusion, evaluation), serving/ (prediction API), evaluation/results/ (run outputs)
 frontend/   React + TypeScript + Tailwind research demo (talks to the prediction API)
 infra/      Caddy, Prometheus, Alertmanager, backup scripts, CI smoke test
