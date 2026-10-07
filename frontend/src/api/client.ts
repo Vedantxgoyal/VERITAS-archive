@@ -1,4 +1,4 @@
-import type { DemosResponse, PredictRequest, PredictResponse, SystemInfo } from "@/lib/types";
+import type { DemosResponse, Evidence, PredictRequest, PredictResponse, SystemInfo } from "@/lib/types";
 
 const BASE = "/api";
 
@@ -43,4 +43,5 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 export const predict = (req: PredictRequest) => call<PredictResponse>("/predict", { method: "POST", body: JSON.stringify(req) });
 export const fetchDemos = () => call<DemosResponse>("/demos");
 export const fetchSystem = () => call<SystemInfo>("/system");
+export const fetchEvidence = () => call<Evidence>("/evidence");
 export const fetchHealth = () => call<{ status: string; model_loaded: boolean; model_version?: string }>("/health");
