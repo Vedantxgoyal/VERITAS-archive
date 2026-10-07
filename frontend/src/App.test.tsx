@@ -156,6 +156,25 @@ describe("App", () => {
     expect(alert).not.toHaveTextContent("secret");
   });
 
+  it("shows real companies with their risk level and score, plus a caution that it is a rank", async () => {
+    const real = { id: "real-x", name: "Real Co Inc.", real: true, fiscal_year: 2014, description: "Real public company, FY2014", tags: ["real filing"],
+                   financial_features: { at: 900 }, previous_year_features: { at: 850 }, supplied_ratios: { dch_rec: 0.1 }, mda_text: TEXT };
+    mockApi({ "/demos": () => json({ ...DEMOS, real_note: "Real companies are historical public filings.", companies: [...DEMOS.companies, real] }),
+              "/predict": () => json(result(99.6, "High")) });
+    render(<App />);
+    expect(await screen.findByText("Real public companies")).toBeInTheDocument();
+    expect(screen.getByText("Real companies are historical public filings.")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Real Co Inc.").closest("button")!);
+    await screen.findByTestId("results");
+    expect(screen.getByTestId("risk-level")).toHaveTextContent(/high risk/i);
+    expect(screen.getByTestId("fusion-score")).toBeInTheDocument();
+    expect(screen.getByTestId("real-note")).toHaveTextContent("not as an accusation");
+    expect(screen.getByTestId("fusion-percentile")).toHaveTextContent("99.6");
+    fireEvent.click(screen.getByText(/Compare all 13/));
+    const table = await screen.findByTestId("compare");
+    expect(within(table).getAllByText("High").length).toBeGreaterThan(0);
+  });
+
   it("System tab is transparent about the running models, pipeline and research results", async () => {
     mockApi();
     render(<App />);

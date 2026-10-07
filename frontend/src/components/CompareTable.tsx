@@ -6,6 +6,7 @@ export interface CompareRow {
   id: string;
   name: string;
   result: PredictResponse;
+  real?: boolean;
 }
 
 const LEVEL: Record<string, string> = {
@@ -17,7 +18,7 @@ const LEVEL: Record<string, string> = {
 export default function CompareTable({ rows, onSelect }: { rows: CompareRow[]; onSelect: (id: string) => void }) {
   const sorted = [...rows].sort((a, b) => b.result.fusion_percentile - a.result.fusion_percentile);
   return (
-    <Card title="All example companies, ranked by fusion percentile" subtitle="Every row is a live model prediction on fictional inputs. Click a row to inspect it." testId="compare">
+    <Card title="All example companies, ranked by fusion percentile" subtitle="Every row is a live model prediction. Real companies are ranked mostly by size. Click a row to inspect it." testId="compare">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>

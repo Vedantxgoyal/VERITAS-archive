@@ -21,14 +21,14 @@ const BANDS = [
   { from: 95, to: 100, color: "#f87171", name: "High" },
 ];
 
-export default function Gauge({ percentile, level }: { percentile: number; level: string }) {
+export default function Gauge({ percentile, level, neutral = false }: { percentile: number; level: string; neutral?: boolean }) {
   const p = Math.max(0, Math.min(100, percentile));
   const [nx, ny] = point(p, R - 22);
   const [mx, my] = point(p, R);
   return (
-    <svg viewBox="0 0 300 175" className="w-full max-w-xs" role="img" aria-label={`Risk gauge: ${fmtPct(p)}th percentile, ${level} risk`}>
+    <svg viewBox="0 0 300 175" className="w-full max-w-xs" role="img" aria-label={neutral ? `Rank gauge: ${fmtPct(p)}th percentile` : `Risk gauge: ${fmtPct(p)}th percentile, ${level} risk`}>
       {BANDS.map((b) => (
-        <path key={b.name} d={arc(b.from + 0.4, b.to - 0.4)} fill="none" stroke={b.color} strokeWidth="16" strokeLinecap="butt" />
+        <path key={b.name} d={arc(b.from + 0.4, b.to - 0.4)} fill="none" stroke={neutral ? "#475569" : b.color} strokeWidth="16" strokeLinecap="butt" />
       ))}
       <line x1={CX} y1={CY} x2={nx} y2={ny} stroke="#e2e8f0" strokeWidth="3" strokeLinecap="round" />
       <circle cx={CX} cy={CY} r="7" fill="#e2e8f0" />

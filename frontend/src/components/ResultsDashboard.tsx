@@ -60,7 +60,7 @@ function Contribution({ label, value, max, detail }: { label: string; value: num
   );
 }
 
-export default function ResultsDashboard({ r, company }: { r: PredictResponse; company?: string }) {
+export default function ResultsDashboard({ r, company, real = false }: { r: PredictResponse; company?: string; real?: boolean }) {
   const maxFin = Math.max(0.001, ...r.top_financial_factors.map((f) => Math.abs(f.contribution)));
   const maxTxt = Math.max(0.001, ...r.top_text_signals.map((s) => Math.abs(s.contribution)));
   const lvl = LEVEL[r.risk_level];
@@ -69,6 +69,13 @@ export default function ResultsDashboard({ r, company }: { r: PredictResponse; c
     <div className="space-y-5" data-testid="results">
       <Card testId="overall">
         {company && <p className="mb-2 text-sm font-medium text-slate-400">Result for {company}</p>}
+        {real && (
+          <div data-testid="real-note" className="mb-4 rounded-xl bg-sky-500/10 p-3 text-sm text-sky-200 ring-1 ring-sky-500/30">
+            <strong>Real company, historical filing.</strong> The risk score ranks this filing against firm-years from the 1990s-2003. Nearly every large, modern company
+            ranks high because (1) size is the model's main signal and (2) today's filings are much longer than the ones it learned from. Read the score as a
+            statistical rank, not as a sign of fraud and not as an accusation.
+          </div>
+        )}
         <div className="grid items-center gap-6 md:grid-cols-[18rem_1fr]">
           <div className="flex justify-center">
             <Gauge percentile={r.fusion_percentile} level={r.risk_level} />
@@ -82,14 +89,14 @@ export default function ResultsDashboard({ r, company }: { r: PredictResponse; c
             </div>
             <div className="mt-4 flex flex-wrap items-end gap-8">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Rank among training-period firm-years</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Risk score (0-100 rank vs. training-period firm-years)</p>
                 <p className={`text-5xl font-bold tabular-nums ${lvl.text}`} data-testid="fusion-percentile">
                   {fmtPct(r.fusion_percentile)}
                   <span className="ml-1 text-xl font-medium text-slate-400">th percentile</span>
                 </p>
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Fusion score</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Model score (fusion)</p>
                 <p className="font-mono text-3xl font-semibold tabular-nums text-slate-200" data-testid="fusion-score">
                   {r.fusion_score.toFixed(2)}
                 </p>
