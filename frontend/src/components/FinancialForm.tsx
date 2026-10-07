@@ -18,7 +18,7 @@ function Cell({ id, value, error, onChange, disabled, label }: { id: string; val
         aria-invalid={error ? true : undefined}
         inputMode="decimal"
         className={`w-full rounded-lg border px-2.5 py-1.5 text-right font-mono text-sm tabular-nums focus:outline-none focus:ring-2 ${
-          error ? "border-red-500 bg-red-950/40 text-slate-100 focus:ring-red-500/40" : "border-slate-700 bg-slate-950 text-slate-100 focus:ring-indigo-500/40"
+          error ? "border-red-400/70 bg-red-500/10 text-slate-100 focus:ring-red-500/40" : "border-white/10 bg-black/30 text-slate-100 focus:ring-indigo-500/40"
         }`}
         value={value}
         disabled={disabled}
@@ -32,17 +32,18 @@ function Cell({ id, value, error, onChange, disabled, label }: { id: string; val
 
 export default function FinancialForm({ current, previous, ratios, problems, onChange, disabled }: Props) {
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-900 shadow-lg shadow-black/20" aria-labelledby="fin-title">
-      <header className="border-b border-slate-800 px-6 py-4">
-        <h2 id="fin-title" className="text-lg font-semibold text-slate-100">
-          1. Financial information
+    <section className="glass" aria-labelledby="fin-title">
+      <header className="border-b border-white/10 px-6 py-4">
+        <p className="label-eyebrow mb-1">Step 2 &middot; Numbers</p>
+        <h2 id="fin-title" className="text-lg font-semibold tracking-tight text-white">
+          Financial information
         </h2>
         <p className="text-xs text-slate-400">
           US$ millions (share price in US$). Total assets is required. Leave other cells blank if unknown: they are replaced by training-period
           medians. The previous-year column enables the growth and index features.
         </p>
       </header>
-      <div className="divide-y divide-slate-800">
+      <div className="divide-y divide-white/10">
         {FIELD_GROUPS.map((group) => (
           <details key={group.title} open={group.open} className="group px-6 py-2.5">
             <summary className="cursor-pointer select-none py-1 text-sm font-semibold text-slate-300">{group.title}</summary>

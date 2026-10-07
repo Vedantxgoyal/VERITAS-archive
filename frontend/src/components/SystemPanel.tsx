@@ -7,7 +7,7 @@ const uptime = (s: number) => (s < 90 ? `${s}s` : s < 5400 ? `${Math.round(s / 6
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-xl bg-slate-800/60 p-4">
+    <div className="glass-tile p-4">
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{label}</p>
       <p className="mt-1 text-xl font-semibold text-slate-100">{value}</p>
       {sub && <p className="text-xs text-slate-400">{sub}</p>}
@@ -48,7 +48,7 @@ export default function SystemPanel() {
       <Card title="What happens when you click Analyze" subtitle="The real pipeline, in order. Nothing is trained, cached or stored per request.">
         <ol className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {info.pipeline.map((p, i) => (
-            <li key={p.step} className="rounded-xl border border-slate-800 p-4">
+            <li key={p.step} className="rounded-xl border border-white/10 p-4">
               <p className="text-sm font-semibold text-slate-100">
                 <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-xs text-white">{i + 1}</span>
                 {p.step}
@@ -72,7 +72,7 @@ export default function SystemPanel() {
               ["Artifact", `${m.artifact_bytes ? (m.artifact_bytes / 1e6).toFixed(1) + " MB" : "-"}, sha256 ${m.artifact_sha256}...`],
               ["Matches research pipeline", m.equivalence_check_max_abs_diff === null ? "-" : `yes, max difference ${m.equivalence_check_max_abs_diff.toExponential(1)} on fit rows`],
             ].map(([k, v]) => (
-              <div key={k} className="flex justify-between gap-4 border-b border-slate-800 py-1.5">
+              <div key={k} className="flex justify-between gap-4 border-b border-white/10 py-1.5">
                 <dt className="text-slate-400">{k}</dt>
                 <dd className="text-right font-medium text-slate-200">{v}</dd>
               </div>
@@ -86,7 +86,7 @@ export default function SystemPanel() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-800 text-left text-xs uppercase tracking-wide text-slate-400">
+                <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wide text-slate-400">
                   <th className="py-2 font-medium">Period</th>
                   <th className="px-3 py-2 text-right font-medium">Financial</th>
                   <th className="px-3 py-2 text-right font-medium">NLP</th>
@@ -98,7 +98,7 @@ export default function SystemPanel() {
                 {(["test", "late"] as const).map((k) => {
                   const r = info.research![k];
                   return (
-                    <tr key={k} className="border-b border-slate-800">
+                    <tr key={k} className="border-b border-white/10">
                       <td className="py-2 font-medium">{k === "test" ? "Test 2004-2008" : "Late 2009-2011"}</td>
                       <td className="px-3 py-2 text-right tabular-nums">{r.pr_auc.baseline1.toFixed(4)}</td>
                       <td className="px-3 py-2 text-right tabular-nums">{r.pr_auc.baseline2_nlp.toFixed(4)}</td>
