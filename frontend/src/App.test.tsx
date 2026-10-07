@@ -58,6 +58,7 @@ function mockApi(overrides: Record<string, () => Promise<Response>> = {}) {
 
 const predictCalls = (fn: ReturnType<typeof vi.fn>) => fn.mock.calls.filter((c) => String(c[0]).endsWith("/predict"));
 const gallery = () => screen.findAllByRole("listitem");
+const goto = (name: string) => fireEvent.click(screen.getAllByRole("button", { name: new RegExp(`^${name}`) })[0]);
 
 describe("App", () => {
   beforeEach(() => vi.unstubAllGlobals());
@@ -76,7 +77,7 @@ describe("App", () => {
     fireEvent.click((await gallery())[3]);
     await waitFor(() => expect(screen.getByLabelText("Total assets (current year)")).toHaveValue("903"));
     expect(screen.getByLabelText("Total assets (previous year)")).toHaveValue("853");
-    expect(screen.getByLabelText("Management Discussion & Analysis")).toHaveValue(TEXT + 3);
+    expect(screen.getByLabelText("MD&A text (Item 7)")).toHaveValue(TEXT + 3);
     expect(await screen.findByTestId("results")).toBeInTheDocument();
     const body = JSON.parse((predictCalls(fn)[0][1] as RequestInit).body as string);
     expect(body.financial_features).toEqual({ at: 903, sale: 803, rect: 103 });
@@ -106,7 +107,8 @@ describe("App", () => {
     const fn = mockApi();
     render(<App />);
     await gallery();
-    fireEvent.click(screen.getByText(/Compare all 12/));
+    goto("Compare");
+    fireEvent.click(screen.getByText(/Run comparison on all 12/));
     const table = await screen.findByTestId("compare");
     expect(predictCalls(fn)).toHaveLength(12);
     expect(within(table).getAllByRole("row")).toHaveLength(13);
@@ -170,7 +172,8 @@ describe("App", () => {
     expect(screen.getByTestId("fusion-score")).toBeInTheDocument();
     expect(screen.getByTestId("real-note")).toHaveTextContent("not as an accusation");
     expect(screen.getByTestId("fusion-percentile")).toHaveTextContent("99.6");
-    fireEvent.click(screen.getByText(/Compare all 13/));
+    goto("Compare");
+    fireEvent.click(screen.getByText(/Run comparison on all 13/));
     const table = await screen.findByTestId("compare");
     expect(within(table).getAllByText("High").length).toBeGreaterThan(0);
   });
@@ -178,7 +181,7 @@ describe("App", () => {
   it("System tab is transparent about the running models, pipeline and research results", async () => {
     mockApi();
     render(<App />);
-    fireEvent.click(screen.getByText("System"));
+    goto("System");
     const panel = await screen.findByTestId("system");
     expect(within(panel).getByText("Predictions served")).toBeInTheDocument();
     expect(within(panel).getByText("28,579 firm-years")).toBeInTheDocument();

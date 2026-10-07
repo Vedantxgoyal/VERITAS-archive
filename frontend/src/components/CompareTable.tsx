@@ -22,7 +22,7 @@ export default function CompareTable({ rows, onSelect }: { rows: CompareRow[]; o
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-slate-800 text-left text-xs uppercase tracking-wide text-slate-400">
+            <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wide text-slate-400">
               <th className="py-2 pr-3 font-medium">Company</th>
               <th className="px-3 py-2 font-medium">Fusion</th>
               <th className="px-3 py-2 text-right font-medium">Financial</th>
@@ -33,11 +33,11 @@ export default function CompareTable({ rows, onSelect }: { rows: CompareRow[]; o
           </thead>
           <tbody>
             {sorted.map((row) => (
-              <tr key={row.id} className="cursor-pointer border-b border-slate-800 hover:bg-slate-800" onClick={() => onSelect(row.id)}>
+              <tr key={row.id} className="cursor-pointer border-b border-white/10 hover:bg-white/5" onClick={() => onSelect(row.id)}>
                 <td className="py-2 pr-3 font-medium text-slate-200">{row.name.replace(" (synthetic)", "")}</td>
                 <td className="px-3 py-2">
                   <div className="flex items-center gap-2">
-                    <div className="h-2 w-28 overflow-hidden rounded-full bg-slate-700">
+                    <div className="h-2 w-28 overflow-hidden rounded-full bg-white/10">
                       <div className="h-full rounded-full bg-indigo-600" style={{ width: `${row.result.fusion_percentile}%` }} />
                     </div>
                     <span className="w-9 tabular-nums">{fmtPct(row.result.fusion_percentile)}</span>

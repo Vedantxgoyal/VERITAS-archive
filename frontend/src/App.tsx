@@ -1,34 +1,42 @@
 import { useEffect, useRef, useState } from "react";
 import { loadDemoCompanies, type DemoCompany } from "../demo";
 import { ApiError, fetchHealth, predict, UNAVAILABLE_MESSAGE } from "./api/client";
+import About from "./components/About";
 import CompareTable, { type CompareRow } from "./components/CompareTable";
 import FinancialForm from "./components/FinancialForm";
 import Limitations from "./components/Limitations";
 import MdaInput from "./components/MdaInput";
 import PresetGallery from "./components/PresetGallery";
-import ResultsDashboard from "./components/ResultsDashboard";
+import Reveal from "./components/Reveal";
+import ResultsDashboard, { Card } from "./components/ResultsDashboard";
+import Sidebar, { type View } from "./components/Sidebar";
 import SystemPanel from "./components/SystemPanel";
 import { buildRequest, hasProblems, validate, type Draft, type Problems } from "./lib/payload";
 import type { PredictResponse } from "./lib/types";
 
 type Status = "idle" | "loading" | "success" | "error";
 type Health = "checking" | "ok" | "down";
-type Tab = "analyze" | "system";
 
 const messageOf = (e: unknown) => (e instanceof ApiError ? e.message : UNAVAILABLE_MESSAGE);
 
-function Logo() {
+const STEPS = [
+  ["1", "Pick a company", "Choose a real or fictional example, or type your own numbers and text."],
+  ["2", "Analyze", "Three models score the filing: numbers, words, and both together."],
+  ["3", "Read the result", "See the risk score, the reasons behind it, and the limits."],
+];
+
+function Header({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle: string }) {
   return (
-    <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden>
-      <rect width="32" height="32" rx="8" fill="#4f46e5" />
-      <path d="M16 6l9 3.5v6.2c0 5.2-3.6 8.9-9 10.3-5.4-1.4-9-5.1-9-10.3V9.5L16 6z" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="M12 16l3 3 5-6" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <div className="animate-fade-up">
+      <p className="label-eyebrow">{eyebrow}</p>
+      <h1 className="heading-gradient mt-2 text-4xl font-semibold leading-tight tracking-tight md:text-5xl">{title}</h1>
+      <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-400">{subtitle}</p>
+    </div>
   );
 }
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>("analyze");
+  const [view, setView] = useState<View>("analyze");
   const [current, setCurrent] = useState<Draft>({});
   const [previous, setPrevious] = useState<Draft>({});
   const [ratios, setRatios] = useState<Draft>({});
@@ -77,7 +85,7 @@ export default function App() {
     try {
       setResult(await predict(buildRequest(cur, prev, text, rat)));
       setStatus("success");
-      setTimeout(() => resultRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" }), 50);
+      setTimeout(() => resultRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" }), 80);
     } catch (e) {
       setResult(null);
       setError(messageOf(e));
@@ -86,6 +94,7 @@ export default function App() {
   };
 
   const pick = (c: DemoCompany) => {
+    setView("analyze");
     setCurrent(c.current);
     setPrevious(c.previous);
     setRatios(c.ratios);
@@ -101,7 +110,7 @@ export default function App() {
     const out: CompareRow[] = [];
     try {
       for (const [i, c] of demos.entries()) {
-        setComparing(`Analyzing ${i + 1}/${demos.length}...`);
+        setComparing(`Analyzing ${i + 1} of ${demos.length}...`);
         out.push({ id: c.id, name: c.name, real: c.real, result: await predict(buildRequest(c.current, c.previous, c.mdaText, c.ratios)) });
       }
       setRows(out);
@@ -113,99 +122,133 @@ export default function App() {
     }
   };
 
-  const statusChip =
-    health === "ok" ? ["Models loaded", "bg-emerald-500/15 text-emerald-300 ring-emerald-400/30"] : health === "down" ? ["API unavailable", "bg-red-500/15 text-red-300 ring-red-400/30"] : ["Checking API", "bg-slate-500/20 text-slate-300 ring-slate-400/30"];
+  const tone = health === "ok" ? "ok" : health === "down" ? "down" : "checking";
+  const label = health === "ok" ? "Models loaded" : health === "down" ? "API unavailable" : "Checking API";
 
   return (
-    <div className="min-h-screen bg-slate-950 font-sans text-slate-100">
-      <header className="border-b-4 border-indigo-500 bg-slate-900 text-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4">
-          <div className="flex items-center gap-3">
-            <Logo />
-            <div>
-              <h1 className="text-xl font-bold leading-none tracking-tight">VERITAS</h1>
-              <p className="mt-1 text-xs text-slate-400">Corporate Fraud Risk Intelligence</p>
-            </div>
-          </div>
-          <nav className="flex gap-1 rounded-lg bg-white/5 p-1 text-sm" aria-label="Sections">
-            {([["analyze", "Analyze"], ["system", "System"]] as const).map(([id, label]) => (
-              <button key={id} type="button" onClick={() => setTab(id)} aria-current={tab === id ? "page" : undefined}
-                className={`rounded-md px-4 py-1.5 font-medium transition ${tab === id ? "bg-indigo-600 text-white" : "text-slate-300 hover:text-white"}`}>
-                {label}
-              </button>
-            ))}
-          </nav>
-          <span className={`rounded-full px-3 py-1 text-xs font-medium ring-1 ${statusChip[1]}`} data-testid="api-status">
-            {statusChip[0]}
-          </span>
-        </div>
-        <div className="bg-amber-400/10 px-5 py-1.5 text-center text-xs text-amber-200">
-          Research prototype: historical risk classification, not a determination of fraud
-        </div>
-      </header>
+    <div className="bg-aurora min-h-screen text-slate-100">
+      <Sidebar view={view} onChange={setView} statusLabel={label} statusTone={tone} />
 
-      <main className="mx-auto max-w-7xl space-y-5 px-5 py-8">
-        {tab === "system" ? (
-          <SystemPanel />
-        ) : (
-          <>
-            <div>
-              <h2 className="text-3xl font-bold tracking-tight text-slate-100">Does this filing look risky, historically?</h2>
-              <p className="mt-2 max-w-3xl text-slate-400">
-                VERITAS combines a company's financial statement items with the text of its MD&amp;A. A financial model, a language model of the text and a
-                fusion of both were trained on retrospectively labelled filings. Pick an example below, or enter your own values.
-              </p>
-            </div>
+      <div className="lg:pl-64">
+        <main key={view} className="mx-auto max-w-6xl space-y-8 px-5 py-10 md:px-8 md:py-14">
+          {view === "analyze" && (
+            <>
+              <Header eyebrow="VERITAS" title="Does this filing look risky, historically?" subtitle="Rank a company's annual report with three models trained on past SEC cases. Pick an example, or enter your own numbers and text." />
 
-            <PresetGallery companies={demos} activeId={active?.id ?? null} disabled={loading} disclaimer={disclaimer} realNote={realNote} onPick={pick} onCompareAll={compareAll} comparing={comparing} />
-
-            {rows.length > 0 && (
-              <CompareTable rows={rows} onSelect={(id) => { const c = demos.find((d) => d.id === id); if (c) pick(c); }} />
-            )}
-
-            <div className="grid gap-5 lg:grid-cols-12">
-              <div className="lg:col-span-7">
-                <FinancialForm current={current} previous={previous} ratios={ratios} problems={problems} onChange={edit} disabled={loading} />
+              <div className="grid gap-3 md:grid-cols-3" role="group" aria-label="Steps">
+                {STEPS.map(([n, title, text], i) => (
+                  <div key={n} style={{ animationDelay: `${120 + i * 90}ms` }} className="glass-tile animate-fade-up flex gap-3 p-4">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-500/25 text-sm font-semibold text-indigo-200">{n}</span>
+                    <span>
+                      <span className="block text-sm font-semibold text-white">{title}</span>
+                      <span className="mt-0.5 block text-xs leading-relaxed text-slate-400">{text}</span>
+                    </span>
+                  </div>
+                ))}
               </div>
-              <div className="lg:col-span-5">
-                <MdaInput
-                  value={mda}
-                  error={problems.mda}
+
+              <PresetGallery companies={demos} activeId={active?.id ?? null} disabled={loading} disclaimer={disclaimer} realNote={realNote} onPick={pick} />
+
+              <div className="grid gap-6 lg:grid-cols-12">
+                <Reveal className="lg:col-span-7">
+                  <FinancialForm current={current} previous={previous} ratios={ratios} problems={problems} onChange={edit} disabled={loading} />
+                </Reveal>
+                <Reveal className="lg:col-span-5" delay={80}>
+                  <MdaInput
+                    value={mda}
+                    error={problems.mda}
+                    disabled={loading}
+                    onChange={(v) => {
+                      setMda(v);
+                      setActive(null);
+                      if (problems.mda) setProblems((p) => ({ ...p, mda: undefined }));
+                    }}
+                  />
+                </Reveal>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => void analyze(current, previous, mda, ratios)}
                   disabled={loading}
-                  onChange={(v) => {
-                    setMda(v);
-                    setActive(null);
-                    if (problems.mda) setProblems((p) => ({ ...p, mda: undefined }));
-                  }}
-                />
+                  className="rounded-2xl bg-gradient-to-b from-indigo-400 to-indigo-600 px-9 py-4 text-base font-semibold tracking-wide text-white shadow-lg shadow-indigo-900/50 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-800/50 active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  ANALYZE FRAUD RISK
+                </button>
+                {status === "loading" && (
+                  <p role="status" className="flex items-center gap-3 text-sm text-slate-300">
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-300 border-t-transparent" aria-hidden />
+                    Analyzing financial and textual information...
+                  </p>
+                )}
+                {hasProblems(problems) && !loading && <p className="text-sm text-red-300">Please fix the highlighted inputs.</p>}
               </div>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-4">
-              <button type="button" onClick={() => void analyze(current, previous, mda, ratios)} disabled={loading}
-                className="rounded-xl bg-indigo-600 px-8 py-3.5 text-base font-bold tracking-wide text-white shadow-md shadow-indigo-900/40 transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60">
-                ANALYZE FRAUD RISK
-              </button>
-              {status === "loading" && (
-                <p role="status" className="text-sm text-slate-400">
-                  Analyzing financial and textual information...
-                </p>
+              {error && (
+                <div role="alert" className="animate-fade-in rounded-2xl border border-red-400/40 bg-red-500/10 p-4 text-sm text-red-200">
+                  {error}
+                </div>
               )}
-              {hasProblems(problems) && !loading && <p className="text-sm text-red-400">Please fix the highlighted inputs.</p>}
-            </div>
 
-            {error && (
-              <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-200">
-                {error}
+              <div ref={resultRef} className="scroll-mt-6">
+                {result && status === "success" && <ResultsDashboard r={result} real={active?.real} company={active?.name.replace(" (synthetic)", "")} />}
               </div>
-            )}
+              <Reveal>
+                <Limitations extra={result?.limitations.slice(1)} />
+              </Reveal>
+            </>
+          )}
 
-            <div ref={resultRef}>{result && status === "success" && <ResultsDashboard r={result} real={active?.real} company={active?.name.replace(" (synthetic)", "")} />}</div>
-            <Limitations extra={result?.limitations.slice(1)} />
-          </>
-        )}
-      </main>
-      <footer className="mx-auto max-w-7xl px-5 pb-8 text-xs text-slate-400">VERITAS research prototype. Inference only: nothing you enter is stored or used for training.</footer>
+          {view === "compare" && (
+            <>
+              <Header eyebrow="Compare" title="All examples, ranked." subtitle="Run every company through the real models and see them side by side, highest risk score first." />
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => void compareAll()}
+                  disabled={loading || demos.length === 0}
+                  className="rounded-2xl bg-gradient-to-b from-indigo-400 to-indigo-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-900/50 transition duration-300 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {comparing ?? `Run comparison on all ${demos.length}`}
+                </button>
+                {comparing && <span className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-300 border-t-transparent" aria-hidden />}
+              </div>
+              {error && (
+                <div role="alert" className="rounded-2xl border border-red-400/40 bg-red-500/10 p-4 text-sm text-red-200">
+                  {error}
+                </div>
+              )}
+              {rows.length > 0 ? (
+                <CompareTable rows={rows} onSelect={(id) => { const c = demos.find((d) => d.id === id); if (c) pick(c); }} />
+              ) : (
+                !comparing && (
+                  <Card title="Nothing to show yet" subtitle="Press the button above. Each company takes a fraction of a second.">
+                    <p className="text-sm text-slate-400">Real companies and fictional examples are scored in one go.</p>
+                  </Card>
+                )
+              )}
+            </>
+          )}
+
+          {view === "system" && (
+            <>
+              <Header eyebrow="System" title="What is running, live." subtitle="The loaded models, the pipeline behind each click, and the saved research results. Refreshes every few seconds." />
+              <SystemPanel />
+            </>
+          )}
+
+          {view === "about" && (
+            <>
+              <Header eyebrow="About" title="How to read VERITAS." subtitle="What the scores mean, what they do not mean, and how the models were built." />
+              <About />
+              <Limitations />
+            </>
+          )}
+
+          <footer className="pt-4 text-xs text-slate-500">VERITAS research prototype. Inference only: nothing you enter is stored or used for training.</footer>
+        </main>
+      </div>
     </div>
   );
 }
