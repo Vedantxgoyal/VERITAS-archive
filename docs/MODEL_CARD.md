@@ -33,7 +33,7 @@ validation 2002-2003, test 2004-2008, late 2009-2011 (frozen; see `ml/dataset/EX
 
 | Model | Learner | Val PR-AUC | Test PR-AUC | Test ROC-AUC |
 |---|---|---:|---:|---:|
-| Financial | logistic regression, C=0.1, 44-feature set | 0.0487 | 0.0174 | 0.659 |
+| Financial | logistic regression, C=0.1, 49-feature set (14 ratios, 27 items over assets, log assets, 3 Altman and 4 Beneish components; 58 model inputs with missing-value indicators) | 0.0487 | 0.0174 | 0.659 |
 | MD&A NLP | word 1-2-gram TF-IDF + logistic regression, C=0.1, balanced | 0.0405 | 0.0180 | 0.653 |
 | Financial + NLP | logistic regression on financial features + out-of-fold NLP score, C=0.1 | 0.0500 | 0.0188 | 0.664 |
 
