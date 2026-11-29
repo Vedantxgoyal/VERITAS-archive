@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
-import type { DemosResponse, Evidence, PredictResponse, SystemInfo } from "./lib/types";
+import type { DemosResponse, Evidence, Investigation, PredictResponse, SystemInfo } from "./lib/types";
 
 const TEXT = "Management discussion and analysis for a fictional company. ".repeat(10);
 const DEMOS: DemosResponse = {
@@ -80,6 +80,26 @@ const goto = (name: string) => fireEvent.click(screen.getAllByRole("button", { n
 describe("App", () => {
   beforeEach(() => vi.unstubAllGlobals());
   afterEach(() => vi.unstubAllGlobals());
+
+  it("shows evidence for exactly the analysed request, with highlighted passages and the peer reason", async () => {
+    const inv: Investigation = {
+      source: { company: "Example Co 0 (synthetic)", description: "Fictional, synthetic example.", fiscal_year: null, filing: null, text_characters: 600, text_sha256: "ab" },
+      reasons: { groups: [{ group: "Company size", contribution: 0.6, share_of_movement: 0.8 }], intercept: -5.7, fusion_score: -5.17, note: "Exact groups." },
+      factors: [],
+      passages: { passages_total: 3, term_total: 0.2, generic_total: 0.1, generic_rule: "Rule.", method: "Approximation: text.", lowering: [],
+        raising: [{ index: 2, start: 10, end: 40, text: "\u{1F4C8} new credit facility signed", contribution: 0.05, contribution_with_generic_terms: 0.06, terms: [{ term: "credit facility", contribution: 0.05, count: 1 }], highlights: [[6, 21]] }] },
+      peers: { available: false, reason: "The fiscal year is unknown.", fiscal_year: null, peers: 0, definition: "Same year.", features: [] },
+    };
+    const fn = mockApi({ "/investigate": () => json({ result: result(57.2), investigation: inv }) });
+    render(<App />);
+    fireEvent.click((await gallery())[0]);
+    fireEvent.click(await screen.findByRole("button", { name: "Show the evidence" }));
+    const passage = await screen.findByTestId("passage");
+    expect(passage.querySelector("mark")?.textContent).toBe("credit facility");
+    expect(screen.getByText(/The fiscal year is unknown/)).toBeInTheDocument();
+    const sent = (path: string) => fn.mock.calls.filter((c) => String(c[0]).endsWith(path)).map((c) => (c as unknown as [string, RequestInit])[1].body);
+    expect(sent("/investigate")).toEqual(sent("/predict"));
+  });
 
   it("offers at least ten example companies, labelled fictional", async () => {
     mockApi();

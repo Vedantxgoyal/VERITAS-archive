@@ -111,6 +111,7 @@ def main() -> None:
             "id": "real-" + re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"), "name": name, "real": True, "fiscal_year": int(r.fyear),
             "description": f"Real public company, FY{int(r.fyear)} annual report (MD&A as filed). Not used to train, tune or test the models.",
             "tags": ["real filing", f"FY{int(r.fyear)}", tag],
+            "filing": {"cik": int(cik), "filename": r.filename, "gvkey": int(r.gvkey), "section": "Item 7 (MD&A), via EDGAR-CORPUS"},
             "financial_features": items(cur), "previous_year_features": items(prev), "supplied_ratios": ratios, "mda_text": text,
         })
     OUT.parent.mkdir(parents=True, exist_ok=True)

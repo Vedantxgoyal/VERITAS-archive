@@ -165,3 +165,41 @@ export interface Evidence {
   unavailable: string[];
   caveats: string[];
 }
+
+export interface Passage {
+  index: number;
+  start: number;
+  end: number;
+  text: string;
+  contribution: number;
+  contribution_with_generic_terms: number;
+  terms: { term: string; contribution: number; count: number }[];
+  highlights: [number, number][];
+}
+
+export interface Investigation {
+  source: {
+    company: string;
+    description: string;
+    fiscal_year: number | null;
+    filing: { cik: number; filename: string; section: string } | null;
+    text_characters: number;
+    text_sha256: string;
+  };
+  reasons: { groups: { group: string; contribution: number; share_of_movement: number }[]; intercept: number; fusion_score: number; note: string };
+  factors: { feature: string; label: string; group: string; contribution: number; value: number | null; estimated: boolean; clipped: boolean }[];
+  passages: { passages_total: number; raising: Passage[]; lowering: Passage[]; term_total: number; generic_total: number; generic_rule: string; method: string };
+  peers: {
+    available: boolean;
+    reason: string | null;
+    fiscal_year: number | null;
+    peers: number;
+    definition: string;
+    features: { feature: string; label: string; value: number; peer_median: number | null; percentile: number | null; peers_missing: number }[];
+  };
+}
+
+export interface InvestigateResponse {
+  result: PredictResponse;
+  investigation: Investigation;
+}

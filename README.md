@@ -58,6 +58,12 @@ One-time setup on a new machine (the files built in steps 2 and 3 are kept out o
 1. `cd frontend && npm install`
 2. `python ml/serving/build_artifact.py` (about 10 minutes; rebuilds the persisted models)
 3. Optional, for the real-company examples: `python ml/serving/make_real_companies.py`
+4. Optional, for peer comparison: `python ml/serving/make_peers.py`
+
+After a result, **Show the evidence** lists what moved the score (exact), peers of the same year and similar
+size (all industries), and the passages holding the wording that moved the text score (an approximation,
+not proof of cause). **Download case file** saves the same as a printable page. Peers appear only for
+example filings with a known fiscal year.
 
 The demo is inference only. It stores nothing and never reads the evaluation ledger. Use `--debug` for
 commands and raw logs, and `VERITAS_API_PORT` / `VERITAS_WEB_PORT` to change the ports (8000 / 5173).

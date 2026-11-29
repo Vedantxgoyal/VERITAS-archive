@@ -7,6 +7,7 @@ Loads the persisted, already-fitted pipeline once at startup (built by `build_ar
 evaluation ledger. The model path can be set with VERITAS_MODEL_PATH.
 """
 
+import hashlib
 import json
 import logging
 import math
@@ -16,16 +17,22 @@ import re
 import sys
 import time
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 
 import joblib
+import pandas as pd
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import serving_model  # noqa: E402,F401  (imported so joblib can unpickle ServingModel)
+import casefile  # noqa: E402
+import evidence as evidence_mod  # noqa: E402  (`evidence` is also a route name below)
+import peers  # noqa: E402
 
 log = logging.getLogger("veritas.api")
 DEFAULT_MODEL = HERE.parent / "data" / "processed" / "models" / "veritas_fusion_v1.joblib"
@@ -299,6 +306,84 @@ def evidence() -> dict:
     if not path.exists():
         raise HTTPException(404, detail="analysis not generated; run ml/modeling/calibration_analysis.py")
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _matching_demo(req: PredictRequest) -> dict | None:
+    """The example company whose inputs are exactly those sent. Names, years and filing references come only
+    from this server-side match, never from the request."""
+    def given(c: dict) -> PredictRequest | None:
+        keys = ("financial_features", "previous_year_features", "supplied_ratios", "mda_text")
+        try:
+            return PredictRequest(**{k: c[k] for k in keys if c.get(k) is not None})
+        except ValueError:
+            return None
+
+    def same(other: PredictRequest | None) -> bool:
+        if other is None or other.mda_text != req.mda_text:
+            return False
+        prev = lambda r: r.previous_year_features.items() if r.previous_year_features else {}  # noqa: E731
+        return (other.financial_features.items() == req.financial_features.items() and prev(other) == prev(req)
+                and (other.supplied_ratios or {}) == (req.supplied_ratios or {}))
+
+    return next((c for c in _demos()["companies"] if same(given(c))), None)
+
+
+def _peer_table():
+    path = Path(os.environ.get("VERITAS_PEERS", HERE.parent / "data" / "processed" / "demo" / "peers.csv.gz"))
+    if not path.exists():
+        return None
+    key = (str(path), path.stat().st_mtime_ns)
+    if getattr(app.state, "peer_key", None) != key:
+        app.state.peer_table, app.state.peer_key = pd.read_csv(path), key
+    return app.state.peer_table
+
+
+def _investigate(req: PredictRequest) -> dict:
+    result = predict(req)  # same validation, refusal and scores as /predict
+    model = app.state.model
+    previous = req.previous_year_features.items() if req.previous_year_features else None
+    try:
+        feats = model.features_from_items(req.financial_features.items(), previous, req.supplied_ratios)
+        scored = model.score_features(feats, [req.mda_text])
+        factors = evidence_mod.financial_detail(model, scored, feats)
+        demo = _matching_demo(req)
+        filing = (demo or {}).get("filing")
+        year = (demo or {}).get("fiscal_year")
+        if demo is None:
+            company, description = "Unnamed company", "Entered or edited by the user; not verified against any filing."
+        else:
+            company = demo["name"]
+            description = ("Real historical filing from the research dataset." if demo.get("real")
+                           else "Fictional, synthetic example.")
+        side = Path(app.state.path).with_suffix(".json")
+        meta = json.loads(side.read_text(encoding="utf-8")) if side.exists() else {}
+        investigation = {
+            "source": {"company": company, "description": description, "fiscal_year": year, "filing": filing,
+                       "text_characters": len(req.mda_text), "text_sha256": hashlib.sha256(req.mda_text.encode()).hexdigest()},
+            "reasons": evidence_mod.reason_groups(model, scored, factors),
+            "factors": factors,
+            "passages": evidence_mod.passage_attribution(model, scored, req.mda_text),
+            "peers": peers.compare(_peer_table() if year is not None else None, factors, year, float(feats.iloc[0]["log_at"]),
+                                   (filing or {}).get("gvkey")),
+            "artifact_sha256": meta.get("artifact_sha256"),
+            "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        }
+    except Exception:
+        log.exception("investigation failed")
+        raise HTTPException(500, detail="investigation failed; see server log") from None
+    return {"result": result, "investigation": investigation}
+
+
+@app.post("/investigate")
+def investigate(req: PredictRequest) -> dict:
+    """The prediction plus its evidence: reason groups, factors, passages and peers. Nothing is stored."""
+    return _investigate(req)
+
+
+@app.post("/casefile", response_class=HTMLResponse)
+def case_file(req: PredictRequest) -> HTMLResponse:
+    """The same investigation as a printable, self-contained HTML page. Nothing is stored."""
+    return HTMLResponse(casefile.render(_investigate(req)))
 
 
 @app.post("/predict", response_model=PredictResponse)
