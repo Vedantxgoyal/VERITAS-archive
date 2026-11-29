@@ -1,4 +1,4 @@
-import type { DemosResponse, Evidence, PredictRequest, PredictResponse, SystemInfo } from "@/lib/types";
+import type { DemosResponse, Evidence, InvestigateResponse, PredictRequest, PredictResponse, SystemInfo } from "@/lib/types";
 
 const BASE = "/api";
 
@@ -20,14 +20,16 @@ function describeValidation(detail: unknown): string {
     .join("; ");
 }
 
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
+export const messageOf = (e: unknown) => (e instanceof ApiError ? e.message : UNAVAILABLE_MESSAGE);
+
+async function call<T>(path: string, init?: RequestInit, read: (r: Response) => Promise<T> = (r) => r.json() as Promise<T>): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${BASE}${path}`, { headers: { "Content-Type": "application/json" }, ...init });
   } catch {
     throw new ApiError(UNAVAILABLE_MESSAGE, "unavailable");
   }
-  if (res.ok) return (await res.json()) as T;
+  if (res.ok) return await read(res);
   let body: { detail?: unknown } = {};
   try {
     body = await res.json();
@@ -41,6 +43,8 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const predict = (req: PredictRequest) => call<PredictResponse>("/predict", { method: "POST", body: JSON.stringify(req) });
+export const investigate = (req: PredictRequest) => call<InvestigateResponse>("/investigate", { method: "POST", body: JSON.stringify(req) });
+export const fetchCaseFile = (req: PredictRequest) => call<string>("/casefile", { method: "POST", body: JSON.stringify(req) }, (r) => r.text());
 export const fetchDemos = () => call<DemosResponse>("/demos");
 export const fetchSystem = () => call<SystemInfo>("/system");
 export const fetchEvidence = () => call<Evidence>("/evidence");

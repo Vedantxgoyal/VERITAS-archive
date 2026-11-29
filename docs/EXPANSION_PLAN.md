@@ -22,7 +22,18 @@ See `docs/baseline/PHASE0_BASELINE.md`.
 - Lock the ML and serving package versions.
 - **Done when:** all checks pass and near-empty input gets no risk level.
 
-## Phase 1: Evidence engine
+## Phase 1: Evidence engine (built 2026-11-29, awaiting acceptance)
+
+Code: `ml/serving/evidence.py`, `peers.py`, `casefile.py`; endpoints `/investigate` and `/casefile`.
+
+Observed on the 16 real examples: company size is 50-78% of the movement in the fusion score and MD&A text
+3-27%. The top attributed passages are mostly routine disclosures (segments, income taxes, hedging, credit
+facilities). They show where the model's wording weight sits, not warning signs.
+
+Open limits: no industry codes; peers and filing references only for inputs matching an example exactly;
+the generic-term list is a judgement; the page layout has not been checked visually.
+
+Original scope:
 
 - Group ratios; show the size effect and imputed or clipped values.
 - Passages: a documented attribution method over paragraphs, labelled as an approximation of what moved the

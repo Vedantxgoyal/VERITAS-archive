@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { loadDemoCompanies, type DemoCompany } from "../demo";
-import { ApiError, fetchHealth, predict, UNAVAILABLE_MESSAGE } from "./api/client";
+import { fetchHealth, messageOf, predict } from "./api/client";
 import About from "./components/About";
 import EvidencePanel from "./components/EvidencePanel";
 import CompareTable, { type CompareRow } from "./components/CompareTable";
 import FinancialForm from "./components/FinancialForm";
+import InvestigationPanel from "./components/InvestigationPanel";
 import Limitations from "./components/Limitations";
 import MdaInput from "./components/MdaInput";
 import PresetGallery from "./components/PresetGallery";
@@ -13,12 +14,10 @@ import ResultsDashboard, { Card } from "./components/ResultsDashboard";
 import Sidebar, { type View } from "./components/Sidebar";
 import SystemPanel from "./components/SystemPanel";
 import { buildRequest, hasProblems, validate, type Draft, type Problems } from "./lib/payload";
-import type { PredictResponse } from "./lib/types";
+import type { PredictRequest, PredictResponse } from "./lib/types";
 
 type Status = "idle" | "loading" | "success" | "error";
 type Health = "checking" | "ok" | "down";
-
-const messageOf = (e: unknown) => (e instanceof ApiError ? e.message : UNAVAILABLE_MESSAGE);
 
 const STEPS = [
   ["1", "Pick a company", "Choose a real or fictional example, or type your own numbers and text."],
@@ -46,6 +45,7 @@ export default function App() {
   const [status, setStatus] = useState<Status>("idle");
   const [result, setResult] = useState<PredictResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [analysed, setAnalysed] = useState<{ request: PredictRequest; id: number } | null>(null);
   const [health, setHealth] = useState<Health>("checking");
   const [demos, setDemos] = useState<DemoCompany[]>([]);
   const [disclaimer, setDisclaimer] = useState("");
@@ -84,7 +84,9 @@ export default function App() {
     setStatus("loading");
     setError(null);
     try {
-      setResult(await predict(buildRequest(cur, prev, text, rat)));
+      const request = buildRequest(cur, prev, text, rat);
+      setResult(await predict(request));
+      setAnalysed((last) => ({ request, id: (last?.id ?? 0) + 1 }));
       setStatus("success");
       setTimeout(() => resultRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" }), 80);
     } catch (e) {
@@ -194,6 +196,11 @@ export default function App() {
 
               <div ref={resultRef} className="scroll-mt-6">
                 {result && status === "success" && <ResultsDashboard r={result} real={active?.real} company={active?.name.replace(" (synthetic)", "")} />}
+                {result && status === "success" && analysed && (
+                  <div className="mt-6">
+                    <InvestigationPanel key={analysed.id} request={analysed.request} name={active?.name} />
+                  </div>
+                )}
               </div>
               <Reveal>
                 <Limitations extra={result?.limitations.slice(1)} />
