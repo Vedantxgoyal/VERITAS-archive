@@ -52,8 +52,23 @@ LIMITATIONS = [
 ]
 
 
+class InsufficientInput(ValueError):
+    """Too little of the request can be used to support a risk level."""
+
+    def __init__(self, problems: list[tuple[str, str]]):
+        super().__init__("; ".join(message for _, message in problems))
+        self.problems = problems  # (request field, message)
+
+
 @dataclass
 class ServingModel:
+    # Input-coverage minimums, set from coverage counts only (no score or label was used): more than half of
+    # the 49 financial features must be computable, and the text must match 100 distinct vocabulary terms.
+    # Entering every current-year item gives 30 features; the shortest example text matches over 700 terms.
+    # Not annotated, so these are class settings rather than dataclass fields (older pickles pick them up).
+    min_financial_features = 25
+    min_text_terms = 100
+
     version: str
     vectorizer: CountVectorizer
     terms: np.ndarray
@@ -113,9 +128,25 @@ class ServingModel:
         x = features[ff.FEATURES].iloc[0]
         return [c for c in ff.FEATURES if pd.notna(x[c]) and not (self.fin_pre.lo[c] <= x[c] <= self.fin_pre.hi[c])]
 
+    def check_coverage(self, features: pd.DataFrame, text: str) -> None:
+        """Raise InsufficientInput when too little is usable for a risk level to mean anything."""
+        computed = int(features[ff.FEATURES].iloc[0].notna().sum())
+        matched = int(self._text_matrix([text]).nnz)
+        problems = []
+        if computed < self.min_financial_features:
+            problems.append(("financial_features", f"Insufficient input, so no risk level is given: only {computed} of {len(ff.FEATURES)} "
+                             f"financial features can be computed and at least {self.min_financial_features} are needed. "
+                             "Add more items and the previous year's items."))
+        if matched < self.min_text_terms:
+            problems.append(("mda_text", f"Insufficient input, so no risk level is given: the text matches only {matched} terms the model "
+                             f"knows and at least {self.min_text_terms} are needed. Paste more of the MD&A section."))
+        if problems:
+            raise InsufficientInput(problems)
+
     def predict(self, current: dict, mda_text: str, previous: dict | None = None, supplied_ratios: dict | None = None,
                 n_factors: int = 5, n_terms: int = 8) -> dict:
         feats = self.features_from_items(current, previous, supplied_ratios)
+        self.check_coverage(feats, mda_text)
         s = self.score_features(feats, [mda_text])
         fin, nlp, fus = float(s["financial"][0]), float(s["nlp"][0]), float(s["fusion"][0])
         ref = self.reference

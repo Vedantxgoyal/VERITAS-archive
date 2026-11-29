@@ -280,6 +280,7 @@ def system() -> dict:
         "pipeline": [
             {"step": "Validate input", "detail": "Pydantic schema: numeric items in US$ millions, MD&A text 200+ characters"},
             {"step": "Financial features", "detail": "research feature code builds 49 features from the items (and previous year)"},
+            {"step": "Input coverage", "detail": "no risk level unless enough features can be computed and enough text terms are known"},
             {"step": "Financial model", "detail": "winsorise, impute, standardise, then logistic regression (C=0.1)"},
             {"step": "Text model", "detail": "1-2-gram TF-IDF over a 50,000-term vocabulary, then logistic regression"},
             {"step": "Fusion", "detail": "logistic regression on financial features + out-of-fold-trained NLP score"},
@@ -313,6 +314,9 @@ def predict(req: PredictRequest) -> dict:
         app.state.requests += 1
         app.state.last_ms = out["timing_ms"]
         return out
+    except serving_model.InsufficientInput as exc:  # same shape as a validation error, with no score
+        raise HTTPException(422, detail=[{"type": "insufficient_input", "loc": ["body", field], "msg": message}
+                                         for field, message in exc.problems]) from None
     except Exception:
         log.exception("prediction failed")
         raise HTTPException(500, detail="prediction failed; see server log") from None

@@ -55,7 +55,9 @@ def synthetic_model() -> ServingModel:
     fin = LogisticRegression(max_iter=500).fit(x_fin, y)
     fus = LogisticRegression(max_iter=500).fit(np.column_stack([x_fin, z.transform(nlp_s)]), y)
     ref = {k: np.sort(rng.normal(0, 1, 500)) for k in ("financial", "nlp", "fusion")}
-    return ServingModel("synthetic-test", vec, np.array(TERMS), tfidf, nlp, pre, fin, z, fus, "features", ref)
+    model = ServingModel("synthetic-test", vec, np.array(TERMS), tfidf, nlp, pre, fin, z, fus, "features", ref)
+    model.min_text_terms = 1  # the synthetic vocabulary has only 8 terms
+    return model
 
 
 @pytest.fixture(scope="module")
@@ -133,9 +135,29 @@ def test_missing_previous_year_still_scores_and_warns_about_imputation(client):
     assert any("could not be computed" in w for w in r["warnings"])
 
 
-def test_minimal_input_scores(client):
+def refused_fields(r):
+    assert r.status_code == 422 and "score" not in r.text and "risk_level" not in r.text
+    detail = r.json()["detail"]
+    assert all(d["type"] == "insufficient_input" and "no risk level" in d["msg"] for d in detail)
+    return {d["loc"][-1] for d in detail}
+
+
+def test_too_few_financial_items_get_no_risk_level(client):
     r = post(client, financial_features={"at": 1000.0, "sale": 500.0, "rect": 80.0, "lt": 200.0}, previous_year_features=None)
-    assert r.status_code == 200
+    assert refused_fields(r) == {"financial_features"}
+
+
+def test_a_full_current_year_alone_is_enough(client):
+    assert post(client, previous_year_features=None).status_code == 200
+
+
+def test_text_with_no_known_terms_gets_no_risk_level(client):
+    assert refused_fields(post(client, mda_text="zzqx blorf wibble " * 40)) == {"mda_text"}
+
+
+def test_both_shortfalls_are_reported_together(client):
+    r = post(client, financial_features={"at": 100.0}, previous_year_features=None, mda_text="zzqx blorf wibble " * 40)
+    assert refused_fields(r) == {"financial_features", "mda_text"}
 
 
 @pytest.mark.parametrize("patch", [
@@ -280,12 +302,21 @@ def test_real_company_filings_score_through_the_real_models_without_labels(real_
 @real
 def test_real_model_responds_to_inputs(real_client):
     base = post(real_client).json()
-    risky = post(real_client, mda_text=RISKY).json()
+    risky = post(real_client, mda_text=PAYLOAD["mda_text"] + " " + RISKY).json()  # RISKY alone has too few known terms
     assert risky["nlp_score"] != base["nlp_score"] and risky["fusion_score"] != base["fusion_score"]
     fin = copy.deepcopy(PAYLOAD["financial_features"])
     fin["at"] = fin["at"] * 0.01
     small = post(real_client, financial_features=fin).json()
     assert small["financial_score"] != base["financial_score"]
+
+
+@real
+def test_real_model_refuses_near_empty_input_with_its_default_minimums(real_client):
+    model = api.app.state.model
+    assert (model.min_financial_features, model.min_text_terms) == (25, 100)
+    r = post(real_client, financial_features={"at": 100.0}, previous_year_features=None,
+             mda_text="revenue increased during the year " * 10)
+    assert refused_fields(r) == {"financial_features", "mda_text"}
 
 
 @real

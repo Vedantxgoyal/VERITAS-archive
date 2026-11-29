@@ -49,8 +49,12 @@ almost all of the flags. NLP probabilities are inflated by design (balanced clas
 python run_frontend.py      # starts the API and the frontend, opens http://localhost:5173
 ```
 
-One-time setup on a new machine (these files are kept out of Git):
+The app gives no risk level when the input is too thin: fewer than 25 of the 49 financial features
+can be computed, or the text matches fewer than 100 terms the model knows.
 
+One-time setup on a new machine (the files built in steps 2 and 3 are kept out of Git):
+
+0. `pip install -r ml/requirements.lock` (Python 3.12, preferably in a virtual environment)
 1. `cd frontend && npm install`
 2. `python ml/serving/build_artifact.py` (about 10 minutes; rebuilds the persisted models)
 3. Optional, for the real-company examples: `python ml/serving/make_real_companies.py`

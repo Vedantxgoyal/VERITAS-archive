@@ -1,0 +1,39 @@
+# ML pipeline, prediction API and their tests. Python 3.12.
+# Full set of versions recorded from the Windows machine that produced the Phase 0 baseline (no hashes).
+# Install into a fresh virtual environment:  pip install -r ml/requirements.lock
+# The one-off converter dataset/convert_farr.py also needs pyreadr and rdata (not installed here, so not pinned).
+annotated-doc==0.0.4
+annotated-types==0.7.0
+anyio==4.8.0
+certifi==2026.6.17
+click==8.3.0
+colorama==0.4.6 ; sys_platform == "win32"
+fastapi==0.136.1
+h11==0.14.0
+httpcore==1.0.7
+httpx==0.28.1
+idna==3.7
+iniconfig==2.3.0
+joblib==1.4.2
+lightgbm==4.7.0
+narwhals==2.5.0
+numpy==2.2.6
+packaging==24.0
+pandas==2.2.2
+pluggy==1.6.0
+pydantic==2.12.5
+pydantic-core==2.41.5
+pygments==2.19.1
+pytest==9.1.1
+python-dateutil==2.9.0.post0
+pytz==2024.1
+scikit-learn==1.5.2
+scipy==1.14.1
+six==1.16.0
+sniffio==1.3.1
+starlette==1.0.0
+threadpoolctl==3.5.0
+typing-extensions==4.15.0
+typing-inspection==0.4.2
+tzdata==2024.1 ; sys_platform == "win32"
+uvicorn==0.46.0
