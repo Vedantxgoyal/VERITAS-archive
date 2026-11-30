@@ -4,7 +4,7 @@
 
 Loads the persisted, already-fitted pipeline once at startup (built by `build_artifact.py`) and answers
 `POST /predict`. It never fits a model, never scores the research test set and never touches the
-evaluation ledger. The model path can be set with VERITAS_MODEL_PATH.
+evaluation ledger. It stores nothing unless the user saves a case (a local file; see cases.py). The model path can be set with VERITAS_MODEL_PATH.
 """
 
 import hashlib
@@ -19,20 +19,23 @@ import time
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Annotated, Literal
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import serving_model  # noqa: E402,F401  (imported so joblib can unpickle ServingModel)
 import casefile  # noqa: E402
+import cases  # noqa: E402
 import evidence as evidence_mod  # noqa: E402  (`evidence` is also a route name below)
 import peers  # noqa: E402
+import profiles  # noqa: E402
 
 log = logging.getLogger("veritas.api")
 DEFAULT_MODEL = HERE.parent / "data" / "processed" / "models" / "veritas_fusion_v1.joblib"
@@ -208,7 +211,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="VERITAS prediction API", version="1.0.0", lifespan=lifespan,
               description="Research prototype: historical fraud-risk classification, not a determination of fraud.")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-                   allow_methods=["GET", "POST"], allow_headers=["*"])
+                   allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["*"])
 
 
 @app.get("/health")
@@ -294,7 +297,8 @@ def system() -> dict:
             {"step": "Rank and explain", "detail": "percentile vs training-period scores; exact per-feature and per-term contributions"},
         ],
         "research": _research_summary(),
-        "notes": ["Inference only: no model is trained or updated by a request, and nothing you enter is stored.",
+        "notes": ["Inference only: no model is trained or updated by a request. Nothing you enter is stored unless you save it as a case, "
+                  "which keeps it in a file on this computer.",
                   "Scores are logits, not probabilities. The research found weak discrimination; firm size explains a large part of it."],
     }
 
@@ -386,6 +390,123 @@ def case_file(req: PredictRequest) -> HTMLResponse:
     return HTMLResponse(casefile.render(_investigate(req)))
 
 
+def _artifact_sha() -> str | None:
+    if app.state.model is None:
+        return None
+    side = Path(app.state.path).with_suffix(".json")
+    return json.loads(side.read_text(encoding="utf-8")).get("artifact_sha256") if side.exists() else None
+
+
+def _profiles() -> dict:
+    path = Path(os.environ.get("VERITAS_PROFILES", HERE.parent / "data" / "processed" / "demo" / "profiles.json"))
+    data = profiles.load(path, _artifact_sha())
+    if data is None:
+        raise HTTPException(404, detail="company profiles are not built; run ml/serving/make_profiles.py")
+    return data
+
+
+@app.get("/profiles")
+def profile_list() -> dict:
+    data = _profiles()
+    return {"companies": [{"id": c["id"], "name": c["name"], "years": len(c["years"]),
+                           "first_year": c["years"][0]["fiscal_year"], "last_year": c["years"][-1]["fiscal_year"]}
+                          for c in data["companies"] if c["years"]]}
+
+
+@app.get("/profiles/{company_id}")
+def profile(company_id: str) -> dict:
+    data = _profiles()
+    company = next((c for c in data["companies"] if c["id"] == company_id), None)
+    if company is None:
+        raise HTTPException(404, detail="unknown company")
+    return {**company, "scores_current": data["scores_current"]}
+
+
+def local_only(request: Request) -> None:
+    """Saved cases are private: answer only requests addressed to this computer (blocks DNS rebinding),
+    and require JSON for writes so another web page cannot send one without a CORS preflight."""
+    allowed = {"localhost", "127.0.0.1", "::1", "testserver", os.environ.get("VERITAS_HOST", "127.0.0.1")}
+    if request.url.hostname not in allowed:
+        raise HTTPException(403, detail="saved cases are available only on this computer")
+    if request.method in ("POST", "PATCH") and not request.headers.get("content-type", "").startswith("application/json"):
+        raise HTTPException(415, detail="send JSON")
+
+
+Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+Notes = Annotated[str, StringConstraints(max_length=20_000)]
+
+
+class NewCase(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    request: PredictRequest
+    title: Title | None = None
+    notes: Notes = ""
+
+
+class CaseChange(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: Title | None = None
+    notes: Notes | None = None
+    status: Literal["open", "in_review", "closed"] | None = None
+
+
+def _cases_path() -> Path:
+    return Path(os.environ.get("VERITAS_CASES", HERE.parent / "data" / "processed" / "cases" / "cases.db"))
+
+
+def _with_model_check(case: dict) -> dict:
+    sha = _artifact_sha()
+    return {**case, "model_changed": sha is not None and case["snapshot"].get("artifact_sha256") not in (None, sha)}
+
+
+case_routes = APIRouter(prefix="/cases", dependencies=[Depends(local_only)])
+
+
+@case_routes.get("")
+def case_list() -> dict:
+    return {"cases": cases.listing(_cases_path())}
+
+
+@case_routes.post("", status_code=201)
+def case_create(new: NewCase) -> dict:
+    """Save a case. The result stored is computed here, never taken from the caller."""
+    result = predict(new.request)  # same validation, refusal and scores as /predict
+    demo = _matching_demo(new.request)
+    company = demo["name"] if demo else "Unnamed company"
+    snapshot = {k: result[k] for k in ("risk_level", "fusion_score", "fusion_percentile", "financial_percentile",
+                                       "nlp_percentile", "warnings", "model_version")}
+    snapshot |= {"fiscal_year": (demo or {}).get("fiscal_year"), "real": bool((demo or {}).get("real")),
+                 "matched_example": demo is not None, "artifact_sha256": _artifact_sha()}
+    saved = cases.create(_cases_path(), new.title or company, company, new.notes,
+                         new.request.model_dump(exclude_none=True), snapshot)
+    return _with_model_check(saved)
+
+
+@case_routes.get("/{case_id}")
+def case_get(case_id: int) -> dict:
+    case = cases.get(_cases_path(), case_id)
+    if case is None:
+        raise HTTPException(404, detail="no such case")
+    return _with_model_check(case)
+
+
+@case_routes.patch("/{case_id}")
+def case_update(case_id: int, change: CaseChange) -> dict:
+    try:
+        case = cases.update(_cases_path(), case_id, change.model_dump(exclude_none=True))
+    except cases.CaseClosed:
+        raise HTTPException(409, detail="this case is closed; reopen it before editing") from None
+    if case is None:
+        raise HTTPException(404, detail="no such case")
+    return _with_model_check(case)
+
+
+@case_routes.delete("/{case_id}", status_code=204)
+def case_delete(case_id: int) -> None:
+    if not cases.delete(_cases_path(), case_id):
+        raise HTTPException(404, detail="no such case")
+
+
 @app.post("/predict", response_model=PredictResponse)
 def predict(req: PredictRequest) -> dict:
     model = app.state.model
@@ -405,3 +526,6 @@ def predict(req: PredictRequest) -> dict:
     except Exception:
         log.exception("prediction failed")
         raise HTTPException(500, detail="prediction failed; see server log") from None
+
+
+app.include_router(case_routes)  # after `predict`, which saving a case calls

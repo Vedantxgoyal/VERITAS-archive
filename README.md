@@ -59,13 +59,19 @@ One-time setup on a new machine (the files built in steps 2 and 3 are kept out o
 2. `python ml/serving/build_artifact.py` (about 10 minutes; rebuilds the persisted models)
 3. Optional, for the real-company examples: `python ml/serving/make_real_companies.py`
 4. Optional, for peer comparison: `python ml/serving/make_peers.py`
+5. Optional, for company profiles (needs steps 2 and 3): `python ml/serving/make_profiles.py`
 
 After a result, **Show the evidence** lists what moved the score (exact), peers of the same year and similar
 size (all industries), and the passages holding the wording that moved the text score (an approximation,
 not proof of cause). **Download case file** saves the same as a printable page. Peers appear only for
 example filings with a known fiscal year.
 
-The demo is inference only. It stores nothing and never reads the evaluation ledger. Use `--debug` for
+**Companies** shows the real example companies year by year. Years used to fit the model are marked in-sample
+and are not evidence of performance; research test years (FY2004-2011) are deliberately not scored.
+**Save case** keeps a result with a status (open, in review, closed) and notes in
+`ml/data/processed/cases/cases.db` (change with `VERITAS_CASES`). The file is not encrypted or backed up.
+
+The demo never trains a model and never reads the evaluation ledger. It stores nothing unless you save a case. Use `--debug` for
 commands and raw logs, and `VERITAS_API_PORT` / `VERITAS_WEB_PORT` to change the ports (8000 / 5173).
 
 ## Repository layout

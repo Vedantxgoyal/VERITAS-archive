@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type View = "analyze" | "compare" | "evidence" | "system" | "about";
+export type View = "analyze" | "companies" | "cases" | "compare" | "evidence" | "system" | "about";
 
 const Icon = ({ children }: { children: ReactNode }) => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -10,6 +10,8 @@ const Icon = ({ children }: { children: ReactNode }) => (
 
 export const NAV: { id: View; label: string; hint: string; icon: ReactNode }[] = [
   { id: "analyze", label: "Analyze", hint: "Pick a company and score it", icon: <Icon><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" /></Icon> },
+  { id: "companies", label: "Companies", hint: "One company over the years", icon: <Icon><path d="M4 21V5a2 2 0 012-2h8a2 2 0 012 2v16M16 9h2a2 2 0 012 2v10M3 21h18M8 7h4M8 11h4M8 15h4" /></Icon> },
+  { id: "cases", label: "Cases", hint: "Saved results and notes", icon: <Icon><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" /></Icon> },
   { id: "compare", label: "Compare", hint: "Rank all examples side by side", icon: <Icon><path d="M4 6h10M4 12h16M4 18h7" /></Icon> },
   { id: "evidence", label: "Evidence", hint: "Calibration and error analysis", icon: <Icon><circle cx="12" cy="12" r="9" /><path d="M12 12L12 3M12 12l6 4M12 12L6 17" /></Icon> },
   { id: "system", label: "System", hint: "What is running, live", icon: <Icon><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M9 9h6v6H9zM9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3" /></Icon> },

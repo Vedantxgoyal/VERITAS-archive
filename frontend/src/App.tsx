@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { loadDemoCompanies, type DemoCompany } from "../demo";
 import { fetchHealth, messageOf, predict } from "./api/client";
 import About from "./components/About";
+import CasesPage from "./components/CasesPage";
+import CompanyProfiles from "./components/CompanyProfiles";
 import EvidencePanel from "./components/EvidencePanel";
 import CompareTable, { type CompareRow } from "./components/CompareTable";
 import FinancialForm from "./components/FinancialForm";
@@ -13,8 +15,8 @@ import Reveal from "./components/Reveal";
 import ResultsDashboard, { Card } from "./components/ResultsDashboard";
 import Sidebar, { type View } from "./components/Sidebar";
 import SystemPanel from "./components/SystemPanel";
-import { buildRequest, hasProblems, validate, type Draft, type Problems } from "./lib/payload";
-import type { PredictRequest, PredictResponse } from "./lib/types";
+import { buildRequest, hasProblems, toDraft, validate, type Draft, type Problems } from "./lib/payload";
+import type { PredictRequest, PredictResponse, SavedCase } from "./lib/types";
 
 type Status = "idle" | "loading" | "success" | "error";
 type Health = "checking" | "ok" | "down";
@@ -104,6 +106,20 @@ export default function App() {
     setMda(c.mdaText);
     setActive(c);
     void analyze(c.current, c.previous, c.mdaText, c.ratios);
+  };
+
+  const openCase = (saved: SavedCase) => {
+    const { request } = saved;
+    const cur = toDraft(request.financial_features);
+    const prev = toDraft(request.previous_year_features);
+    const rat = toDraft(request.supplied_ratios);
+    setView("analyze");
+    setCurrent(cur);
+    setPrevious(prev);
+    setRatios(rat);
+    setMda(request.mda_text);
+    setActive((saved.snapshot.matched_example && demos.find((d) => d.name === saved.company)) || null);
+    void analyze(cur, prev, request.mda_text, rat);
   };
 
   const compareAll = async () => {
@@ -198,13 +214,27 @@ export default function App() {
                 {result && status === "success" && <ResultsDashboard r={result} real={active?.real} company={active?.name.replace(" (synthetic)", "")} />}
                 {result && status === "success" && analysed && (
                   <div className="mt-6">
-                    <InvestigationPanel key={analysed.id} request={analysed.request} name={active?.name} />
+                    <InvestigationPanel key={analysed.id} request={analysed.request} name={active?.name} onOpenCases={() => setView("cases")} />
                   </div>
                 )}
               </div>
               <Reveal>
                 <Limitations extra={result?.limitations.slice(1)} />
               </Reveal>
+            </>
+          )}
+
+          {view === "companies" && (
+            <>
+              <Header eyebrow="Companies" title="A company over the years." subtitle="Reported figures for the real example companies, with a score only for years where showing one is honest." />
+              <CompanyProfiles />
+            </>
+          )}
+
+          {view === "cases" && (
+            <>
+              <Header eyebrow="Cases" title="Your saved investigations." subtitle="Keep a result with a status and notes, close it, and come back to it later. Saved on this computer only." />
+              <CasesPage onOpen={openCase} />
             </>
           )}
 
@@ -261,7 +291,7 @@ export default function App() {
             </>
           )}
 
-          <footer className="pt-4 text-xs text-slate-500">VERITAS research prototype. Inference only: nothing you enter is stored or used for training.</footer>
+          <footer className="pt-4 text-xs text-slate-500">VERITAS research prototype. Nothing is stored unless you save a case, and nothing is used for training.</footer>
         </main>
       </div>
     </div>

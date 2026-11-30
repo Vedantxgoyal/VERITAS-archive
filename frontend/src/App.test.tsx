@@ -37,7 +37,7 @@ const SYSTEM: SystemInfo = {
   pipeline: [{ step: "Validate input", detail: "schema" }, { step: "Fusion", detail: "logistic regression" }],
   research: { test: { pr_auc: { baseline1: 0.0174, baseline2_nlp: 0.018, fusion: 0.0188 }, fusion_minus_financial: { delta: 0.0014, ci95: [0.0, 0.007] } },
               late: { pr_auc: { baseline1: 0.0118, baseline2_nlp: 0.0077, fusion: 0.0113 }, fusion_minus_financial: { delta: -0.0005, ci95: [-0.0022, 0.0006] } } },
-  notes: ["Inference only: nothing you enter is stored."],
+  notes: ["Nothing you enter is stored unless you save it as a case."],
 };
 
 const bins = (top: number) => Array.from({ length: 8 }, (_, i) => ({ n: 100, positives: i, mean_predicted: ((i + 1) / 8) * top, observed_rate: i / 100, ci95: [Math.max(0, i / 100 - 0.01), i / 100 + 0.01] as [number, number] }));
@@ -99,6 +99,69 @@ describe("App", () => {
     expect(screen.getByText(/The fiscal year is unknown/)).toBeInTheDocument();
     const sent = (path: string) => fn.mock.calls.filter((c) => String(c[0]).endsWith(path)).map((c) => (c as unknown as [string, RequestInit])[1].body);
     expect(sent("/investigate")).toEqual(sent("/predict"));
+  });
+
+  it("saves a case, closes it and reopens it", async () => {
+    let current: Record<string, unknown> = {
+      id: 7, title: "Example Co 0", company: "Example Co 0 (synthetic)", status: "open", risk_level: "Low", fusion_percentile: 57.2,
+      created_at: "2026-11-30T10:00:00+00:00", updated_at: "2026-11-30T10:00:00+00:00", notes: "", model_changed: false,
+      request: { financial_features: { at: 900 }, mda_text: TEXT },
+      snapshot: { ...result(57.2), fiscal_year: null, real: false, matched_example: false },
+    };
+    const fallback = mockApi();
+    const changes: unknown[] = [];
+    vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
+      const path = url.replace("/api", "");
+      if (path === "/cases" && init?.method === "POST") return json(current, 201);
+      if (path === "/cases") return json({ cases: [current] });
+      if (path === "/cases/7" && init?.method === "PATCH") {
+        const change = JSON.parse(init.body as string);
+        changes.push(change);
+        current = { ...current, ...change, updated_at: `2026-11-30T10:0${changes.length}:00+00:00` };
+        return json(current);
+      }
+      if (path === "/cases/7") return json(current);
+      return fallback(url);
+    }));
+    render(<App />);
+    fireEvent.click((await gallery())[0]);
+    fireEvent.click(await screen.findByRole("button", { name: "Save case" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Saved as case 7. Open cases" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Example Co 0 Open/ }));
+    fireEvent.change(await screen.findByLabelText("Notes"), { target: { value: "Check receivables." } });
+    fireEvent.click(screen.getByRole("button", { name: "Close case" }));
+    const reopen = await screen.findByRole("button", { name: "Reopen case" });
+    expect(screen.getByLabelText("Notes")).toBeDisabled();
+    expect(screen.getByLabelText("Notes")).toHaveValue("Check receivables.");
+    expect(changes[0]).toEqual({ title: "Example Co 0", notes: "Check receivables.", status: "closed" });
+    fireEvent.click(reopen);
+    await screen.findByRole("button", { name: "Close case" });
+    expect(screen.getByLabelText("Notes")).not.toBeDisabled();
+    expect(changes[1]).toEqual({ status: "open" });
+    fireEvent.click(screen.getByRole("button", { name: "Open in Analyze" }));
+    await screen.findByTestId("results");
+    expect(screen.getByLabelText("MD&A text (Item 7)")).toHaveValue(TEXT);
+  });
+
+  it("marks in-sample and withheld years in a company profile", async () => {
+    const facts = { total_assets: 1234, sales: 900, net_income: -5, cash: null, long_term_debt: null, common_equity: null };
+    const score = { fusion_score: -4, fusion_percentile: 88, financial_percentile: 80, nlp_percentile: 70, risk_level: "Medium" };
+    mockApi({
+      "/profiles": () => json({ companies: [{ id: "real-x", name: "Real Co Inc.", years: 2, first_year: 2001, last_year: 2005 }] }),
+      "/profiles/real-x": () => json({ id: "real-x", name: "Real Co Inc.", scores_current: true, years: [
+        { fiscal_year: 2001, status: "in_sample", note: "Used to fit the model.", facts, score },
+        { fiscal_year: 2005, status: "withheld", note: "Research test year.", facts, score: null },
+      ] }),
+    });
+    render(<App />);
+    goto("Companies");
+    const fitted = await screen.findByTestId("year-2001");
+    expect(fitted).toHaveTextContent("In-sample");
+    expect(fitted).toHaveTextContent("88 (Medium)");
+    const held = screen.getByTestId("year-2005");
+    expect(held).toHaveTextContent("Withheld");
+    expect(held).not.toHaveTextContent("Medium");
+    expect(screen.getByText("Research test year.")).toBeInTheDocument();
   });
 
   it("offers at least ten example companies, labelled fictional", async () => {
@@ -250,6 +313,6 @@ describe("App", () => {
     expect(within(panel).getByText("28,579 firm-years")).toBeInTheDocument();
     expect(within(panel).getByText("Validate input")).toBeInTheDocument();
     expect(within(panel).getByText(/0\.0188/)).toBeInTheDocument();
-    expect(within(panel).getByText(/nothing you enter is stored/i)).toBeInTheDocument();
+    expect(within(panel).getByText(/nothing you enter is stored unless/i)).toBeInTheDocument();
   });
 });
