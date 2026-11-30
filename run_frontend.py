@@ -279,7 +279,7 @@ def describe_system(cfg: Config, launcher: "Launcher", say=print) -> None:
     say(f"  API docs    {cfg.api_url}/docs")
     say(f"  Logs        {launcher.api_log}")
     say(f"              {launcher.web_log}")
-    say("  Privacy     inference only: nothing you enter is stored or used for training")
+    say("  Privacy     nothing is stored unless you save a case (kept on this computer); never used for training")
     say("  Research    prototype; scores are not probabilities and are not a determination of fraud")
     say("")
 

@@ -1,4 +1,6 @@
-import type { DemosResponse, Evidence, InvestigateResponse, PredictRequest, PredictResponse, SystemInfo } from "@/lib/types";
+import type {
+  CaseStatus, CaseSummary, CompanyProfile, DemosResponse, Evidence, InvestigateResponse, PredictRequest, PredictResponse, ProfileList, SavedCase, SystemInfo,
+} from "@/lib/types";
 
 const BASE = "/api";
 
@@ -36,6 +38,8 @@ async function call<T>(path: string, init?: RequestInit, read: (r: Response) => 
   } catch {
     /* no JSON body */
   }
+  // "not found" and "conflict" messages are written by the API for the user
+  if ((res.status === 404 || res.status === 409) && typeof body.detail === "string") throw new ApiError(body.detail, "input");
   if (res.status === 422) throw new ApiError(describeValidation(body.detail), "input");
   if (res.status === 503) throw new ApiError("The prediction model could not be loaded. Restart the application with: python run_frontend.py", "model");
   if (res.status === 502 || res.status === 504) throw new ApiError(UNAVAILABLE_MESSAGE, "unavailable");
@@ -45,6 +49,14 @@ async function call<T>(path: string, init?: RequestInit, read: (r: Response) => 
 export const predict = (req: PredictRequest) => call<PredictResponse>("/predict", { method: "POST", body: JSON.stringify(req) });
 export const investigate = (req: PredictRequest) => call<InvestigateResponse>("/investigate", { method: "POST", body: JSON.stringify(req) });
 export const fetchCaseFile = (req: PredictRequest) => call<string>("/casefile", { method: "POST", body: JSON.stringify(req) }, (r) => r.text());
+export const fetchProfiles = () => call<ProfileList>("/profiles");
+export const fetchProfile = (id: string) => call<CompanyProfile>(`/profiles/${encodeURIComponent(id)}`);
+export const fetchCases = () => call<{ cases: CaseSummary[] }>("/cases");
+export const fetchCase = (id: number) => call<SavedCase>(`/cases/${id}`);
+export const saveCase = (request: PredictRequest) => call<SavedCase>("/cases", { method: "POST", body: JSON.stringify({ request }) });
+export const updateCase = (id: number, change: { title?: string; notes?: string; status?: CaseStatus }) =>
+  call<SavedCase>(`/cases/${id}`, { method: "PATCH", body: JSON.stringify(change) });
+export const deleteCase = (id: number) => call<null>(`/cases/${id}`, { method: "DELETE" }, () => Promise.resolve(null));
 export const fetchDemos = () => call<DemosResponse>("/demos");
 export const fetchSystem = () => call<SystemInfo>("/system");
 export const fetchEvidence = () => call<Evidence>("/evidence");

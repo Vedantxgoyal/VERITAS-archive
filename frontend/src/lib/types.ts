@@ -53,6 +53,49 @@ export interface PredictResponse {
   model_version: string;
 }
 
+export type CaseStatus = "open" | "in_review" | "closed";
+
+export interface CaseSummary {
+  id: number;
+  title: string;
+  company: string;
+  status: CaseStatus;
+  risk_level: PredictResponse["risk_level"];
+  fusion_percentile: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SavedCase extends CaseSummary {
+  notes: string;
+  request: PredictRequest;
+  snapshot: Pick<PredictResponse, "risk_level" | "fusion_score" | "fusion_percentile" | "financial_percentile" | "nlp_percentile" | "warnings" | "model_version"> & {
+    fiscal_year: number | null;
+    real: boolean;
+    matched_example: boolean;
+  };
+  model_changed: boolean;
+}
+
+export interface ProfileList {
+  companies: { id: string; name: string; years: number; first_year: number; last_year: number }[];
+}
+
+export interface ProfileYear {
+  fiscal_year: number;
+  status: string;
+  note: string;
+  facts: Record<"total_assets" | "sales" | "net_income" | "cash" | "long_term_debt" | "common_equity", number | null>;
+  score: (Pick<PredictResponse, "fusion_score" | "fusion_percentile" | "financial_percentile" | "nlp_percentile" | "risk_level">) | null;
+}
+
+export interface CompanyProfile {
+  id: string;
+  name: string;
+  scores_current: boolean;
+  years: ProfileYear[];
+}
+
 export interface Preset {
   id: string;
   name: string;

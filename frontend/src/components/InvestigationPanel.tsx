@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { fetchCaseFile, investigate, messageOf } from "@/api/client";
+import { fetchCaseFile, investigate, messageOf, saveCase } from "@/api/client";
 import type { Investigation, Passage, PredictRequest } from "@/lib/types";
 import { Card } from "./ResultsDashboard";
 
@@ -142,16 +142,18 @@ function Report({ inv }: { inv: Investigation }) {
 }
 
 /** Loads the evidence for exactly the request that produced the result on screen. */
-export default function InvestigationPanel({ request, name }: { request: PredictRequest; name?: string }) {
+export default function InvestigationPanel({ request, name, onOpenCases }: { request: PredictRequest; name?: string; onOpenCases: () => void }) {
   const [inv, setInv] = useState<Investigation | null>(null);
-  const [busy, setBusy] = useState<"evidence" | "file" | null>(null);
+  const [busy, setBusy] = useState<"evidence" | "file" | "case" | null>(null);
+  const [savedId, setSavedId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const run = async (kind: "evidence" | "file") => {
+  const run = async (kind: "evidence" | "file" | "case") => {
     setBusy(kind);
     setError(null);
     try {
       if (kind === "evidence") setInv((await investigate(request)).investigation);
+      else if (kind === "case") setSavedId((await saveCase(request)).id);
       else {
         const url = URL.createObjectURL(new Blob([await fetchCaseFile(request)], { type: "text/html" }));
         const link = document.createElement("a");
@@ -178,6 +180,15 @@ export default function InvestigationPanel({ request, name }: { request: Predict
         <button type="button" className={BUTTON} disabled={busy !== null} onClick={() => void run("file")}>
           {busy === "file" ? "Preparing..." : "Download case file"}
         </button>
+        {savedId === null ? (
+          <button type="button" className={BUTTON} disabled={busy !== null} onClick={() => void run("case")}>
+            {busy === "case" ? "Saving..." : "Save case"}
+          </button>
+        ) : (
+          <button type="button" className={BUTTON} onClick={onOpenCases}>
+            Saved as case {savedId}. Open cases
+          </button>
+        )}
         <span className="text-xs text-slate-500">The case file is a web page: open it and print to save a PDF.</span>
       </div>
       {error && (

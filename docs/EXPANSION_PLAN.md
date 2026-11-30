@@ -45,7 +45,13 @@ Original scope:
 - Printable case file.
 - **Done when:** every statement in a case file traces to a number or a passage.
 
-## Phase 2: Company workspace
+## Phase 2: Company workspace (built 2026-11-30, awaiting acceptance)
+
+Code: `ml/serving/profiles.py`, `make_profiles.py`, `cases.py`; endpoints `/profiles` and `/cases`.
+
+Decisions: profiles cover only the real example companies. Research test and late years (FY2004-2011) are not
+scored, to leave the frozen test results untouched, so each profile has a gap. Very short filing texts and
+years outside the fit set get no score. Cases are a local file, unencrypted, for one user.
 
 - Multi-year profiles. Training-period (in-sample) scores are prominently marked and not compared with
   held-out performance.
