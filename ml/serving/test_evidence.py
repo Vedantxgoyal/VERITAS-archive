@@ -141,3 +141,39 @@ def test_investigation_never_touches_the_ledger(client):  # noqa: F811
     client.post("/casefile", json=PAYLOAD)
     assert LEDGER.read_bytes() == before
     json.dumps(investigate(client).json())
+
+
+def test_the_passage_index_covers_the_whole_text_with_exact_positions(client):  # noqa: F811
+    text = "\U0001F4C8 r\u00e9sum\u00e9 \u2014 " + TEXT + "\n" + RISKY
+    body = {**copy.deepcopy(PAYLOAD), "mda_text": text}
+    d = client.post("/passages", json=body).json()
+    whole = d["text"]
+    assert whole == text.strip() and d["source"]["text_sha256"] == hashlib.sha256(whole.encode()).hexdigest()
+    spans = [(p["start"], p["end"]) for p in d["passages"]]
+    assert spans == ev.split_passages(whole) and [p["index"] for p in d["passages"]] == list(range(1, len(spans) + 1))
+    assert "".join("".join(whole[a:b].split()) for a, b in spans) == "".join(whole.split())
+    assert d["terms"] and any(t["spans"] for t in d["terms"])
+    for term in d["terms"]:
+        for a, b in term["spans"]:
+            assert ev.term_spans(whole[a:b], term["term"]) == [(0, b - a)]
+    for p in d["passages"]:
+        length = p["end"] - p["start"]
+        assert all(0 <= a < b <= length for a, b in p["highlights"])
+
+
+def test_ranked_passages_are_the_same_entries_as_in_the_index(client):  # noqa: F811
+    body = {**copy.deepcopy(PAYLOAD), "mda_text": TEXT + "\n" + RISKY}
+    index = client.post("/passages", json=body).json()
+    ranked = client.post("/investigate", json=body).json()["investigation"]["passages"]
+    by_number = {p["index"]: p for p in index["passages"]}
+    assert ranked["raising"] + ranked["lowering"]
+    for p in ranked["raising"] + ranked["lowering"]:
+        assert {k: v for k, v in p.items() if k != "text"} == by_number[p["index"]]
+        assert p["text"] == index["text"][p["start"] : p["end"]]
+
+
+def test_the_passage_index_refuses_thin_input_and_leaves_the_ledger_alone(client):  # noqa: F811
+    before = LEDGER.read_bytes()
+    thin = {"financial_features": {"at": 100.0}, "mda_text": "zzqx blorf wibble " * 40}
+    assert refused_fields(client.post("/passages", json=thin)) == {"financial_features", "mda_text"}
+    assert client.post("/passages", json=PAYLOAD).status_code == 200 and LEDGER.read_bytes() == before

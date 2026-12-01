@@ -141,8 +141,8 @@ def term_spans(passage: str, term: str) -> list[tuple[int, int]]:
     return [m.span() for m in re.finditer(pattern, passage, re.I)]
 
 
-def passage_attribution(model: ServingModel, scored: dict, text: str, n_raise: int = 5, n_lower: int = 3, n_terms: int = 6) -> dict:
-    """Passages ranked by the share of non-generic term contributions located in them (see module docstring)."""
+def _attribution(model: ServingModel, scored: dict, text: str, n_terms: int):
+    """The shared calculation behind the ranked passages and the full passage index."""
     spans = split_passages(text)
     row = scored["x_text"].tocsr()[0]
     idx = row.indices
@@ -174,6 +174,12 @@ def passage_attribution(model: ServingModel, scored: dict, text: str, n_raise: i
         return {"index": p + 1, "start": start, "end": end, "text": passage, "contribution": float(specific_only[p]),
                 "contribution_with_generic_terms": float(all_terms[p]), "terms": terms, "highlights": merged}
 
+    return spans, idx, contrib, specific, all_terms, specific_only, describe
+
+
+def passage_attribution(model: ServingModel, scored: dict, text: str, n_raise: int = 5, n_lower: int = 3, n_terms: int = 6) -> dict:
+    """Passages ranked by the share of non-generic term contributions located in them (see module docstring)."""
+    spans, _, contrib, specific, all_terms, specific_only, describe = _attribution(model, scored, text, n_terms)
     order = np.argsort(-specific_only, kind="stable")
     raising = [describe(int(p)) for p in order[:n_raise] if specific_only[p] > 0]
     lowering = [describe(int(p)) for p in order[::-1][:n_lower] if specific_only[p] < 0]
@@ -185,3 +191,26 @@ def passage_attribution(model: ServingModel, scored: dict, text: str, n_raise: i
         "generic_total": float((contrib * ~specific).sum()), "generic_rule": GENERIC_RULE, "method": METHOD_NOTE,
         "units": "text-model score (logit) units",
     }
+
+
+def passage_index(model: ServingModel, scored: dict, text: str, n_terms: int = 6, n_specific: int = 30, n_generic: int = 10) -> dict:
+    """Every passage in reading order, and where the filing's most influential terms occur.
+
+    Positions count characters (code points) of `text`. A term position is relative to the whole text."""
+    spans, idx, contrib, _, _, _, describe = _attribution(model, scored, text, n_terms)
+    passages = []
+    for p in range(len(spans)):
+        entry = describe(p)
+        entry.pop("text")  # the whole text is sent once; a passage is the slice start:end
+        passages.append(entry)
+    terms, taken = [], {True: 0, False: 0}
+    for k in np.argsort(-np.abs(contrib), kind="stable"):
+        term = str(model.terms[idx[k]])
+        generic = is_generic(term)
+        if taken[generic] >= (n_generic if generic else n_specific):
+            continue
+        taken[generic] += 1
+        terms.append({"term": term, "contribution": float(contrib[k]), "generic": generic,
+                      "spans": [list(span) for span in term_spans(text, term)]})
+    return {"passages": passages, "terms": terms, "generic_rule": GENERIC_RULE, "method": METHOD_NOTE,
+            "units": "text-model score (logit) units"}
