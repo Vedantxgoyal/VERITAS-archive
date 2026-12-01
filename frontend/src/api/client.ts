@@ -1,5 +1,5 @@
 import type {
-  CaseEvent, CaseEvidence, CaseStatus, CaseSummary, CompanyInvestigation, CompanyProfile, CompanyRow, Comparison, Overview, PassageIndex, DemosResponse, Evidence, InvestigateResponse, PredictRequest, PredictResponse, SavedCase, SystemInfo,
+  CaseEvent, CaseEvidence, CaseStatus, CaseSummary, CompanyInvestigation, CompanyProfile, CompanyRow, Comparison, DatasetFacts, ModelResults, Overview, PassageIndex, DemosResponse, Evidence, InvestigateResponse, PredictRequest, PredictResponse, SavedCase, SystemInfo,
 } from "@/lib/types";
 
 const BASE = "/api";
@@ -74,5 +74,7 @@ export const updateCase = (id: number, change: { title?: string; notes?: string;
 export const deleteCase = (id: number) => call<null>(`/cases/${id}`, { method: "DELETE" }, () => Promise.resolve(null));
 export const fetchDemos = () => call<DemosResponse>("/demos");
 export const fetchSystem = () => call<SystemInfo>("/system");
+export const fetchModels = () => call<ModelResults>("/models");
+export const fetchDataset = () => call<DatasetFacts>("/dataset");
 export const fetchEvidence = () => call<Evidence>("/evidence");
 export const fetchHealth = () => call<{ status: string; model_loaded: boolean; model_version?: string }>("/health");

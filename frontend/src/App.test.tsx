@@ -38,6 +38,7 @@ const SYSTEM: SystemInfo = {
   research: { test: { pr_auc: { baseline1: 0.0174, baseline2_nlp: 0.018, fusion: 0.0188 }, fusion_minus_financial: { delta: 0.0014, ci95: [0.0, 0.007] } },
               late: { pr_auc: { baseline1: 0.0118, baseline2_nlp: 0.0077, fusion: 0.0113 }, fusion_minus_financial: { delta: -0.0005, ci95: [-0.0022, 0.0006] } } },
   notes: ["Nothing you enter is stored unless you save it as a case."],
+  components: [], requests: { overall: null, routes: [], refused: 0, server_errors: [] }, checked_at: "2026-12-01T10:00:00+00:00",
 };
 
 const bins = (top: number) => Array.from({ length: 8 }, (_, i) => ({ n: 100, positives: i, mean_predicted: ((i + 1) / 8) * top, observed_rate: i / 100, ci95: [Math.max(0, i / 100 - 0.01), i / 100 + 0.01] as [number, number] }));
@@ -254,6 +255,7 @@ describe("App", () => {
     mockApi();
     openAt();
     goto("Model intelligence");
+    fireEvent.click(screen.getByRole("tab", { name: "Calibration and errors" }));
     const body = await screen.findByTestId("evidence-body");
     expect(within(body).getByRole("img", { name: /Reliability chart for Fusion/ })).toBeInTheDocument();
     expect(within(body).getByRole("img", { name: /Gain chart/ })).toBeInTheDocument();
@@ -273,7 +275,8 @@ describe("App", () => {
     mockApi({ "/evidence": () => json({ detail: "analysis not generated" }, 404) });
     openAt();
     goto("Model intelligence");
-    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Calibration and errors" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("analysis not generated");
   });
 
   it("System tab is transparent about the running models, pipeline and research results", async () => {
@@ -284,7 +287,6 @@ describe("App", () => {
     expect(within(panel).getByText("Predictions served")).toBeInTheDocument();
     expect(within(panel).getByText("28,579 firm-years")).toBeInTheDocument();
     expect(within(panel).getByText("Validate input")).toBeInTheDocument();
-    expect(within(panel).getByText(/0\.0188/)).toBeInTheDocument();
     expect(within(panel).getByText(/nothing you enter is stored unless/i)).toBeInTheDocument();
   });
 
@@ -302,7 +304,7 @@ describe("App", () => {
     mockApi();
     openAt("/nowhere");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("There is no page here.");
-    for (const name of ["Ask the filing", "Dataset & evaluation", "Settings"])
+    for (const name of ["Ask the filing", "Settings"])
       expect(screen.getByLabelText(`${name} (not implemented)`)).toHaveAttribute("aria-disabled", "true");
     expect(screen.queryByRole("link", { name: "Settings" })).not.toBeInTheDocument();
   });

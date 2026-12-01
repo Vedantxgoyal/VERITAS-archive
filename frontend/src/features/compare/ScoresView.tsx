@@ -6,9 +6,9 @@ import type { CompareCompany } from "@/lib/types";
 import { colorOf, Key, shortName } from "./series";
 
 const SCORES = [
-  ["fusion_percentile", "Fusion (numbers and text)"],
-  ["financial_percentile", "Financial"],
-  ["nlp_percentile", "MD&A text"],
+  ["fusion_percentile", "Fusion, numbers and text (stacked logistic regression)"],
+  ["financial_percentile", "Financial (logistic regression)"],
+  ["nlp_percentile", "MD&A text (TF-IDF + logistic regression)"],
 ] as const;
 
 export default function ScoresView({ companies }: { companies: CompareCompany[] }) {

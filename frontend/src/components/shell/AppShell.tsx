@@ -38,7 +38,7 @@ export default function AppShell({ health, children }: { health: Health; childre
   const page = section === "cases" ? section : pathname;
 
   useEffect(() => {
-    const title = evidence ? TITLES.evidence : TITLES[section];
+    const title = evidence ? TITLES.evidence : pathname === "/models/data" ? "Dataset and evaluation" : TITLES[section];
     document.title = title ? `${title} · VERITAS` : "VERITAS · Corporate financial intelligence";
     document.documentElement.scrollTop = 0;
   }, [section, page, evidence]);

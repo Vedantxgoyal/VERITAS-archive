@@ -7,6 +7,7 @@ import CasesRoute from "./pages/CasesRoute";
 import CompaniesPage from "./pages/CompaniesPage";
 import CompanyPage from "./pages/CompanyPage";
 import ComparePage from "./pages/ComparePage";
+import DatasetPage from "./pages/DatasetPage";
 import EvidenceIndexPage from "./pages/EvidenceIndexPage";
 import { CompanyEvidencePage, CurrentEvidencePage } from "./pages/EvidencePage";
 import ModelsPage from "./pages/ModelsPage";
@@ -31,6 +32,7 @@ function Pages() {
         <Route path="/cases/:id?" element={<CasesRoute />} />
         <Route path="/compare" element={<ComparePage />} />
         <Route path="/models" element={<ModelsPage />} />
+        <Route path="/models/data" element={<DatasetPage />} />
         <Route path="/system" element={<SystemPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />

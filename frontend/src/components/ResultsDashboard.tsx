@@ -20,11 +20,13 @@ function GrowBar({ pct, color }: { pct: number; color: string }) {
   );
 }
 
-function ModelCard({ name, score, pct, note }: { name: string; score: number; pct: number; note: string }) {
+function ModelCard({ name, algorithm, score, pct, note }: { name: string; algorithm: string; score: number; pct: number; note: string }) {
   return (
     <div className="glass-tile p-4 transition duration-300 hover:-translate-y-0.5 hover:bg-white/[0.07]">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-slate-100">{name}</span>
+        <span className="text-sm font-semibold text-slate-100">
+          {name} <span className="font-normal text-slate-400">({algorithm})</span>
+        </span>
         <span className="font-mono text-xs text-slate-400">score {score.toFixed(2)}</span>
       </div>
       <p className="mt-2 text-3xl font-semibold tabular-nums text-white">
@@ -122,9 +124,9 @@ export default function ResultsDashboard({ r, company, real = false }: { r: Pred
 
       <Card eyebrow="Models" title="Model comparison" subtitle="Each model's score placed on the same percentile scale" delay={60}>
         <div className="grid gap-3 md:grid-cols-3">
-          <ModelCard name="Financial" score={r.financial_score} pct={r.financial_percentile} note="Logistic regression on 49 financial features" />
-          <ModelCard name="NLP (MD&A)" score={r.nlp_score} pct={r.nlp_percentile} note="TF-IDF word/bigram logistic regression" />
-          <ModelCard name="Fusion" score={r.fusion_score} pct={r.fusion_percentile} note="Financial features + out-of-fold text score" />
+          <ModelCard name="Financial" algorithm="logistic regression" score={r.financial_score} pct={r.financial_percentile} note="Logistic regression on 49 financial features" />
+          <ModelCard name="NLP (MD&A)" algorithm="TF-IDF + logistic regression" score={r.nlp_score} pct={r.nlp_percentile} note="TF-IDF word/bigram logistic regression" />
+          <ModelCard name="Fusion" algorithm="stacked logistic regression" score={r.fusion_score} pct={r.fusion_percentile} note="Financial features + out-of-fold text score" />
         </div>
         <p className="mt-5 text-sm text-slate-300" data-testid="agreement">
           Financial and text models <strong className="text-white">{r.model_agreement.label}</strong>: {r.model_agreement.note}

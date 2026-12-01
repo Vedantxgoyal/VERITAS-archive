@@ -39,7 +39,7 @@ export function NavLinks({ collapsed = false, onNavigate }: { collapsed?: boolea
               <NavLink
                 key={item.label}
                 to={item.to}
-                end={item.to === "/"}
+                end={item.to === "/" || item.to === "/models"}
                 onClick={onNavigate}
                 aria-label={item.label}
                 title={collapsed ? item.label : undefined}
@@ -91,7 +91,7 @@ export default function Sidebar({ collapsed, onToggle, health }: { collapsed: bo
           </div>
         )}
       </div>
-      <nav className="mt-6 flex-1 overflow-y-auto overflow-x-hidden px-3" aria-label="Main navigation">
+      <nav className="mt-6 flex-1 overflow-y-auto overflow-x-hidden px-3 [scrollbar-width:thin]" aria-label="Main navigation">
         <NavLinks collapsed={collapsed} />
       </nav>
       <div className={`flex items-center gap-2 pt-3 ${collapsed ? "flex-col" : "justify-between px-5"}`}>

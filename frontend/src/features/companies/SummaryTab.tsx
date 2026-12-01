@@ -32,9 +32,9 @@ export default function SummaryTab({ result }: { result: PredictResponse }) {
     <>
       <Card eyebrow="Rank" title="Where this filing stands" subtitle="Position among firm-years from the training period. Scores are logits, not probabilities.">
         <div className="space-y-5">
-          <ScoreBar name="Fusion (numbers and text)" percentile={result.fusion_percentile} score={result.fusion_score} bands />
-          <ScoreBar name="Financial" percentile={result.financial_percentile} score={result.financial_score} />
-          <ScoreBar name="MD&A text" percentile={result.nlp_percentile} score={result.nlp_score} />
+          <ScoreBar name="Fusion, numbers and text (stacked logistic regression)" percentile={result.fusion_percentile} score={result.fusion_score} bands />
+          <ScoreBar name="Financial (logistic regression)" percentile={result.financial_percentile} score={result.financial_score} />
+          <ScoreBar name="MD&A text (TF-IDF + logistic regression)" percentile={result.nlp_percentile} score={result.nlp_score} />
         </div>
         <p className="mt-4 text-xs text-slate-400">The marks on the fusion bar show where Medium (80) and High (95) begin.</p>
         <p className="mt-3 text-sm text-slate-300">

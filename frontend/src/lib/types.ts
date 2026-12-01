@@ -132,6 +132,21 @@ export interface SystemInfo {
   pipeline: { step: string; detail: string }[];
   research: Record<"test" | "late", { pr_auc: Record<string, number>; fusion_minus_financial: { delta: number; ci95: number[] } }> | null;
   notes: string[];
+  components: { name: string; status: "ok" | "unavailable" | "not_connected" | "not_implemented"; detail: string }[];
+  requests: {
+    overall: Timing | null;
+    routes: (Timing & { route: string })[];
+    refused: number;
+    server_errors: { at: string; method: string; route: string; status: number }[];
+  };
+  checked_at: string;
+}
+
+export interface Timing {
+  count: number;
+  median_ms: number;
+  p95_ms: number;
+  max_ms: number;
 }
 
 export interface RelBin {
@@ -361,4 +376,75 @@ export interface CaseEvent {
   kind: string;
   detail: string;
   at: string;
+}
+
+export type SplitName = "validation" | "test" | "late";
+
+export interface ModelEntry {
+  id: string;
+  name: string;
+  metrics: Record<string, number | null>;
+  intervals: Record<string, [number, number]>;
+}
+
+export interface SplitResult {
+  split: SplitName;
+  role: string;
+  rows: number;
+  positives: number;
+  prevalence: number;
+  models: ModelEntry[];
+  comparisons: { metric: string; model: string; baseline: string; delta: number; ci95: [number, number] }[];
+}
+
+export interface Count {
+  rows: number;
+  positives: number;
+  purged_positives?: number;
+}
+
+export interface ModelResults {
+  populations: {
+    id: string;
+    name: string;
+    training: { metrics: null; note: string; fit_sets: Record<"tuning" | "final", Count> | null };
+    splits: SplitResult[];
+  }[];
+  chosen: { model: string; kind: string; settings: Record<string, unknown>; fit_rows: number; fit_positives: number; scored_at: string }[];
+  compared: {
+    title: string;
+    rows: number;
+    positives: number;
+    rule: string;
+    options: { name: string; pr_auc: number; chosen: boolean }[];
+    difference: { label: string; delta: number; ci95: [number, number] } | null;
+  }[];
+  size_control: { split: "validation"; caveat: string; rows: number; positives: number; models: ModelEntry[] } | null;
+  power: { positives: number; firms: number; minimum_detectable: { correlation: number; pr_auc: number; relative_gain: number }[] } | null;
+  llm: { model: string; seconds_per_document: number; documents: number } | null;
+  unavailable: string[];
+}
+
+export interface DatasetFacts {
+  version: {
+    name: string;
+    created_at: string;
+    sources: Record<string, string>;
+    attrition: { step: string; rows: number; positives: number }[];
+    positives_by_year: { fiscal_year: number; positives: number }[];
+  } | null;
+  splits: {
+    name: string;
+    created_at: string;
+    periods: Record<string, [number, number]>;
+    excluded: string;
+    purge: string;
+    counts: Record<string, Record<string, Count>>;
+    protocol: { file: string; version: string; sha256: string };
+    file_sha256: string;
+  } | null;
+  leakage_tests: { summary: { passed: number; failed: number; skipped: number }; tests: { name: string; outcome: string; reason: string | null }[] } | null;
+  issues: { recorded: string; items: string[] }[];
+  v2: { status: string; gate: { set: string; events: number; minimum: number; met: boolean }[] } | null;
+  unavailable: string[];
 }

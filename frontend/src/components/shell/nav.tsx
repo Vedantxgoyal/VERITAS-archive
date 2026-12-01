@@ -35,7 +35,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     group: "Research",
     items: [
       { label: "Model intelligence", to: "/models", icon: <Icon><circle cx="12" cy="12" r="9" /><path d="M12 12V3M12 12l6 4M12 12L6 17" /></Icon> },
-      { label: "Dataset & evaluation", icon: <Icon><ellipse cx="12" cy="6" rx="8" ry="3" /><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" /></Icon> },
+      { label: "Dataset & evaluation", to: "/models/data", icon: <Icon><ellipse cx="12" cy="6" rx="8" ry="3" /><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" /></Icon> },
     ],
   },
   {

@@ -1,9 +1,9 @@
 import type { RelBin } from "@/lib/types";
 
 export const MODEL_STYLE: Record<string, { label: string; color: string }> = {
-  financial: { label: "Financial", color: "#1677ff" },
-  nlp: { label: "Text (NLP)", color: "#b3b1e6" },
-  fusion: { label: "Fusion", color: "#00d4ff" },
+  financial: { label: "Financial (logistic regression)", color: "#1677ff" },
+  nlp: { label: "Text (TF-IDF + logistic regression)", color: "#b3b1e6" },
+  fusion: { label: "Fusion (stacked logistic regression)", color: "#00d4ff" },
 };
 
 const W = 440;
