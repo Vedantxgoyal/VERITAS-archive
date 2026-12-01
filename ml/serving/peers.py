@@ -12,6 +12,12 @@ MIN_PEERS = 30
 SIZE_FACTOR = 2.0
 
 
+def group(table: pd.DataFrame, fiscal_year: int, log_assets: float, exclude_gvkey: int | None = None) -> pd.DataFrame:
+    """The peer firm-years: the same fiscal year and total assets within the size factor, without the company."""
+    out = table[(table.fyear == fiscal_year) & ((table.log_at - log_assets).abs() <= math.log(SIZE_FACTOR))]
+    return out if exclude_gvkey is None else out[out.gvkey != exclude_gvkey]
+
+
 def compare(table: pd.DataFrame | None, factors: list[dict], fiscal_year: int | None, log_assets: float,
             exclude_gvkey: int | None = None, n_features: int = 8) -> dict:
     """Rank the largest supplied financial factors against peers in `table` (columns gvkey, fyear, features)."""
@@ -24,20 +30,18 @@ def compare(table: pd.DataFrame | None, factors: list[dict], fiscal_year: int | 
     if table is None:
         out["reason"] = "The peer table has not been built (python ml/serving/make_peers.py)."
         return out
-    group = table[(table.fyear == fiscal_year) & ((table.log_at - log_assets).abs() <= math.log(SIZE_FACTOR))]
-    if exclude_gvkey is not None:
-        group = group[group.gvkey != exclude_gvkey]
-    out["peers"] = int(len(group))
-    if len(group) < MIN_PEERS:
-        out["reason"] = f"Only {len(group)} comparable firms were found; at least {MIN_PEERS} are needed."
+    selected = group(table, fiscal_year, log_assets, exclude_gvkey)
+    out["peers"] = int(len(selected))
+    if len(selected) < MIN_PEERS:
+        out["reason"] = f"Only {len(selected)} comparable firms were found; at least {MIN_PEERS} are needed."
         return out
-    chosen = [f for f in factors if f["value"] is not None and f["feature"] != "log_at" and f["feature"] in group.columns]
+    chosen = [f for f in factors if f["value"] is not None and f["feature"] != "log_at" and f["feature"] in selected.columns]
     for f in chosen[:n_features]:
-        values = group[f["feature"]].dropna()
+        values = selected[f["feature"]].dropna()
         enough = len(values) >= MIN_PEERS
         out["features"].append({
             "feature": f["feature"], "label": f["label"], "value": f["value"], "peers_with_value": int(len(values)),
-            "peers_missing": int(len(group) - len(values)),
+            "peers_missing": int(len(selected) - len(values)),
             "percentile": float(100.0 * (values <= f["value"]).mean()) if enough else None,
             "peer_median": float(values.median()) if enough else None,
         })

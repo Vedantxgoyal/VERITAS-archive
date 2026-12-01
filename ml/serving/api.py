@@ -33,6 +33,7 @@ sys.path.insert(0, str(HERE))
 import serving_model  # noqa: E402,F401  (imported so joblib can unpickle ServingModel)
 import casefile  # noqa: E402
 import cases  # noqa: E402
+import comparison  # noqa: E402
 import evidence as evidence_mod  # noqa: E402  (`evidence` is also a route name below)
 import overview  # noqa: E402
 import peers  # noqa: E402
@@ -609,6 +610,53 @@ def predict(req: PredictRequest) -> dict:
     except Exception:
         log.exception("prediction failed")
         raise HTTPException(500, detail="prediction failed; see server log") from None
+
+
+@app.get("/compare")
+def compare_companies(ids: str) -> dict:
+    """Two to six example companies side by side: ranks, every financial feature against each company's own
+    peers, and multi-year profiles. Nothing is stored and no research dataset row is scored."""
+    wanted = [i for i in dict.fromkeys(ids.split(",")) if i]
+    if not comparison.MIN_COMPANIES <= len(wanted) <= comparison.MAX_COMPANIES:
+        raise HTTPException(422, detail=[{"loc": ["query", "ids"],
+                                          "msg": f"choose {comparison.MIN_COMPANIES} to {comparison.MAX_COMPANIES} different companies"}])
+    examples = {c["id"]: c for c in _demos()["companies"]}
+    if unknown := [i for i in wanted if i not in examples]:
+        raise HTTPException(404, detail=f"unknown company: {unknown[0]}")
+    model = app.state.model
+    if model is None:
+        raise HTTPException(503, detail=f"model unavailable: {app.state.error}")
+    try:
+        profile_data = _profiles()
+    except HTTPException:
+        profile_data = None
+    rows = {r["id"]: r for r in _company_rows()}
+    out, labels = [], {}
+    for company_id in wanted:
+        company = examples[company_id]
+        req = _example_request(company)
+        previous = req.previous_year_features.items() if req.previous_year_features else None
+        try:
+            feats = model.features_from_items(req.financial_features.items(), previous, req.supplied_ratios)
+            model.check_coverage(feats, req.mda_text)
+            factors = evidence_mod.financial_detail(model, model.score_features(feats, [req.mda_text]), feats)
+            sides = comparison.compare_company(factors, _peer_table() if company.get("fiscal_year") else None,
+                                               company.get("fiscal_year"), float(feats.iloc[0]["log_at"]),
+                                               (company.get("filing") or {}).get("gvkey"))
+        except serving_model.InsufficientInput as exc:
+            raise _insufficient(exc) from None
+        except Exception:
+            log.exception("comparison failed for %s", company_id)
+            raise HTTPException(500, detail="comparison failed; see server log") from None
+        for f in factors:
+            if f["feature"] in sides["values"]:
+                labels[f["feature"]] = {"feature": f["feature"], "label": f["label"], "category": f["category"]}
+        profile = next((p for p in (profile_data or {}).get("companies", []) if p["id"] == company_id), None)
+        history = None if profile is None else [{**y, "period": overview.period_of(y["fiscal_year"])} for y in profile["years"]]
+        out.append({**rows[company_id], **sides, "history": history})
+    order = {name: i for i, name in enumerate(evidence_mod.CATEGORY_ORDER)}
+    features = sorted(labels.values(), key=lambda f: (order[f["category"]], f["label"]))
+    return {"companies": out, "features": features, "notes": comparison.NOTES}
 
 
 @app.get("/overview", dependencies=[Depends(local_only)])  # includes saved case titles, so as private as /cases
