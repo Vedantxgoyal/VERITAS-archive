@@ -20,7 +20,7 @@ export default function MdaInput({ value, error, onChange, disabled }: Props) {
           aria-label="MD&A text (Item 7)"
           aria-invalid={error ? true : undefined}
           className={`min-h-[22rem] w-full flex-1 resize-y rounded-xl border p-3 text-sm leading-relaxed focus:outline-none focus:ring-2 ${
-            error ? "border-red-400/70 bg-red-500/10 text-slate-100 focus:ring-red-500/40" : "border-white/10 bg-black/30 text-slate-100 focus:ring-indigo-500/40"
+            error ? "border-red-400/70 bg-red-500/10 text-slate-100 focus:ring-red-500/40" : "border-white/10 bg-black/30 text-slate-100 focus:ring-brand-500/40"
           }`}
           placeholder="Paste Item 7 / MD&A text here..."
           value={value}

@@ -1,9 +1,9 @@
 import type { RelBin } from "@/lib/types";
 
 export const MODEL_STYLE: Record<string, { label: string; color: string }> = {
-  financial: { label: "Financial", color: "#38bdf8" },
-  nlp: { label: "Text (NLP)", color: "#a78bfa" },
-  fusion: { label: "Fusion", color: "#818cf8" },
+  financial: { label: "Financial", color: "#1677ff" },
+  nlp: { label: "Text (NLP)", color: "#b3b1e6" },
+  fusion: { label: "Fusion", color: "#00d4ff" },
 };
 
 const W = 440;
@@ -99,7 +99,7 @@ export function Legend({ keys }: { keys: string[] }) {
 }
 
 /** One value as a bar, with its number. */
-export function MiniBar({ value, max, color = "bg-indigo-400", format }: { value: number; max: number; color?: string; format: (v: number) => string }) {
+export function MiniBar({ value, max, color = "bg-brand-400", format }: { value: number; max: number; color?: string; format: (v: number) => string }) {
   return (
     <div className="flex items-center gap-2">
       <div className="h-1.5 w-20 overflow-hidden rounded-full bg-white/10">

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchSystem } from "@/api/client";
 import type { SystemInfo } from "@/lib/types";
-import { Card } from "./ResultsDashboard";
+import Card from "./ui/Card";
 
 const uptime = (s: number) => (s < 90 ? `${s}s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`);
 
@@ -50,7 +50,7 @@ export default function SystemPanel() {
           {info.pipeline.map((p, i) => (
             <li key={p.step} className="rounded-xl border border-white/10 p-4">
               <p className="text-sm font-semibold text-slate-100">
-                <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-xs text-white">{i + 1}</span>
+                <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-xs text-white">{i + 1}</span>
                 {p.step}
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-400">{p.detail}</p>

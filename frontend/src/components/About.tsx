@@ -1,4 +1,4 @@
-import { Card } from "./ResultsDashboard";
+import Card from "./ui/Card";
 
 const Item = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <li className="glass-tile p-4">
@@ -10,7 +10,7 @@ const Item = ({ title, children }: { title: string; children: React.ReactNode })
 export default function About() {
   return (
     <div className="space-y-6">
-      <Card eyebrow="About" title="What is VERITAS?" subtitle="A research prototype that ranks company filings by historical fraud risk.">
+      <Card eyebrow="About" title="What is VERITAS?" subtitle="A research prototype that ranks company filings so an analyst can decide which to review first.">
         <p className="text-sm leading-relaxed text-slate-300">
           It reads two things from an annual report: the financial numbers and the written Management Discussion &amp; Analysis (MD&amp;A). Three models score them: one
           for the numbers, one for the words, and one that combines both. The models learned from past reports of companies that the SEC later took action against.
