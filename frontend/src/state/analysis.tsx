@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { loadDemoCompanies, type DemoCompany } from "../../demo";
 import { fetchHealth, investigate, messageOf, predict, saveCase } from "@/api/client";
-import type { CompareRow } from "@/components/CompareTable";
 import type { Health } from "@/components/shell/Sidebar";
 import { useToast } from "@/components/ui/Toast";
 import { downloadCaseFile } from "@/lib/download";
@@ -39,9 +38,6 @@ function useAnalysisState() {
   const [disclaimer, setDisclaimer] = useState("");
   const [realNote, setRealNote] = useState<string | undefined>();
   const [active, setActive] = useState<DemoCompany | null>(null);
-  const [rows, setRows] = useState<CompareRow[]>([]);
-  const [comparing, setComparing] = useState<string | null>(null);
-  const [compareError, setCompareError] = useState<string | null>(null);
   const [followup, setFollowup] = useState<Followup>(NO_FOLLOWUP);
   const analyses = useRef(0);
   const [savedCompanies, setSavedCompanies] = useState<Record<string, number>>({});
@@ -55,7 +51,7 @@ function useAnalysisState() {
       .catch(() => setHealth("down"));
   }, []);
 
-  const loading = status === "loading" || comparing !== null;
+  const loading = status === "loading";
 
   const edit = (scope: "current" | "previous" | "ratio", key: string, value: string) => {
     (scope === "current" ? setCurrent : scope === "previous" ? setPrevious : setRatios)((d) => ({ ...d, [key]: value }));
@@ -143,27 +139,9 @@ function useAnalysisState() {
     toast(`Case ${saved.id} saved`);
   };
 
-  const compareAll = async () => {
-    if (loading || demos.length === 0) return;
-    setCompareError(null);
-    setRows([]);
-    const out: CompareRow[] = [];
-    try {
-      for (const [i, c] of demos.entries()) {
-        setComparing(`Analyzing ${i + 1} of ${demos.length}...`);
-        out.push({ id: c.id, name: c.name, real: c.real, result: await predict(buildRequest(c.current, c.previous, c.mdaText, c.ratios)) });
-      }
-      setRows(out);
-    } catch (e) {
-      setCompareError(messageOf(e));
-    } finally {
-      setComparing(null);
-    }
-  };
-
   return {
     current, previous, ratios, mda, problems, status, result, error, analysed, health, demos, disclaimer, realNote, active,
-    rows, comparing, compareError, followup, savedCompanies, loading, edit, setMda, analyze, pick, openCase, follow, saveCompany, compareAll,
+    followup, savedCompanies, loading, edit, setMda, analyze, pick, openCase, follow, saveCompany,
   };
 }
 

@@ -314,3 +314,33 @@ export interface PassageIndex {
   method: string;
   units: string;
 }
+
+export interface PeerStats {
+  percentile: number;
+  p10: number;
+  p25: number;
+  median: number;
+  p75: number;
+  p90: number;
+  with_value: number;
+  missing: number;
+}
+
+export interface CompareValue {
+  value: number | null;
+  estimated: boolean;
+  clipped: boolean;
+  peer: PeerStats | null;
+}
+
+export interface CompareCompany extends CompanyRow {
+  values: Record<string, CompareValue>;
+  peers: Pick<Investigation["peers"], "available" | "reason" | "fiscal_year" | "peers" | "definition">;
+  history: ProfileYear[] | null;
+}
+
+export interface Comparison {
+  companies: CompareCompany[];
+  features: { feature: string; label: string; category: string }[];
+  notes: string[];
+}

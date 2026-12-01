@@ -190,17 +190,6 @@ describe("App", () => {
     expect(screen.getByText(/does not establish that a company/)).toBeInTheDocument();
   });
 
-  it("compares all examples with one live prediction per company", async () => {
-    const fn = mockApi();
-    openAt();
-    await gallery();
-    goto("Compare companies");
-    fireEvent.click(screen.getByText(/Run comparison on all 12/));
-    const table = await screen.findByTestId("compare");
-    expect(predictCalls(fn)).toHaveLength(12);
-    expect(within(table).getAllByRole("row")).toHaveLength(13);
-  });
-
   it("validates before calling the API and highlights problems", async () => {
     const fn = mockApi();
     openAt();
@@ -259,10 +248,6 @@ describe("App", () => {
     expect(screen.getByTestId("fusion-score")).toBeInTheDocument();
     expect(screen.getByTestId("real-note")).toHaveTextContent("not as an accusation");
     expect(screen.getByTestId("fusion-percentile")).toHaveTextContent("99.6");
-    goto("Compare companies");
-    fireEvent.click(screen.getByText(/Run comparison on all 13/));
-    const table = await screen.findByTestId("compare");
-    expect(within(table).getAllByText("High").length).toBeGreaterThan(0);
   });
 
   it("Evidence page shows calibration and error-analysis charts in plain English and can switch period", async () => {
