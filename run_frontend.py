@@ -323,7 +323,7 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.reconfigure(line_buffering=True)
     except (AttributeError, ValueError):
         pass
-    banner("VERITAS - Fraud Risk Intelligence")
+    banner("VERITAS - Financial Intelligence")
     stop = {"flag": False}
 
     def on_signal(signum, _frame):

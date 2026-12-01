@@ -1,11 +1,71 @@
 # VERITAS
 
-Fraud-risk prediction and investigation platform. Given a company or filing, VERITAS returns a
-risk score, a risk tier, the model version and the evidence behind the score. It never makes a
-legal or factual claim of fraud. See [`VERITAS_Revised_Architecture.md`](./VERITAS_Revised_Architecture.md)
-for the architecture, scope and 16-week roadmap.
+Evidence-backed financial intelligence from company filings: a research prototype that ranks an annual
+report from its financial figures and its management discussion (MD&A) text, then shows what moved the
+score so a person can check it.
 
-## Status
+**Risk signals identify filings worth reviewing. They do not establish fraud, wrongdoing, or intent.**
+Scores are not probabilities, and VERITAS is not a fraud detector.
+
+## Run the app
+
+```bash
+python run_frontend.py      # starts the API and the frontend, opens http://localhost:5173
+```
+
+Stop it with Ctrl+C. Use `--debug` for commands and raw logs, `--no-browser` to skip opening a browser, and
+`VERITAS_API_PORT` / `VERITAS_WEB_PORT` to change the ports (8000 / 5173).
+
+One-time setup on a new machine (Python 3.12 and Node 22; the files built in steps 3 to 6 are kept out of Git
+and need the research data in `ml/data/`):
+
+1. `pip install -r ml/requirements.lock` (preferably in a virtual environment)
+2. `cd frontend && npm install`
+3. `python ml/serving/build_artifact.py` (about 10 minutes; rebuilds the persisted models; the app needs this)
+4. Optional, for the real-company examples: `python ml/serving/make_real_companies.py`
+5. Optional, for peer comparison: `python ml/serving/make_peers.py`
+6. Optional, for company histories (needs steps 3 and 4): `python ml/serving/make_profiles.py`
+
+The System status page shows which of these files are present.
+
+## What is in the app
+
+| Page | What it does |
+|---|---|
+| Overview | Counts of examples and saved investigations, from the running API |
+| Company search | The real and fictional examples; each opens with its summary, score drivers, history and peers |
+| Investigations | Saved cases with status, notes, quoted evidence, a timeline and a printable report |
+| Analyze filing | Enter or load figures and MD&A text and run the three models |
+| Compare companies | Two to six companies side by side, with peer ratios, histories and the method behind them |
+| Evidence explorer | The filing text with the wording that moved the text score, search, citations and bookmarks |
+| Ask the filing | Word-match search over one filing that returns exact quotes, or says there is not enough evidence |
+| Model intelligence | Saved research results by data split, other options tried, calibration and limitations |
+| Dataset and evaluation | How the frozen dataset and its splits were built |
+| System status | What is running and which data files exist |
+
+All models are logistic regressions: one on financial features, one on TF-IDF text features, and a stacked one
+combining both. The Altman Z formula is shown as a benchmark.
+
+How to read the results:
+
+- The app gives no risk level when the input is too thin: fewer than 25 of the 49 financial features can be
+  computed, or the text matches fewer than 100 terms the model knows.
+- Score drivers from the figures are exact. The passages holding the wording that moved the text score are an
+  approximation, not proof of cause. Peers are of the same year and similar size, across all industries, and
+  appear only for example filings with a known fiscal year.
+- Years used to fit the models are marked in-sample and are not evidence of performance. Research test years
+  (FY2004-2011) are deliberately not scored in company histories.
+- Ask the filing uses no language model. On its 28-question set (two real filings) it returned all the expected
+  evidence for 14 of 20 answerable questions, part of it for 2, none for 3 and wrongly declined 1; it declined
+  all 7 unanswerable questions and the 1 asking for a judgement. No person has yet verified the expected
+  answers, so these figures are provisional (`python ml/serving/ask_eval/evaluate.py` reruns them and writes a
+  sheet to check).
+
+The app never trains a model and never reads the evaluation ledger. Saved cases are kept in
+`ml/data/processed/cases/cases.db` (change with `VERITAS_CASES`); the file is not encrypted or backed up.
+Bookmarks stay in the browser. It is a single-user app with no login.
+
+## Research status
 
 | Phase | State |
 |---|---|
@@ -15,11 +75,15 @@ for the architecture, scope and 16-week roadmap.
 | 4. Baselines: Altman Z, financial model, MD&A NLP model, size-only control, power analysis | Complete; test set scored once per model (`ml/evaluation/results/`) |
 | 5. Financial + NLP fusion (out-of-fold stacking) | Complete; scored once on test and late (ledger: 12 entries) |
 | 5b. LLM representation | Unresolved: `llama3.2:3b` on this CPU needs ~235 s per excerpt (about 176 days for the corpus), so it is not run; see `ml/evaluation/results/llm_feasibility.json` |
-| 6a. Calibration and error analysis (Brier, reliability, gain, size/length/year bands, disagreement) | Complete, from saved predictions only (`ml/evaluation/results/calibration_error_analysis.json`, shown on the Evidence page) |
+| 6a. Calibration and error analysis (Brier, reliability, gain, size/length/year bands, disagreement) | Complete, from saved predictions only (`ml/evaluation/results/calibration_error_analysis.json`, shown under Model intelligence) |
 | 6b. Holm-adjusted statistics | Pending; only one formal comparison (fusion vs financial) has been made, so no adjustment has been needed yet |
-| 7. Prediction API and interactive frontend | Complete: FastAPI on the persisted models (`ml/serving`), React dark-theme app with 18 fictional and 16 real example companies, Compare, Evidence, System and About pages, and a one-command launcher (`python run_frontend.py`) |
+| 7. Prediction API and interactive frontend | Complete: FastAPI on the persisted models (`ml/serving`) and the React app described above |
 | 8. Final report and presentation | Pending |
 | 9. Financial + LLM and Financial + NLP + LLM ablations | Not built (depends on the LLM decision in 5b) |
+
+Dataset v2 was considered and stopped because it had too few cases; nothing was built from it.
+
+### Results
 
 Current test results (FY2004-2008, 145 positives, prevalence 0.91%; PR-AUC is the primary metric):
 
@@ -43,54 +107,44 @@ than always predicting the base rate (skill 0.000). With the top 5% flagged, fus
 known cases (14%, random is 5%), and the largest quartile of companies holds 57% of the cases and
 almost all of the flags. NLP probabilities are inflated by design (balanced class weights).
 
-## Run the demo
+## Tests
 
 ```bash
-python run_frontend.py      # starts the API and the frontend, opens http://localhost:5173
+cd ml && python -m pytest dataset modeling serving      # data pipeline, models and API
 ```
 
-The app gives no risk level when the input is too thin: fewer than 25 of the 49 financial features
-can be computed, or the text matches fewer than 100 terms the model knows.
+```bash
+cd frontend && npm run lint && npm test && npm run build
+```
 
-One-time setup on a new machine (the files built in steps 2 and 3 are kept out of Git):
+CI runs the API tests (`ml/serving`) and the frontend lint, tests and build. A clean checkout has no research
+data or trained model, so the API tests that need them are skipped there; run the full set locally. The data
+pipeline and model tests are not run in CI.
 
-0. `pip install -r ml/requirements.lock` (Python 3.12, preferably in a virtual environment)
-1. `cd frontend && npm install`
-2. `python ml/serving/build_artifact.py` (about 10 minutes; rebuilds the persisted models)
-3. Optional, for the real-company examples: `python ml/serving/make_real_companies.py`
-4. Optional, for peer comparison: `python ml/serving/make_peers.py`
-5. Optional, for company profiles (needs steps 2 and 3): `python ml/serving/make_profiles.py`
-
-After a result, **Show the evidence** lists what moved the score (exact), peers of the same year and similar
-size (all industries), and the passages holding the wording that moved the text score (an approximation,
-not proof of cause). **Download case file** saves the same as a printable page. Peers appear only for
-example filings with a known fiscal year.
-
-**Companies** shows the real example companies year by year. Years used to fit the model are marked in-sample
-and are not evidence of performance; research test years (FY2004-2011) are deliberately not scored.
-**Save case** keeps a result with a status (open, in review, closed) and notes in
-`ml/data/processed/cases/cases.db` (change with `VERITAS_CASES`). The file is not encrypted or backed up.
-
-The demo never trains a model and never reads the evaluation ledger. It stores nothing unless you save a case. Use `--debug` for
-commands and raw logs, and `VERITAS_API_PORT` / `VERITAS_WEB_PORT` to change the ports (8000 / 5173).
+Accessibility: pages are laid out for phone, tablet and desktop widths, work from the keyboard, and were
+checked with a script for names, headings, contrast, target size and overflow. This is not a formal WCAG audit
+and no screen reader was tried. The dots in the comparison scatter plot are smaller than the 24 px target; the
+company picker does the same job.
 
 ## Repository layout
 
 ```
-backend/    Production-shaped FastAPI skeleton (auth, health, metrics, Postgres); not used by the demo, which runs from ml/serving
 ml/         dataset/ (pipeline, protocol, split contract), modeling/ (baselines, fusion, evaluation), serving/ (prediction API), evaluation/results/ (run outputs)
-frontend/   React + TypeScript + Tailwind research demo (talks to the prediction API)
+frontend/   React + TypeScript + Tailwind app (talks to the prediction API)
+backend/    Production-shaped FastAPI skeleton (auth, health, metrics, Postgres); not used by the app
 infra/      Caddy, Prometheus, Alertmanager, backup scripts, CI smoke test
-docs/       MODEL_CARD.md, EVALUATION.md, RESEARCH_METHODOLOGY.md
+docs/       MODEL_CARD.md, UI_AUDIT_AND_PLAN.md, EXPANSION_PLAN.md, baseline/, submitted documents
 ```
 
-## Requirements
+See [`VERITAS_Revised_Architecture.md`](./VERITAS_Revised_Architecture.md) for the wider architecture, scope
+and roadmap, which describe more than has been built.
 
-- Docker with Compose v2
-- Python 3.12 (only for running tests and tooling outside containers)
-- Node 22 (frontend, later phases)
+## The backend stack (not used by the app)
 
-## Run the stack
+Everything below concerns `backend/` and `infra/` only. It needs Docker with Compose v2, and Python 3.12 for
+running tests and tooling outside containers.
+
+### Run the stack
 
 ```bash
 cp .env.example .env
@@ -120,13 +174,13 @@ docker compose -f docker-compose.yml up -d --build
 
 Access tokens last 15 minutes. Refresh tokens last 7 days, are stored hashed, and rotate on every use.
 
-## Configuration
+### Configuration
 
 All settings are environment variables, documented in `.env.example`. With `APP_ENV=production`
 the API, worker and seed script refuse to start if the JWT secret, admin password, database
 password or Redis password are defaults or too weak.
 
-## Security model
+### Security model
 
 - Caddy terminates TLS, sets HSTS and other security headers, strips the `Server` header and
   overwrites client-supplied `X-Forwarded-For`, so rate limiting sees the real client address.
@@ -145,7 +199,7 @@ docker run --rm -v "$PWD/backend:/w" -w /w python:3.12-slim sh -c '
   pip-compile -q --generate-hashes --strip-extras --allow-unsafe --extra dev -o requirements-dev.lock pyproject.toml'
 ```
 
-## Observability
+### Observability
 
 The `monitoring` profile adds Prometheus (with alert rules), Alertmanager and Jaeger:
 
@@ -161,7 +215,7 @@ email or PagerDuty receiver to `infra/alertmanager/alertmanager.yml`.
 
 Logs are structured JSON in production and carry `request_id` and, when tracing is on, `trace_id`.
 
-## Backups
+### Backups
 
 The `backup` service writes a compressed `pg_dump` every `BACKUP_INTERVAL_HOURS` and prunes
 dumps older than `BACKUP_RETENTION_DAYS`. Restore into a scratch database to verify a backup, or
@@ -175,7 +229,7 @@ The script refuses to restore over the live database. The CI smoke test performs
 restore on every run and compares row counts. Backups live in a Docker volume on the same host,
 so copy them off-host for real disaster recovery.
 
-## Development
+### Development
 
 ```bash
 cd backend
