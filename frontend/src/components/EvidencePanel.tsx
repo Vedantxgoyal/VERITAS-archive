@@ -3,6 +3,7 @@ import { fetchEvidence } from "@/api/client";
 import type { BandRow, Evidence, PeriodEvidence } from "@/lib/types";
 import { GainChart, Legend, MiniBar, MODEL_STYLE, ReliabilityChart, StackedBar } from "./Charts";
 import Card from "./ui/Card";
+import ScrollArea from "@/components/ui/ScrollArea";
 
 type Period = "test" | "late";
 type ModelKey = "financial" | "nlp" | "fusion";
@@ -34,8 +35,8 @@ function BandTable({ rows, firstLabel, totalCases }: { rows: BandRow[]; firstLab
   const maxPrev = Math.max(...rows.map((r) => r.prevalence), 0.0001);
   const maxFlag = Math.max(...rows.map((r) => r.share_flagged), 0.0001);
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+    <ScrollArea label={`Results by ${firstLabel.toLowerCase()}`}>
+      <table aria-label={`Results by ${firstLabel.toLowerCase()}`} className="w-full text-sm">
         <thead>
           <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wide text-slate-400">
             <th className="py-2 pr-3 font-medium">{firstLabel}</th>
@@ -61,7 +62,7 @@ function BandTable({ rows, firstLabel, totalCases }: { rows: BandRow[]; firstLab
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollArea>
   );
 }
 
@@ -151,8 +152,8 @@ function Sections({ p, ev }: { p: PeriodEvidence; ev: Evidence }) {
       </Card>
 
       <Card eyebrow="5 · Over time" title="Does it hold up year by year?" subtitle="ROC-AUC per fiscal year (0.5 = coin flip, 1 = perfect). Few cases per year, so expect noise." delay={40} testId="by-year">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <ScrollArea label="Results by fiscal year">
+          <table aria-label="Results by fiscal year" className="w-full text-sm">
             <thead>
               <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wide text-slate-400">
                 <th className="py-2 pr-3 font-medium">Fiscal year</th>
@@ -172,7 +173,7 @@ function Sections({ p, ev }: { p: PeriodEvidence; ev: Evidence }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
         <Plain>Every model stays a little above a coin flip in every year shown (about {yMin.toFixed(2)} to {yMax.toFixed(2)}), but no year is strong and the numbers move around. A much stronger model would score well above that range.</Plain>
       </Card>
 

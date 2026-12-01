@@ -5,6 +5,7 @@ import { ErrorState, LoadingState } from "@/components/ui/States";
 import { useRequest } from "@/hooks/useRequest";
 import { fmtPct, money } from "@/lib/format";
 import type { CompanyProfile, Period, ProfileYear } from "@/lib/types";
+import ScrollArea from "@/components/ui/ScrollArea";
 
 export const PERIOD_LABEL: Record<Period, string> = {
   training: "Training", validation: "Validation", test: "Test", late: "Late check", after: "After research", outside: "Outside",
@@ -39,7 +40,7 @@ function Chart({ years, selected, onSelect }: { years: ProfileYear[]; selected: 
     else bands.push({ period: row.period, from: row.fiscal_year, to: row.fiscal_year });
   }
   return (
-    <div className="overflow-x-auto">
+    <ScrollArea label="Rank by year, chart">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-[34rem]" role="group" aria-label="Fusion percentile by fiscal year">
         {bands.map((b, i) => (
           <g key={b.period}>
@@ -80,7 +81,7 @@ function Chart({ years, selected, onSelect }: { years: ProfileYear[]; selected: 
           );
         })}
       </svg>
-    </div>
+    </ScrollArea>
   );
 }
 
@@ -113,8 +114,8 @@ function History({ profile }: { profile: CompanyProfile }) {
         </div>
       </Card>
       <Card testId="profile" eyebrow={profile.name} title="Year by year" subtitle="Figures in US$ millions, as supplied in the research dataset. The score is a percentile rank, not a probability and not a finding of fraud.">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm text-slate-300">
+        <ScrollArea label="Company figures year by year">
+          <table aria-label="Company figures year by year" className="w-full text-sm text-slate-300">
             <thead className="text-left text-xs text-slate-400">
               <tr>
                 <th className="py-1">Fiscal year</th>
@@ -152,7 +153,7 @@ function History({ profile }: { profile: CompanyProfile }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
         <dl className="mt-4 space-y-1 text-xs text-slate-400">
           {[...notes.values()].map((row) => (
             <div key={row.status}>

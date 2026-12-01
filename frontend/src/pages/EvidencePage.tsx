@@ -67,15 +67,18 @@ export function CurrentEvidencePage() {
   const { analysed } = useAnalysis();
   if (analysed) return <Current request={analysed.request} id={analysed.id} />;
   return (
-    <Card title="No analysis yet" subtitle="Analyze a filing first, then open its evidence here. Reloading the page clears an analysis.">
-      <div className="flex gap-3">
-        <Link to="/analyze" className={buttonClass()}>
-          Analyze a filing
-        </Link>
-        <Link to="/evidence" className={buttonClass("quiet")}>
-          Choose a company
-        </Link>
-      </div>
-    </Card>
+    <>
+      <h1 className="sr-only">Evidence explorer</h1>
+      <Card title="No analysis yet" subtitle="Analyze a filing first, then open its evidence here. Reloading the page clears an analysis.">
+        <div className="flex gap-3">
+          <Link to="/analyze" className={buttonClass()}>
+            Analyze a filing
+          </Link>
+          <Link to="/evidence" className={buttonClass("quiet")}>
+            Choose a company
+          </Link>
+        </div>
+      </Card>
+    </>
   );
 }

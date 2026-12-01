@@ -7,6 +7,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { ErrorState, LoadingState } from "@/components/ui/States";
 import { useRequest } from "@/hooks/useRequest";
 import type { DatasetFacts } from "@/lib/types";
+import ScrollArea from "@/components/ui/ScrollArea";
 
 const n = (v: number) => v.toLocaleString("en-US");
 const SPLITS: [string, string][] = [["train", "Training"], ["validation", "Validation"], ["test", "Test"], ["late", "Late period"], ["excluded_immature", "Excluded (labels too recent)"]];
@@ -44,7 +45,7 @@ function Version({ version }: { version: NonNullable<DatasetFacts["version"]> })
         </dl>
       </Card>
       <Card testId="by-year" eyebrow="Labels" title="Known cases with usable text, by fiscal year">
-        <div className="overflow-x-auto">
+        <ScrollArea label="From raw rows to usable filings">
           <ul className="flex h-40 min-w-[32rem] items-end gap-1">
             {version.positives_by_year.map((y) => (
               <li key={y.fiscal_year} className="flex flex-1 flex-col items-center justify-end gap-1" title={`FY${y.fiscal_year}: ${y.positives} known cases`}>
@@ -54,7 +55,7 @@ function Version({ version }: { version: NonNullable<DatasetFacts["version"]> })
               </li>
             ))}
           </ul>
-        </div>
+        </ScrollArea>
       </Card>
     </>
   );
@@ -72,8 +73,8 @@ function Splits({ splits }: { splits: NonNullable<DatasetFacts["splits"]> }) {
           </option>
         ))}
       </select>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+      <ScrollArea label="Rows by data split">
+        <table aria-label="Rows by data split" className="w-full text-sm">
           <thead className="text-xs text-slate-400">
             <tr>
               <th className="py-1 text-left font-medium">Split</th>
@@ -95,7 +96,7 @@ function Splits({ splits }: { splits: NonNullable<DatasetFacts["splits"]> }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollArea>
       <p className="mt-3 break-all text-xs text-slate-400">
         Protocol {splits.protocol.file} v{splits.protocol.version}, SHA-256 {splits.protocol.sha256}. Split file SHA-256 {splits.file_sha256}.
       </p>
@@ -168,7 +169,7 @@ function Facts() {
       )}
       {data.v2 && (
         <Card testId="dataset-v2" eyebrow="Dataset v2" title={data.v2.status === "stopped" ? "Stopped: too few cases" : "Case count"} subtitle="A newer dataset was considered. Its case count had to reach a minimum before any text was collected or any model built. No results come from it.">
-          <table className="w-full text-sm">
+          <table aria-label="Dataset v2 case counts" className="w-full text-sm">
             <thead className="text-xs text-slate-400">
               <tr>
                 <th className="py-1 text-left font-medium">Set</th>

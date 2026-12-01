@@ -1,5 +1,6 @@
 import Card from "@/components/ui/Card";
 import type { ModelResults } from "@/lib/types";
+import ScrollArea from "@/components/ui/ScrollArea";
 
 /** The options tried before each part of the model was fixed, as saved at the time. */
 export default function Compared({ groups }: { groups: ModelResults["compared"] }) {
@@ -15,8 +16,8 @@ export default function Compared({ groups }: { groups: ModelResults["compared"] 
         const d = g.difference;
         return (
           <Card key={g.title} testId={`compared-${g.title}`} eyebrow={`${g.rows.toLocaleString("en-US")} firm-years, ${g.positives} known cases`} title={g.title} subtitle={g.rule}>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+            <ScrollArea label={g.title}>
+              <table aria-label={g.title} className="w-full text-sm">
                 <thead className="text-xs text-slate-400">
                   <tr>
                     <th className="py-1 pr-3 text-left font-medium">Option</th>
@@ -42,7 +43,7 @@ export default function Compared({ groups }: { groups: ModelResults["compared"] 
                   ))}
                 </tbody>
               </table>
-            </div>
+            </ScrollArea>
             {d && (
               <p className="mt-3 text-sm text-slate-300">
                 {d.label}:{" "}

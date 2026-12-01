@@ -1,6 +1,7 @@
 import Card from "@/components/ui/Card";
 import type { Comparison } from "@/lib/types";
 import { Key, shortName } from "./series";
+import ScrollArea from "@/components/ui/ScrollArea";
 
 /** How peers are chosen, how many each company has, and what cannot be compared. Always visible. */
 export default function PeerMethod({ data }: { data: Comparison }) {
@@ -14,8 +15,8 @@ export default function PeerMethod({ data }: { data: Comparison }) {
           {years && !mixed && "These filings are from different fiscal years, so differences may reflect the year as much as the company."}
         </p>
       )}
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+      <ScrollArea label="Peer groups used">
+        <table aria-label="Peer groups used" className="w-full text-sm">
           <thead className="text-left text-xs text-slate-400">
             <tr>
               <th className="py-1 pr-3 font-medium">Company</th>
@@ -43,7 +44,7 @@ export default function PeerMethod({ data }: { data: Comparison }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollArea>
       <ul className="mt-3 list-disc space-y-1 pl-5 text-xs leading-relaxed text-slate-400">
         {data.notes.map((n) => (
           <li key={n}>{n}</li>

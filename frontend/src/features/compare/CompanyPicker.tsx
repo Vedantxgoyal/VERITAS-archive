@@ -23,7 +23,7 @@ export default function CompanyPicker({ companies, chosen, onChange }: Props) {
           <span key={id} className="glass-tile flex items-center gap-2 py-1.5 pl-2 pr-1 text-sm text-white">
             <Key position={i} />
             {shortName(companies.find((c) => c.id === id)?.name ?? id)}
-            <button type="button" aria-label={`Remove ${shortName(companies.find((c) => c.id === id)?.name ?? id)}`} onClick={() => onChange(chosen.filter((c) => c !== id))} className="rounded-full px-2 text-slate-400 hover:bg-white/10 hover:text-white">
+            <button type="button" aria-label={`Remove ${shortName(companies.find((c) => c.id === id)?.name ?? id)}`} onClick={() => onChange(chosen.filter((c) => c !== id))} className="min-h-6 min-w-6 rounded-full px-2 text-slate-400 hover:bg-white/10 hover:text-white">
               ×
             </button>
           </span>

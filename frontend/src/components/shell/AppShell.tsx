@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { RISK_STATEMENT } from "@/lib/statement";
 import AmbientBackground from "../background/AmbientBackground";
@@ -44,6 +44,14 @@ export default function AppShell({ health, children }: { health: Health; childre
     document.documentElement.scrollTop = 0;
   }, [section, page, evidence]);
 
+  // after moving to another page, keyboard and screen-reader users continue from its content, not from the old link
+  const shownPage = useRef(page);
+  useEffect(() => {
+    if (shownPage.current === page) return;
+    shownPage.current = page;
+    document.getElementById("content")?.focus({ preventScroll: true });
+  }, [page]);
+
   const toggle = () => {
     setCollapsed(!collapsed);
     try {
@@ -63,9 +71,11 @@ export default function AppShell({ health, children }: { health: Health; childre
       <div className={`relative z-10 transition-[padding] duration-300 ${collapsed ? "lg:pl-[4.5rem]" : "lg:pl-64"}`}>
         <MobileNav health={health} />
         {home ? (
-          <main id="content">{children}</main>
+          <main id="content" tabIndex={-1} className="focus:outline-none">
+            {children}
+          </main>
         ) : (
-          <main key={section} id="content" className={`mx-auto space-y-8 px-5 py-10 md:px-8 md:py-12 ${evidence ? "max-w-[110rem]" : "max-w-6xl"}`}>
+          <main key={section} id="content" tabIndex={-1} className={`mx-auto focus:outline-none space-y-8 px-5 py-10 md:px-8 md:py-12 ${evidence ? "max-w-[110rem]" : "max-w-6xl"}`}>
             {children}
             <footer className="space-y-1 border-t border-white/[0.08] pt-4 text-xs text-slate-400">
               <p className="text-slate-300">{RISK_STATEMENT}</p>

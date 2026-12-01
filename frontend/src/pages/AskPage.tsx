@@ -41,16 +41,19 @@ export function CurrentAskPage() {
   const { analysed, active } = useAnalysis();
   if (!analysed)
     return (
-      <Card title="No analysis yet" subtitle="Analyze a filing first, then ask about it here. Reloading the page clears an analysis.">
-        <div className="flex gap-3">
-          <Link to="/analyze" className={buttonClass()}>
-            Analyze a filing
-          </Link>
-          <Link to="/ask" className={buttonClass("quiet")}>
-            Choose a company
-          </Link>
-        </div>
-      </Card>
+      <>
+        <h1 className="sr-only">Ask the filing</h1>
+        <Card title="No analysis yet" subtitle="Analyze a filing first, then ask about it here. Reloading the page clears an analysis.">
+          <div className="flex gap-3">
+            <Link to="/analyze" className={buttonClass()}>
+              Analyze a filing
+            </Link>
+            <Link to="/ask" className={buttonClass("quiet")}>
+              Choose a company
+            </Link>
+          </div>
+        </Card>
+      </>
     );
   return (
     <>

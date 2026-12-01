@@ -105,22 +105,22 @@ export default function DriversTab({ data }: { data: InvestigateResponse }) {
       </Card>
 
       <Card eyebrow="Fusion" title="How the parts add up" subtitle="The fusion model is a logistic regression on the financial inputs plus the text model's score.">
-        <table className="w-full text-sm">
+        <table aria-label="How the fusion score adds up" className="w-full text-sm">
           <tbody className="divide-y divide-white/10">
             <tr>
-              <td className="py-2 text-slate-400">Intercept (starting point)</td>
+              <th scope="row" className="py-2 text-slate-400 text-left font-normal">Intercept (starting point)</th>
               <td className="py-2 text-right font-mono text-slate-400">{signed(inv.reasons.intercept)}</td>
             </tr>
             <tr>
-              <td className="py-2 text-slate-200">All financial contributors</td>
+              <th scope="row" className="py-2 text-slate-200 text-left font-normal">All financial contributors</th>
               <td className="py-2 text-right font-mono">{signed(groups.reduce((sum, g) => sum + g.total, 0))}</td>
             </tr>
             <tr>
-              <td className="py-2 text-slate-200">MD&A text</td>
+              <th scope="row" className="py-2 text-slate-200 text-left font-normal">MD&A text</th>
               <td className="py-2 text-right font-mono">{signed(result.text_contribution_to_fusion)}</td>
             </tr>
             <tr>
-              <td className="py-2 font-semibold text-white">Fusion score</td>
+              <th scope="row" className="py-2 font-semibold text-white text-left font-normal">Fusion score</th>
               <td className="py-2 text-right font-mono font-semibold text-white">{signed(inv.reasons.fusion_score)}</td>
             </tr>
           </tbody>

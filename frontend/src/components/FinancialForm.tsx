@@ -48,7 +48,7 @@ export default function FinancialForm({ current, previous, ratios, problems, onC
           <details key={group.title} open={group.open} className="group px-6 py-2.5">
             <summary className="cursor-pointer select-none py-1 text-sm font-semibold text-slate-300">{group.title}</summary>
             {group.hint && <p className="mb-1 text-xs text-slate-400">{group.hint}</p>}
-            <table className="mt-1 w-full text-sm">
+            <table aria-label={`Figures: ${group.title}`} className="mt-1 w-full text-sm">
               <thead>
                 <tr className="text-xs uppercase tracking-wide text-slate-400">
                   <th className="w-1/2 py-1 text-left font-medium">Item</th>
@@ -83,14 +83,14 @@ export default function FinancialForm({ current, previous, ratios, problems, onC
           <p className="mb-1 text-xs text-slate-400">
             Ratios the model uses that need data beyond the items above. Blank ones are replaced by training medians; some examples fill these in.
           </p>
-          <table className="mt-1 w-full text-sm">
+          <table aria-label="Pre-computed ratios" className="mt-1 w-full text-sm">
             <tbody>
               {RATIO_FIELDS.map((f) => (
                 <tr key={f.key} className="align-top">
-                  <td className="w-3/4 py-1 pr-2">
+                  <th scope="row" className="w-3/4 py-1 pr-2 text-left font-normal">
                     <label htmlFor={`ratio-${f.key}`} className="text-slate-300">{f.label}</label>
                     <span className="ml-1 font-mono text-xs text-slate-400">{f.key}</span>
-                  </td>
+                  </th>
                   <td className="w-1/4 py-1">
                     <Cell id={`ratio-${f.key}`} label={`${f.label} (ratio)`} value={ratios[f.key] ?? ""} error={problems.fields[`ratio.${f.key}`]} disabled={disabled} onChange={(v) => onChange("ratio", f.key, v)} />
                   </td>

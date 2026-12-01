@@ -48,7 +48,7 @@ export default function OverviewPage() {
         <p className="max-w-xl leading-relaxed">{RISK_STATEMENT}</p>
         <a
           href="#figures"
-          className="hover:text-white"
+          className="py-1 hover:text-white"
           onClick={(e) => {
             e.preventDefault();
             document.getElementById("figures")?.scrollIntoView?.({ behavior: "smooth" });
