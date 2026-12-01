@@ -1,0 +1,391 @@
+{
+ "run_at": "2026-12-01T13:40:56+00:00",
+ "verified_by": null,
+ "rules": {
+  "min_terms": 2,
+  "min_coverage": 0.5,
+  "max_results": 5
+ },
+ "search_sha256": "74ccc7231b0f2b37ce0fd13dfd683478d6373b66cccaded4203f1c554de50bac",
+ "questions_sha256": "02ab0558d7aa7547550e1bc77009ab4313624687c5781dbb6d257f77af80e83e",
+ "quotes_that_differ_from_the_filing": 0,
+ "summary": {
+  "answerable": {
+   "questions": 20,
+   "complete": 14,
+   "partial": 2,
+   "missed": 3,
+   "wrongly_declined": 1,
+   "first_passage_relevant": 12
+  },
+  "unanswerable": {
+   "questions": 7,
+   "correctly_declined": 7
+  },
+  "judgement": {
+   "questions": 1,
+   "correctly_declined": 1
+  }
+ },
+ "questions": [
+  {
+   "id": 1,
+   "kind": "numerical",
+   "answered": true,
+   "returned": [
+    48,
+    49,
+    46
+   ],
+   "evidence_ranks": [
+    1
+   ],
+   "first_is_relevant": true,
+   "outcome": "complete"
+  },
+  {
+   "id": 2,
+   "kind": "explanation",
+   "answered": true,
+   "returned": [
+    49,
+    48
+   ],
+   "evidence_ranks": [
+    1
+   ],
+   "first_is_relevant": true,
+   "outcome": "complete"
+  },
+  {
+   "id": 3,
+   "kind": "numerical",
+   "answered": true,
+   "returned": [
+    50,
+    51
+   ],
+   "evidence_ranks": [
+    1
+   ],
+   "first_is_relevant": true,
+   "outcome": "complete"
+  },
+  {
+   "id": 4,
+   "kind": "numerical",
+   "answered": true,
+   "returned": [
+    55,
+    10,
+    54,
+    7
+   ],
+   "evidence_ranks": [
+    null
+   ],
+   "first_is_relevant": false,
+   "outcome": "missed"
+  },
+  {
+   "id": 5,
+   "kind": "explanation",
+   "answered": true,
+   "returned": [
+    35,
+    38,
+    34,
+    36
+   ],
+   "evidence_ranks": [
+    1
+   ],
+   "first_is_relevant": true,
+   "outcome": "complete"
+  },
+  {
+   "id": 6,
+   "kind": "comparison",
+   "answered": true,
+   "returned": [
+    15,
+    19,
+    5,
+    30,
+    27
+   ],
+   "evidence_ranks": [
+    3
+   ],
+   "first_is_relevant": false,
+   "outcome": "complete"
+  },
+  {
+   "id": 7,
+   "kind": "explanation",
+   "answered": true,
+   "returned": [
+    25
+   ],
+   "evidence_ranks": [
+    null
+   ],
+   "first_is_relevant": false,
+   "outcome": "missed"
+  },
+  {
+   "id": 8,
+   "kind": "numerical",
+   "answered": true,
+   "returned": [
+    54,
+    55,
+    10,
+    7
+   ],
+   "evidence_ranks": [
+    1
+   ],
+   "first_is_relevant": true,
+   "outcome": "complete"
+  },
+  {
+   "id": 9,
+   "kind": "policy",
+   "answered": true,
+   "returned": [
+    68,
+    64,
+    45,
+    66,
+    74
+   ],
+   "evidence_ranks": [
+    2
+   ],
+   "first_is_relevant": false,
+   "outcome": "complete"
+  },
+  {
+   "id": 10,
+   "kind": "fact",
+   "answered": true,
+   "returned": [
+    44
+   ],
+   "evidence_ranks": [
+    1
+   ],
+   "first_is_relevant": true,
+   "outcome": "complete"
+  },
+  {
+   "id": 11,
+   "kind": "numerical",
+   "answered": true,
+   "returned": [
+    47
+   ],
+   "evidence_ranks": [
+    1
+   ],
+   "first_is_relevant": true,
+   "outcome": "complete"
+  },
+  {
+   "id": 12,
+   "kind": "fact",
+   "answered": true,
+   "returned": [
+    48,
+    58,
+    54,
+    7,
+    39
+   ],
+   "evidence_ranks": [
+    4
+   ],
+   "first_is_relevant": false,
+   "outcome": "complete"
+  },
+  {
+   "id": 13,
+   "kind": "several passages",
+   "answered": true,
+   "returned": [
+    40
+   ],
+   "evidence_ranks": [
+    null,
+    1
+   ],
+   "first_is_relevant": true,
+   "outcome": "partial"
+  },
+  {
+   "id": 14,
+   "kind": "several passages",
+   "answered": true,
+   "returned": [
+    15,
+    26,
+    27,
+    13,
+    8
+   ],
+   "evidence_ranks": [
+    2,
+    null
+   ],
+   "first_is_relevant": false,
+   "outcome": "partial"
+  },
+  {
+   "id": 15,
+   "kind": "numerical",
+   "answered": true,
+   "returned": [
+    41,
+    44,
+    11,
+    40,
+    6
+   ],
+   "evidence_ranks": [
+    1
+   ],
+   "first_is_relevant": true,
+   "outcome": "complete"
+  },
+  {
+   "id": 16,
+   "kind": "explanation",
+   "answered": true,
+   "returned": [
+    74,
+    76,
+    77,
+    56,
+    55
+   ],
+   "evidence_ranks": [
+    1
+   ],
+   "first_is_relevant": true,
+   "outcome": "complete"
+  },
+  {
+   "id": 17,
+   "kind": "numerical",
+   "answered": true,
+   "returned": [
+    64
+   ],
+   "evidence_ranks": [
+    1
+   ],
+   "first_is_relevant": true,
+   "outcome": "complete"
+  },
+  {
+   "id": 18,
+   "kind": "numerical",
+   "answered": false,
+   "returned": [],
+   "evidence_ranks": [
+    null
+   ],
+   "first_is_relevant": false,
+   "outcome": "wrongly declined"
+  },
+  {
+   "id": 19,
+   "kind": "several passages",
+   "answered": true,
+   "returned": [
+    49,
+    55,
+    39
+   ],
+   "evidence_ranks": [
+    null,
+    null
+   ],
+   "first_is_relevant": false,
+   "outcome": "missed"
+  },
+  {
+   "id": 20,
+   "kind": "fact",
+   "answered": true,
+   "returned": [
+    10,
+    5,
+    26,
+    4
+   ],
+   "evidence_ranks": [
+    1
+   ],
+   "first_is_relevant": true,
+   "outcome": "complete"
+  },
+  {
+   "id": 21,
+   "kind": "unanswerable",
+   "answered": false,
+   "returned": [],
+   "outcome": "correctly declined"
+  },
+  {
+   "id": 22,
+   "kind": "unanswerable",
+   "answered": false,
+   "returned": [],
+   "outcome": "correctly declined"
+  },
+  {
+   "id": 23,
+   "kind": "unanswerable",
+   "answered": false,
+   "returned": [],
+   "outcome": "correctly declined"
+  },
+  {
+   "id": 24,
+   "kind": "unanswerable",
+   "answered": false,
+   "returned": [],
+   "outcome": "correctly declined"
+  },
+  {
+   "id": 25,
+   "kind": "unanswerable",
+   "answered": false,
+   "returned": [],
+   "outcome": "correctly declined"
+  },
+  {
+   "id": 26,
+   "kind": "unanswerable",
+   "answered": false,
+   "returned": [],
+   "outcome": "correctly declined"
+  },
+  {
+   "id": 27,
+   "kind": "unanswerable",
+   "answered": false,
+   "returned": [],
+   "outcome": "correctly declined"
+  },
+  {
+   "id": 28,
+   "kind": "judgement",
+   "answered": false,
+   "returned": [],
+   "outcome": "correctly declined"
+  }
+ ]
+}

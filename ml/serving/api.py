@@ -31,6 +31,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_vali
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import serving_model  # noqa: E402,F401  (imported so joblib can unpickle ServingModel)
+import ask  # noqa: E402
 import casefile  # noqa: E402
 import cases  # noqa: E402
 import comparison  # noqa: E402
@@ -47,6 +48,7 @@ DEMO_PATH = HERE / "demo_companies.json"
 RESULTS_DIR = HERE.parent / "evaluation" / "results"
 MANIFESTS_DIR = HERE.parent / "dataset" / "manifests"
 V2_REPORT = HERE.parent / "dataset" / "v2" / "count_report.json"
+ASK_RESULTS = HERE / "ask_eval" / "results.json"
 MIN_TEXT_CHARS, MAX_TEXT_CHARS, MIN_WORDS = 200, 2_000_000, 30
 
 ITEM_DOC = {
@@ -480,6 +482,35 @@ def passages(req: PredictRequest) -> dict:
         log.exception("passage index failed")
         raise HTTPException(500, detail="passage index failed; see server log") from None
     return {"text": req.mda_text, "source": _source(req, _matching_demo(req)), **index}
+
+
+class Question(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    request: PredictRequest
+    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=300)]
+
+
+@app.post("/ask")
+def ask_filing(q: Question) -> dict:
+    """Passages of the filing that share the question's words, or why none are given. Uses no model, writes
+    no answer and stores nothing."""
+    try:
+        found = ask.search(q.request.mda_text, q.question)
+    except Exception:
+        log.exception("search failed")
+        raise HTTPException(500, detail="search failed; see server log") from None
+    return {**found, "source": _source(q.request, _matching_demo(q.request))}
+
+
+@app.get("/ask/evaluation")
+def ask_evaluation() -> dict:
+    """The saved results of the question set, and whether they still describe the current search."""
+    try:
+        saved = json.loads(ASK_RESULTS.read_text(encoding="utf-8"))
+        current = hashlib.sha256((HERE / "ask.py").read_text(encoding="utf-8").encode()).hexdigest()
+    except (OSError, ValueError):
+        raise HTTPException(404, detail="the search has not been evaluated; run ml/serving/ask_eval/evaluate.py") from None
+    return {**{k: saved[k] for k in ("run_at", "verified_by", "summary")}, "current": saved["search_sha256"] == current}
 
 
 @app.post("/casefile", response_class=HTMLResponse)
