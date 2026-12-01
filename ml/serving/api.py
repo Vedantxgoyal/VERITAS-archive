@@ -343,6 +343,24 @@ def _peer_table():
     return app.state.peer_table
 
 
+def _insufficient(exc: serving_model.InsufficientInput) -> HTTPException:
+    """Same shape as a validation error, with no score."""
+    return HTTPException(422, detail=[{"type": "insufficient_input", "loc": ["body", field], "msg": message}
+                                      for field, message in exc.problems])
+
+
+def _source(req: PredictRequest, demo: dict | None) -> dict:
+    """Where the inputs came from, taken only from a server-side match with an example."""
+    if demo is None:
+        company, description = "Unnamed company", "Entered or edited by the user; not verified against any filing."
+    else:
+        company = demo["name"]
+        description = "Real historical filing from the research dataset." if demo.get("real") else "Fictional, synthetic example."
+    return {"company": company, "description": description, "fiscal_year": (demo or {}).get("fiscal_year"),
+            "filing": (demo or {}).get("filing"), "text_characters": len(req.mda_text),
+            "text_sha256": hashlib.sha256(req.mda_text.encode()).hexdigest()}
+
+
 def _investigate(req: PredictRequest) -> dict:
     result = predict(req)  # same validation, refusal and scores as /predict
     model = app.state.model
@@ -352,19 +370,12 @@ def _investigate(req: PredictRequest) -> dict:
         scored = model.score_features(feats, [req.mda_text])
         factors = evidence_mod.financial_detail(model, scored, feats)
         demo = _matching_demo(req)
-        filing = (demo or {}).get("filing")
-        year = (demo or {}).get("fiscal_year")
-        if demo is None:
-            company, description = "Unnamed company", "Entered or edited by the user; not verified against any filing."
-        else:
-            company = demo["name"]
-            description = ("Real historical filing from the research dataset." if demo.get("real")
-                           else "Fictional, synthetic example.")
+        source = _source(req, demo)
+        filing, year = source["filing"], source["fiscal_year"]
         side = Path(app.state.path).with_suffix(".json")
         meta = json.loads(side.read_text(encoding="utf-8")) if side.exists() else {}
         investigation = {
-            "source": {"company": company, "description": description, "fiscal_year": year, "filing": filing,
-                       "text_characters": len(req.mda_text), "text_sha256": hashlib.sha256(req.mda_text.encode()).hexdigest()},
+            "source": source,
             "reasons": evidence_mod.reason_groups(model, scored, factors),
             "factors": factors,
             "passages": evidence_mod.passage_attribution(model, scored, req.mda_text),
@@ -383,6 +394,27 @@ def _investigate(req: PredictRequest) -> dict:
 def investigate(req: PredictRequest) -> dict:
     """The prediction plus its evidence: reason groups, factors, passages and peers. Nothing is stored."""
     return _investigate(req)
+
+
+@app.post("/passages")
+def passages(req: PredictRequest) -> dict:
+    """The analysed filing text with every passage position and the places of its most influential terms.
+    Positions refer to the returned text, which is the input after cleaning. Nothing is stored."""
+    model = app.state.model
+    if model is None:
+        raise HTTPException(503, detail=f"model unavailable: {app.state.error}")
+    previous = req.previous_year_features.items() if req.previous_year_features else None
+    try:
+        feats = model.features_from_items(req.financial_features.items(), previous, req.supplied_ratios)
+        model.check_coverage(feats, req.mda_text)  # same refusal as /predict
+        scored = model.score_features(feats, [req.mda_text])
+        index = evidence_mod.passage_index(model, scored, req.mda_text)
+    except serving_model.InsufficientInput as exc:
+        raise _insufficient(exc) from None
+    except Exception:
+        log.exception("passage index failed")
+        raise HTTPException(500, detail="passage index failed; see server log") from None
+    return {"text": req.mda_text, "source": _source(req, _matching_demo(req)), **index}
 
 
 @app.post("/casefile", response_class=HTMLResponse)
@@ -572,9 +604,8 @@ def predict(req: PredictRequest) -> dict:
         app.state.requests += 1
         app.state.last_ms = out["timing_ms"]
         return out
-    except serving_model.InsufficientInput as exc:  # same shape as a validation error, with no score
-        raise HTTPException(422, detail=[{"type": "insufficient_input", "loc": ["body", field], "msg": message}
-                                         for field, message in exc.problems]) from None
+    except serving_model.InsufficientInput as exc:
+        raise _insufficient(exc) from None
     except Exception:
         log.exception("prediction failed")
         raise HTTPException(500, detail="prediction failed; see server log") from None
