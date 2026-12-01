@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Logo from "./Logo";
 import { NAV } from "./nav";
 
@@ -23,7 +23,11 @@ export function StatusPill({ health, compact = false }: { health: Health; compac
 /** The grouped page links. Used by the desktop sidebar and the mobile menu. */
 export function NavLinks({ collapsed = false, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
   const { pathname } = useLocation();
-  const evidence = pathname.startsWith("/evidence") || pathname.endsWith("/evidence");
+  // a company's evidence and question pages belong to those tools in the menu, not to company search
+  const tool = ["/evidence", "/ask"].find((t) => pathname.startsWith(t) || pathname.endsWith(t));
+  // pages below a link count as that page, except where another link is more specific
+  const isCurrent = (to: string) =>
+    tool ? to === tool : to === "/" || to === "/models" ? pathname === to : pathname === to || pathname.startsWith(`${to}/`);
   const row = `flex items-center gap-3 whitespace-nowrap rounded-lg py-2 text-[13px] font-medium transition ${collapsed ? "justify-center px-0" : "px-3"}`;
   return (
     <>
@@ -36,22 +40,18 @@ export function NavLinks({ collapsed = false, onNavigate }: { collapsed?: boolea
           )}
           {section.items.map((item) =>
             item.to ? (
-              <NavLink
+              <Link
                 key={item.label}
                 to={item.to}
-                end={item.to === "/" || item.to === "/models"}
                 onClick={onNavigate}
                 aria-label={item.label}
                 title={collapsed ? item.label : undefined}
-                aria-current={evidence ? (item.to === "/evidence" ? "page" : "false") : undefined}
-                className={({ isActive }) => {
-                  const on = evidence ? item.to === "/evidence" : isActive;
-                  return `${row} ${on ? "bg-brand-500/20 text-white shadow-[inset_2px_0_0_#00d4ff]" : "text-slate-300 hover:bg-white/[0.07] hover:text-white"}`;
-                }}
+                aria-current={isCurrent(item.to) ? "page" : undefined}
+                className={`${row} ${isCurrent(item.to) ? "bg-brand-500/20 text-white shadow-[inset_2px_0_0_#00d4ff]" : "text-slate-300 hover:bg-white/[0.07] hover:text-white"}`}
               >
                 {item.icon}
                 {!collapsed && <span>{item.label}</span>}
-              </NavLink>
+              </Link>
             ) : (
               <span
                 key={item.label}

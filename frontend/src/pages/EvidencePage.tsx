@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { fetchCompany, fetchPassages, investigate } from "@/api/client";
 import { buttonClass } from "@/components/ui/button";
 import Card from "@/components/ui/Card";
@@ -12,6 +12,7 @@ type Loaded = { data: InvestigateResponse; index: PassageIndex; request: Predict
 
 function Explorer({ requestKey, load, back }: { requestKey: string; load: () => Promise<Loaded>; back: { to: string; label: string } }) {
   const { data, error, retry } = useRequest(requestKey, load);
+  const passage = Number(useSearchParams()[0].get("passage")) || null;
   const source = data?.index.source;
   return (
     <>
@@ -28,7 +29,7 @@ function Explorer({ requestKey, load, back }: { requestKey: string; load: () => 
           {back.label}
         </Link>
       </header>
-      {error ? <ErrorState message={error} onRetry={retry} /> : data ? <EvidenceExplorer key={requestKey} data={data.data} index={data.index} request={data.request} /> : <LoadingState message="Locating the passages..." />}
+      {error ? <ErrorState message={error} onRetry={retry} /> : data ? <EvidenceExplorer key={requestKey} data={data.data} index={data.index} request={data.request} startAt={passage} /> : <LoadingState message="Locating the passages..." />}
     </>
   );
 }

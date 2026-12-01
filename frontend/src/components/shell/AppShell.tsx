@@ -11,6 +11,7 @@ const TITLES: Record<string, string> = {
   companies: "Company search",
   cases: "Investigations",
   evidence: "Evidence explorer",
+  ask: "Ask the filing",
   compare: "Compare companies",
   models: "Model intelligence",
   system: "System status",
@@ -38,7 +39,7 @@ export default function AppShell({ health, children }: { health: Health; childre
   const page = section === "cases" ? section : pathname;
 
   useEffect(() => {
-    const title = evidence ? TITLES.evidence : pathname === "/models/data" ? "Dataset and evaluation" : TITLES[section];
+    const title = evidence ? TITLES.evidence : pathname.endsWith("/ask") ? TITLES.ask : pathname === "/models/data" ? "Dataset and evaluation" : TITLES[section];
     document.title = title ? `${title} · VERITAS` : "VERITAS · Corporate financial intelligence";
     document.documentElement.scrollTop = 0;
   }, [section, page, evidence]);

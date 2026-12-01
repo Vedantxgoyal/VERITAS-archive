@@ -167,6 +167,9 @@ export default function InvestigationPanel({ onOpenCase }: { onOpenCase: (id: nu
         <Link to="/evidence/current" className={buttonClass("quiet")}>
           Open in Evidence explorer
         </Link>
+        <Link to="/ask/current" className={buttonClass("quiet")}>
+          Ask this filing
+        </Link>
         <span className="text-xs text-slate-400">The case file is a web page: open it and print to save a PDF.</span>
       </div>
       {error && <ErrorState message={error} />}

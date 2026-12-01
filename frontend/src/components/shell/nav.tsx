@@ -28,7 +28,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
       { label: "Analyze filing", to: "/analyze", icon: <Icon><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" /></Icon> },
       { label: "Compare companies", to: "/compare", icon: <Icon><path d="M4 6h10M4 12h16M4 18h7" /></Icon> },
       { label: "Evidence explorer", to: "/evidence", icon: <Icon><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4M8 11h6" /></Icon> },
-      { label: "Ask the filing", icon: <Icon><path d="M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5z" /></Icon> },
+      { label: "Ask the filing", to: "/ask", icon: <Icon><path d="M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5z" /></Icon> },
     ],
   },
   {

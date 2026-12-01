@@ -1,5 +1,5 @@
 import type {
-  CaseEvent, CaseEvidence, CaseStatus, CaseSummary, CompanyInvestigation, CompanyProfile, CompanyRow, Comparison, DatasetFacts, ModelResults, Overview, PassageIndex, DemosResponse, Evidence, InvestigateResponse, PredictRequest, PredictResponse, SavedCase, SystemInfo,
+  AskEvaluation, AskResult, CaseEvent, CaseEvidence, CaseStatus, CaseSummary, CompanyInvestigation, CompanyProfile, CompanyRow, Comparison, DatasetFacts, ModelResults, Overview, PassageIndex, DemosResponse, Evidence, InvestigateResponse, PredictRequest, PredictResponse, SavedCase, SystemInfo,
 } from "@/lib/types";
 
 const BASE = "/api";
@@ -74,6 +74,8 @@ export const updateCase = (id: number, change: { title?: string; notes?: string;
 export const deleteCase = (id: number) => call<null>(`/cases/${id}`, { method: "DELETE" }, () => Promise.resolve(null));
 export const fetchDemos = () => call<DemosResponse>("/demos");
 export const fetchSystem = () => call<SystemInfo>("/system");
+export const askFiling = (request: PredictRequest, question: string) => call<AskResult>("/ask", { method: "POST", body: JSON.stringify({ request, question }) });
+export const fetchAskEvaluation = () => call<AskEvaluation>("/ask/evaluation");
 export const fetchModels = () => call<ModelResults>("/models");
 export const fetchDataset = () => call<DatasetFacts>("/dataset");
 export const fetchEvidence = () => call<Evidence>("/evidence");
