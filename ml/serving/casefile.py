@@ -1,7 +1,20 @@
-"""Printable case file (one self-contained HTML page). Every value comes from the investigation result;
-all filing text and names are HTML-escaped and no script is included."""
+"""Printable case file and investigation report (one self-contained HTML page). Every value comes from the
+investigation result or the saved case; all filing text, names and notes are HTML-escaped and no script is
+included."""
 
 from html import escape
+
+RISK_STATEMENT = "Risk signals identify filings worth reviewing. They do not establish fraud, wrongdoing, or intent."
+SOURCES = {
+    "real": ["Financial items and ratios: the research dataset of Bao et al. (Compustat-based firm-years).",
+             "Filing text: Item 7 (MD&A) from the EDGAR-CORPUS dataset.",
+             "Training labels: SEC Accounting and Auditing Enforcement Releases, as distributed with the research data."],
+    "fictional": ["All figures and text are synthetic and written for demonstration; they describe no real company.",
+                  "Training labels: SEC Accounting and Auditing Enforcement Releases, as distributed with the research data."],
+    "user": ["Figures and text were entered or edited by the user and have not been checked against any filing.",
+             "Training labels: SEC Accounting and Auditing Enforcement Releases, as distributed with the research data."],
+}
+STATUS_NAMES = {"open": "Open", "in_review": "In review", "closed": "Closed"}
 
 STYLE = """
 body{font:14px/1.5 Georgia,'Times New Roman',serif;color:#111;max-width:860px;margin:24px auto;padding:0 16px}
@@ -44,7 +57,56 @@ def _passage(p: dict) -> str:
             f'<div class="passage">{"".join(out)}</div><p class="small">Largest terms here: {terms}</p></div>')
 
 
-def render(report: dict, n_factors: int = 10) -> str:
+def _items(values: list[str]) -> str:
+    return "<ul>" + "".join(f"<li>{escape(v)}</li>" for v in values) + "</ul>"
+
+
+def _quoted(item: dict) -> str:
+    p = item.get("passage")
+    if p is None:
+        attributed = "Not one of the model&rsquo;s passage divisions, so no contribution is attributed to it."
+    else:
+        attributed = (f"Passage {p['index']}: attributed {_num(p['contribution'], 4, True)} to the text score "
+                      f"(with generic terms {_num(p['contribution_with_generic_terms'], 4, True)}).")
+    note = (f"<p><strong>Investigator&rsquo;s note:</strong></p><div class=\"passage\">{escape(item['note'])}</div>"
+            if item["note"] else "")
+    return (f'<div class="keep"><p><strong>Characters {item["start"]:,}&ndash;{item["end"]:,}</strong> &middot; added '
+            f'{escape(item["created_at"])}</p><div class="passage">{escape(item["quote"])}</div>'
+            f'<p class="small">{attributed} Text SHA-256 {escape(item["text_sha256"])}.</p>{note}</div>')
+
+
+def _case_sections(case: dict, result: dict) -> tuple[str, list[tuple[str, str]], list[tuple[str, str]]]:
+    """The case table, the sections that precede the limitations, and those that follow them."""
+    saved = case["snapshot"]
+    table = _table([("Case", False), ("Value", False)], [
+        ["Number", str(case["id"])], ["Title", escape(case["title"])], ["Status", STATUS_NAMES[case["status"]]],
+        ["Created (UTC)", escape(case["created_at"])], ["Last changed (UTC)", escape(case["updated_at"])],
+        ["Result when saved", f"{escape(saved['risk_level'])} risk rank, fusion percentile {_num(saved['fusion_percentile'], 1)}, "
+                              f"score {_num(saved['fusion_score'], 3)}"],
+        ["Result in this report", f"{escape(result['risk_level'])} risk rank, fusion percentile {_num(result['fusion_percentile'], 1)}, "
+                                  f"score {_num(result['fusion_score'], 3)}"],
+    ])
+    if case["model_changed"]:
+        table += ('<div class="notice">The model has changed since this case was saved. The figures below come from the current '
+                  "model and may differ from the saved result.</div>")
+    quoted = "".join(_quoted(e) for e in case["evidence"]) or "<p>No passage has been added to this case.</p>"
+    notes = (f'<div class="passage">{escape(case["notes"])}</div>' if case["notes"] else "<p>No notes.</p>")
+    before = [
+        ("Passages selected by the investigator",
+         "<p class=\"small\">Chosen by a person, quoted verbatim from the analysed text. Selection is not a finding.</p>" + quoted),
+        ("Investigator&rsquo;s notes",
+         "<p class=\"small\">The investigator&rsquo;s own statements. VERITAS has not verified them.</p>" + notes),
+    ]
+    timeline = _table([("Time (UTC)", False), ("Event", False)], [[escape(e["at"]), escape(e["detail"])] for e in case["events"]])
+    after = [
+        ("Method", "<ol>" + "".join(f"<li><strong>{escape(s['step'])}.</strong> {escape(s['detail'])}</li>" for s in case["pipeline"]) + "</ol>"),
+        ("Data sources", _items(SOURCES[case["source_kind"]])),
+        ("Timeline", timeline),
+    ]
+    return table, before, after
+
+
+def render(report: dict, n_factors: int = 10, case: dict | None = None) -> str:
     r, inv = report["result"], report["investigation"]
     src, groups, text, peer = inv["source"], inv["reasons"], inv["passages"], inv["peers"]
     ids = [["Company", escape(src["company"])], ["Source of inputs", escape(src["description"])],
@@ -73,29 +135,38 @@ def render(report: dict, n_factors: int = 10) -> str:
         peers = f"<p>No peer comparison: {escape(peer['reason'])}</p><p class='small'>{escape(peer['definition'])}</p>"
     raising = "".join(_passage(p) for p in text["raising"]) or "<p>No passage raised the text score through non-generic terms.</p>"
     lowering = "".join(_passage(p) for p in text["lowering"]) or "<p>No passage lowered the text score through non-generic terms.</p>"
-    items = lambda xs: "<ul>" + "".join(f"<li>{escape(x)}</li>" for x in xs) + "</ul>"  # noqa: E731
+    case_table, before, after = _case_sections(case, r) if case else ("", [], [])
+    sections = [
+        (f"Result: {escape(r['risk_level'])} risk rank",
+         "<p>The level is the rank of the fusion score against training-period firm-years. Scores are logits, not probabilities.</p>"
+         + _table([("Model", False), ("Score", True), ("Percentile", True)], scores)),
+        ("What moved the fusion score",
+         _table([("Part", False), ("Contribution", True), ("Share of movement", True)], reasons)
+         + f'<p class="small">{escape(groups["note"])}</p>'),
+        ("Largest financial factors (model explanation)",
+         _table([("Measure", False), ("Value", True), ("Contribution", True), ("Data note", False)], factors)),
+        ("Peer comparison", peers),
+        ("Passages whose wording raised the text score",
+         f'<p class="small">{escape(text["method"])} {escape(text["generic_rule"])} Highlighted passage text is quoted verbatim from the input.</p>'
+         f"<p>Text score {_num(text['text_score'], 4, True)} = intercept {_num(text['text_score_intercept'], 4, True)} + all terms {_num(text['term_total'], 4, True)}. "
+         f"Of the term total, {_num(text['located_in_passages'], 4, True)} is located in {text['passages_total']} passages and "
+         f"{_num(text['not_located'], 4, True)} (phrases spanning two passages) is not. Generic terms account for {_num(text['generic_total'], 4, True)}.</p>"
+         + raising),
+        ("Passages whose wording lowered the text score", lowering),
+        *before,
+        ("Input notes", _items(r["warnings"]) if r["warnings"] else "<p>None.</p>"),
+        ("Limitations", _items(r["limitations"])),
+        *after,
+    ]
+    body = "".join(f"<h2>{n}. {heading}</h2>{content}" for n, (heading, content) in enumerate(sections, 1))
+    kind = "investigation report" if case else "case file"
+    heading = f"VERITAS {kind}: {escape(case['title'] if case else src['company'])}"
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-<title>VERITAS case file: {escape(src['company'])}</title><style>{STYLE}</style></head><body>
-<h1>VERITAS case file: {escape(src['company'])}</h1>
-<div class="notice">Research prototype. This is a statistical screening result, not a finding or accusation of fraud.</div>
+<title>{heading}</title><style>{STYLE}</style></head><body>
+<h1>{heading}</h1>
+<div class="notice">Research prototype. This is a statistical screening result, not a finding or accusation of fraud.<br>{RISK_STATEMENT}</div>
+{case_table}
 {_table([("Item", False), ("Value", False)], ids)}
-<h2>1. Result: {escape(r['risk_level'])} risk rank</h2>
-<p>The level is the rank of the fusion score against training-period firm-years. Scores are logits, not probabilities.</p>
-{_table([("Model", False), ("Score", True), ("Percentile", True)], scores)}
-<h2>2. What moved the fusion score</h2>
-{_table([("Part", False), ("Contribution", True), ("Share of movement", True)], reasons)}
-<p class="small">{escape(groups['note'])}</p>
-<h2>3. Largest financial factors (model explanation)</h2>
-{_table([("Measure", False), ("Value", True), ("Contribution", True), ("Data note", False)], factors)}
-<h2>4. Peer comparison</h2>{peers}
-<h2>5. Passages whose wording raised the text score</h2>
-<p class="small">{escape(text['method'])} {escape(text['generic_rule'])} Highlighted passage text is quoted verbatim from the input.</p>
-<p>Text score {_num(text['text_score'], 4, True)} = intercept {_num(text['text_score_intercept'], 4, True)} + all terms {_num(text['term_total'], 4, True)}.
-Of the term total, {_num(text['located_in_passages'], 4, True)} is located in {text['passages_total']} passages and
-{_num(text['not_located'], 4, True)} (phrases spanning two passages) is not. Generic terms account for {_num(text['generic_total'], 4, True)}.</p>
-{raising}
-<h2>6. Passages whose wording lowered the text score</h2>{lowering}
-<h2>7. Input notes</h2>{items(r['warnings']) if r['warnings'] else '<p>None.</p>'}
-<h2>8. Limitations</h2>{items(r['limitations'])}
+{body}
 </body></html>"""
