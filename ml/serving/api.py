@@ -271,6 +271,17 @@ def _research_summary() -> dict | None:
         return None
 
 
+PIPELINE = [
+    {"step": "Validate input", "detail": "Pydantic schema: numeric items in US$ millions, MD&A text 200+ characters"},
+    {"step": "Financial features", "detail": "research feature code builds 49 features from the items (and previous year)"},
+    {"step": "Input coverage", "detail": "no risk level unless enough features can be computed and enough text terms are known"},
+    {"step": "Financial model", "detail": "winsorise, impute, standardise, then logistic regression (C=0.1)"},
+    {"step": "Text model", "detail": "1-2-gram TF-IDF over a 50,000-term vocabulary, then logistic regression"},
+    {"step": "Fusion", "detail": "logistic regression on financial features + out-of-fold-trained NLP score"},
+    {"step": "Rank and explain", "detail": "percentile vs training-period scores; exact per-feature and per-term contributions"},
+]
+
+
 @app.get("/system")
 def system() -> dict:
     """What is running: model artifact, pipeline, live counters and the saved research results."""
@@ -289,15 +300,7 @@ def system() -> dict:
             "financial_features": len(serving_model.ff.FEATURES), "model_inputs": len(m.fin_pre.feature_names()), "vocabulary_terms": int(len(m.terms)),
             "fusion_form": m.form, "equivalence_check_max_abs_diff": (meta.get("equivalence_with_research_pipeline") or {}).get("max_abs_diff"),
             "oof": meta.get("oof")},
-        "pipeline": [
-            {"step": "Validate input", "detail": "Pydantic schema: numeric items in US$ millions, MD&A text 200+ characters"},
-            {"step": "Financial features", "detail": "research feature code builds 49 features from the items (and previous year)"},
-            {"step": "Input coverage", "detail": "no risk level unless enough features can be computed and enough text terms are known"},
-            {"step": "Financial model", "detail": "winsorise, impute, standardise, then logistic regression (C=0.1)"},
-            {"step": "Text model", "detail": "1-2-gram TF-IDF over a 50,000-term vocabulary, then logistic regression"},
-            {"step": "Fusion", "detail": "logistic regression on financial features + out-of-fold-trained NLP score"},
-            {"step": "Rank and explain", "detail": "percentile vs training-period scores; exact per-feature and per-term contributions"},
-        ],
+        "pipeline": PIPELINE,
         "research": _research_summary(),
         "notes": ["Inference only: no model is trained or updated by a request. Nothing you enter is stored unless you save it as a case, "
                   "which keeps it in a file on this computer.",
@@ -519,6 +522,8 @@ def local_only(request: Request) -> None:
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 Notes = Annotated[str, StringConstraints(max_length=20_000)]
+EvidenceNote = Annotated[str, StringConstraints(max_length=2_000)]
+MAX_QUOTE_CHARS = 5_000
 
 
 class NewCase(BaseModel):
@@ -548,8 +553,8 @@ case_routes = APIRouter(prefix="/cases", dependencies=[Depends(local_only)])
 
 
 @case_routes.get("")
-def case_list() -> dict:
-    return {"cases": cases.listing(_cases_path())}
+def case_list(text_sha256: str | None = None) -> dict:
+    return {"cases": cases.listing(_cases_path(), text_sha256)}
 
 
 @case_routes.post("", status_code=201)
@@ -590,6 +595,106 @@ def case_update(case_id: int, change: CaseChange) -> dict:
 def case_delete(case_id: int) -> None:
     if not cases.delete(_cases_path(), case_id):
         raise HTTPException(404, detail="no such case")
+
+
+class NewEvidence(BaseModel):
+    """A passage by position. The quoted words are always cut by the server from the case's own text."""
+    model_config = ConfigDict(extra="forbid")
+    start: int = Field(ge=0)
+    end: int = Field(gt=0)
+    text_sha256: str
+    note: EvidenceNote = ""
+
+
+class EvidenceChange(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    note: EvidenceNote
+
+
+def _case_or_404(case_id: int) -> dict:
+    case = cases.get(_cases_path(), case_id)
+    if case is None:
+        raise HTTPException(404, detail="no such case")
+    return case
+
+
+def _closed() -> HTTPException:
+    return HTTPException(409, detail="this case is closed; reopen it before editing")
+
+
+@case_routes.get("/{case_id}/evidence")
+def evidence_list(case_id: int) -> dict:
+    _case_or_404(case_id)
+    return {"evidence": cases.evidence(_cases_path(), case_id)}
+
+
+@case_routes.post("/{case_id}/evidence", status_code=201)
+def evidence_add(case_id: int, new: NewEvidence) -> dict:
+    text = _case_or_404(case_id)["request"]["mda_text"]
+    sha = hashlib.sha256(text.encode()).hexdigest()
+    if new.text_sha256 != sha:
+        raise HTTPException(409, detail="this passage is from a different text than the one the case was saved with")
+    if not new.start < new.end <= len(text) or new.end - new.start > MAX_QUOTE_CHARS or not text[new.start : new.end].strip():
+        raise HTTPException(422, detail=[{"loc": ["body", "start"], "msg": f"choose up to {MAX_QUOTE_CHARS:,} characters inside the case's text"}])
+    try:
+        item = cases.add_evidence(_cases_path(), case_id, new.start, new.end, text[new.start : new.end], sha, new.note)
+    except cases.CaseClosed:
+        raise _closed() from None
+    except cases.DuplicateEvidence:
+        raise HTTPException(409, detail="this passage is already in the case") from None
+    except cases.EvidenceLimit:
+        raise HTTPException(409, detail=f"a case holds at most {cases.MAX_EVIDENCE} passages") from None
+    if item is None:
+        raise HTTPException(404, detail="no such case")
+    return item
+
+
+@case_routes.patch("/{case_id}/evidence/{evidence_id}")
+def evidence_update(case_id: int, evidence_id: int, change: EvidenceChange) -> dict:
+    try:
+        item = cases.update_evidence(_cases_path(), case_id, evidence_id, change.note)
+    except cases.CaseClosed:
+        raise _closed() from None
+    if item is None:
+        raise HTTPException(404, detail="no such evidence in this case")
+    return item
+
+
+@case_routes.delete("/{case_id}/evidence/{evidence_id}", status_code=204)
+def evidence_remove(case_id: int, evidence_id: int) -> None:
+    try:
+        removed = cases.remove_evidence(_cases_path(), case_id, evidence_id)
+    except cases.CaseClosed:
+        raise _closed() from None
+    if not removed:
+        raise HTTPException(404, detail="no such evidence in this case")
+
+
+@case_routes.get("/{case_id}/events")
+def event_list(case_id: int) -> dict:
+    _case_or_404(case_id)
+    return {"events": cases.events(_cases_path(), case_id)}
+
+
+@case_routes.post("/{case_id}/report", response_class=HTMLResponse)
+def case_report(case_id: int) -> HTMLResponse:
+    """A printable report of the case, computed now from its saved inputs. Adds a timeline entry."""
+    case = _with_model_check(_case_or_404(case_id))
+    req = PredictRequest(**case["request"])
+    investigation = _investigate(req)
+    quoted = cases.evidence(_cases_path(), case_id)
+    if quoted:
+        model = app.state.model
+        previous = req.previous_year_features.items() if req.previous_year_features else None
+        feats = model.features_from_items(req.financial_features.items(), previous, req.supplied_ratios)
+        index = evidence_mod.passage_index(model, model.score_features(feats, [req.mda_text]), req.mda_text)
+        by_span = {(p["start"], p["end"]): p for p in index["passages"]}
+        quoted = [{**item, "passage": by_span.get((item["start"], item["end"]))} for item in quoted]
+    demo = _matching_demo(req)
+    kind = "user" if demo is None else ("real" if demo.get("real") else "fictional")
+    cases.record_report(_cases_path(), case_id)
+    return HTMLResponse(casefile.render(investigation, case={
+        **case, "evidence": quoted, "events": cases.events(_cases_path(), case_id), "source_kind": kind, "pipeline": PIPELINE}))
 
 
 @app.post("/predict", response_model=PredictResponse)
