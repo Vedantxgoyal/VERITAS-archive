@@ -47,7 +47,7 @@ function Pages() {
 
 export default function App() {
   return (
-    <BrowserRouter future={{ v7_startTransition: false, v7_relativeSplatPath: true }}>
+    <BrowserRouter useTransitions={false}>
       <ToastProvider>
         <AnalysisProvider>
           <CaseDraftsProvider>
