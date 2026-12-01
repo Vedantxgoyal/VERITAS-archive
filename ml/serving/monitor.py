@@ -73,5 +73,6 @@ def data_file(name: str, path: Path, build: str) -> dict:
 NOT_PART_OF_THIS_APP = [
     component("Login and PostgreSQL service", "not_connected", "backend/ is a separate service; this app does not use it, so there are no accounts."),
     component("Background jobs", "not_connected", "This app runs no background jobs; every request is handled while you wait."),
-    component("Language model and semantic search", "not_implemented", "No language model or embedding search is part of this app."),
+    component("Language model and semantic search", "not_implemented",
+              "Ask the filing matches words only; no language model or embedding search is part of this app."),
 ]
