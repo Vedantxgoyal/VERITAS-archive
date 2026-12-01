@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { deleteCase, fetchCase, fetchCases, messageOf, updateCase } from "@/api/client";
 import { fmtPct, when } from "@/lib/format";
 import type { CaseStatus, CaseSummary, SavedCase } from "@/lib/types";
+import CaseEvidenceList from "@/features/cases/CaseEvidenceList";
+import CaseTimeline from "@/features/cases/CaseTimeline";
+import NewCaseForm from "@/features/cases/NewCaseForm";
+import { downloadCaseReport } from "@/lib/download";
 import { useCaseDrafts, type CaseDraft } from "@/state/caseDrafts";
 import { buttonClass } from "./ui/button";
 import Card from "./ui/Card";
@@ -11,9 +16,19 @@ import { useToast } from "./ui/Toast";
 export const STATUS_LABEL: Record<CaseStatus, string> = { open: "Open", in_review: "In review", closed: "Closed" };
 const FIELD = "mt-1 w-full rounded-xl border border-white/10 bg-black/30 p-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/40 disabled:opacity-60";
 
-function Detail({ saved, onChanged, onDeleted, onOpen }: { saved: SavedCase; onChanged: (c: SavedCase) => void; onDeleted: () => void; onOpen: (c: SavedCase) => void }) {
-  const { drafts, setDraft } = useCaseDrafts();
+interface DetailProps {
+  saved: SavedCase;
+  onChanged: (c: SavedCase) => void;
+  /** The case changed on the server through one of its passages. */
+  onRefresh: () => void;
+  onDeleted: () => void;
+  onOpen: (c: SavedCase) => void;
+}
+
+function Detail({ saved, onChanged, onRefresh, onDeleted, onOpen }: DetailProps) {
+  const { drafts, setDraft, evidenceNotes } = useCaseDrafts();
   const toast = useToast();
+  const [reports, setReports] = useState(0);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,6 +36,8 @@ function Detail({ saved, onChanged, onDeleted, onOpen }: { saved: SavedCase; onC
   const stored: CaseDraft = { title: saved.title, notes: saved.notes };
   const { title, notes } = (!closed && drafts[saved.id]) || stored;
   const dirty = title !== saved.title || notes !== saved.notes;
+  const unsavedPassageNote = !closed && Object.values(evidenceNotes).some((d) => d.caseId === saved.id);
+  const version = `${saved.updated_at}-${saved.status}`;
   const s = saved.snapshot;
 
   const edit = (change: Partial<CaseDraft>) => {
@@ -51,6 +68,7 @@ function Detail({ saved, onChanged, onDeleted, onOpen }: { saved: SavedCase; onC
     apply({ ...(title.trim() ? { title } : {}), notes, ...(status ? { status } : {}) }, status ? `Case ${saved.id}: ${STATUS_LABEL[status]}` : "Changes saved");
 
   return (
+    <>
     <Card testId="case-detail" eyebrow={`Case ${saved.id}: ${STATUS_LABEL[saved.status]}`} title={saved.company}>
       <p className="mb-3 mt-1 text-sm text-slate-400">
         Saved {when(saved.created_at)}. Last changed {when(saved.updated_at)}.
@@ -104,6 +122,20 @@ function Detail({ saved, onChanged, onDeleted, onOpen }: { saved: SavedCase; onC
         </button>
         <button
           type="button"
+          className={buttonClass("quiet", "sm")}
+          disabled={busy || dirty || unsavedPassageNote}
+          onClick={() =>
+            void act(async () => {
+              await downloadCaseReport(saved.id, saved.company);
+              toast("Report downloaded");
+              setReports((n) => n + 1);
+            })
+          }
+        >
+          Export report
+        </button>
+        <button
+          type="button"
           className={buttonClass("danger", "sm")}
           disabled={busy}
           onClick={() =>
@@ -130,7 +162,13 @@ function Detail({ saved, onChanged, onDeleted, onOpen }: { saved: SavedCase; onC
           {error}
         </p>
       )}
+      <p className="mt-3 text-xs text-slate-400">
+        {dirty || unsavedPassageNote ? "Save or discard your changes before exporting, so the report matches the case." : "The report is a web page: open it and print to save a PDF."}
+      </p>
     </Card>
+    <CaseEvidenceList key={version} caseId={saved.id} closed={closed} onChanged={onRefresh} />
+    <CaseTimeline caseId={saved.id} version={`${version}-${reports}`} />
+    </>
   );
 }
 
@@ -142,6 +180,10 @@ interface Props {
 
 export default function CasesPage({ selectedId, onSelect, onOpen }: Props) {
   const { drafts } = useCaseDrafts();
+  const [params, setParams] = useSearchParams();
+  const status = params.get("status") ?? "all";
+  const [query, setQuery] = useState("");
+  const [creating, setCreating] = useState(false);
   const [rows, setRows] = useState<CaseSummary[] | null>(null);
   const [loaded, setLoaded] = useState<SavedCase | null>(null);
   const [listError, setListError] = useState<string | null>(null);
@@ -173,19 +215,65 @@ export default function CasesPage({ selectedId, onSelect, onOpen }: Props) {
   }, [selectedId, known]);
 
   const selected = loaded && loaded.id === selectedId ? loaded : null;
+  const refresh = () => {
+    if (selectedId !== null)
+      fetchCase(selectedId)
+        .then(setLoaded)
+        .catch((e) => setCaseError(messageOf(e)));
+    void reload();
+  };
+  const text = query.trim().toLowerCase();
+  const shown = (rows ?? []).filter((c) => (status === "all" || c.status === status) && `${c.title} ${c.company}`.toLowerCase().includes(text));
 
   return (
     <div className="space-y-6">
       {listError && <ErrorState message={listError} onRetry={() => void reload()} />}
       {!rows && !listError && <LoadingState message="Loading cases..." />}
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" className={buttonClass("primary", "sm")} aria-expanded={creating} onClick={() => setCreating(!creating)}>
+          New investigation
+        </button>
+        {rows && rows.length > 0 && (
+          <>
+            <input type="search" aria-label="Search cases" placeholder="Search by title or company" value={query} onChange={(e) => setQuery(e.target.value)} className="rounded-full border border-white/10 bg-black/40 px-4 py-2 text-sm text-ink placeholder:text-slate-400" />
+            <select
+              aria-label="Filter by status"
+              value={status}
+              onChange={(e) => setParams(e.target.value === "all" ? {} : { status: e.target.value }, { replace: true })}
+              className="rounded-full border border-white/10 bg-black/40 px-4 py-2 text-sm text-ink"
+            >
+              <option value="all">All statuses</option>
+              {Object.entries(STATUS_LABEL).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <span role="status" className="ml-auto text-xs text-slate-400">
+              {shown.length} of {rows.length} cases
+            </span>
+          </>
+        )}
+      </div>
+      {creating && (
+        <NewCaseForm
+          onCancel={() => setCreating(false)}
+          onCreated={(c) => {
+            setCreating(false);
+            void reload();
+            onSelect(c.id);
+          }}
+        />
+      )}
+      {rows && rows.length > 0 && shown.length === 0 && <p className="text-sm text-slate-300">No case matches.</p>}
       {rows?.length === 0 && (
-        <Card title="No saved cases yet" subtitle="Analyze a company, then press Save case under the result.">
+        <Card title="No saved cases yet" subtitle="Press New investigation, or press Save case under a result.">
           <p className="text-sm text-slate-400">Cases are kept in a file on this computer.</p>
         </Card>
       )}
-      {rows && rows.length > 0 && (
+      {shown.length > 0 && (
         <ul className="grid gap-3 md:grid-cols-2" aria-label="Saved cases">
-          {rows.map((c) => (
+          {shown.map((c) => (
             <li key={c.id}>
               <button
                 type="button"
@@ -214,6 +302,7 @@ export default function CasesPage({ selectedId, onSelect, onOpen }: Props) {
           key={`${selected.id}-${selected.updated_at}-${selected.status}`}
           saved={selected}
           onOpen={onOpen}
+          onRefresh={refresh}
           onChanged={(c) => {
             setLoaded(c);
             void reload();

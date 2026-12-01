@@ -178,7 +178,6 @@ describe("evidence explorer", () => {
     const [start, end] = bounds[1];
     expect(writeText).toHaveBeenCalledWith(`"${PARTS[1]}"\n\nAlpha Inc., FY2014, MD&A (Item 7) text, file 7_2014.htm (CIK 7), characters ${start}-${end} of the analysed text, text SHA-256 feedbeef.`);
     expect(await screen.findByText("Quote and citation copied")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Add to investigation (not implemented)" })).toBeDisabled();
   });
 
   it("keeps bookmarks for the same text, storing positions only", async () => {

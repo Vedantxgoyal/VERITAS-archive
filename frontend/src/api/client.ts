@@ -1,5 +1,5 @@
 import type {
-  CaseStatus, CaseSummary, CompanyInvestigation, CompanyProfile, CompanyRow, Comparison, Overview, PassageIndex, DemosResponse, Evidence, InvestigateResponse, PredictRequest, PredictResponse, SavedCase, SystemInfo,
+  CaseEvent, CaseEvidence, CaseStatus, CaseSummary, CompanyInvestigation, CompanyProfile, CompanyRow, Comparison, Overview, PassageIndex, DemosResponse, Evidence, InvestigateResponse, PredictRequest, PredictResponse, SavedCase, SystemInfo,
 } from "@/lib/types";
 
 const BASE = "/api";
@@ -57,7 +57,18 @@ export const fetchCompany = (id: string) => call<CompanyInvestigation>(`/compani
 export const fetchProfile = (id: string) => call<CompanyProfile>(`/profiles/${encodeURIComponent(id)}`);
 export const fetchCases = () => call<{ cases: CaseSummary[] }>("/cases");
 export const fetchCase = (id: number) => call<SavedCase>(`/cases/${id}`);
-export const saveCase = (request: PredictRequest) => call<SavedCase>("/cases", { method: "POST", body: JSON.stringify({ request }) });
+export const saveCase = (request: PredictRequest, title?: string, notes?: string) =>
+  call<SavedCase>("/cases", { method: "POST", body: JSON.stringify({ request, title: title || undefined, notes: notes || undefined }) });
+export const fetchCasesFor = (textSha: string) => call<{ cases: CaseSummary[] }>(`/cases?text_sha256=${encodeURIComponent(textSha)}`);
+export const fetchCaseEvidence = (id: number) => call<{ evidence: CaseEvidence[] }>(`/cases/${id}/evidence`);
+export const addEvidence = (id: number, item: { start: number; end: number; text_sha256: string; note?: string }) =>
+  call<CaseEvidence>(`/cases/${id}/evidence`, { method: "POST", body: JSON.stringify(item) });
+export const updateEvidence = (id: number, evidenceId: number, note: string) =>
+  call<CaseEvidence>(`/cases/${id}/evidence/${evidenceId}`, { method: "PATCH", body: JSON.stringify({ note }) });
+export const removeEvidence = (id: number, evidenceId: number) =>
+  call<null>(`/cases/${id}/evidence/${evidenceId}`, { method: "DELETE" }, () => Promise.resolve(null));
+export const fetchCaseEvents = (id: number) => call<{ events: CaseEvent[] }>(`/cases/${id}/events`);
+export const fetchCaseReport = (id: number) => call<string>(`/cases/${id}/report`, { method: "POST", body: "{}" }, (r) => r.text());
 export const updateCase = (id: number, change: { title?: string; notes?: string; status?: CaseStatus }) =>
   call<SavedCase>(`/cases/${id}`, { method: "PATCH", body: JSON.stringify(change) });
 export const deleteCase = (id: number) => call<null>(`/cases/${id}`, { method: "DELETE" }, () => Promise.resolve(null));
