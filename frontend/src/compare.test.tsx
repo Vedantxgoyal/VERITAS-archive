@@ -111,7 +111,7 @@ describe("comparison", () => {
     mockApi();
     openAt("/compare?ids=alpha,gamma");
     const scores = await screen.findByTestId("scores");
-    expect(within(scores).getByRole("group", { name: "Financial" })).toHaveTextContent("Alpha Inc.11");
+    expect(within(scores).getByRole("group", { name: "Financial (logistic regression)" })).toHaveTextContent("Alpha Inc.11");
     const method = screen.getByTestId("peer-method");
     expect(method).toHaveTextContent("Same fiscal year, similar size.");
     expect(method).toHaveTextContent("42");
