@@ -94,7 +94,7 @@ def check_environment(cfg: Config) -> list[str]:
     if not (API_DIR / "api.py").exists():
         problems.append(f"API code not found: {API_DIR / 'api.py'}")
     if not shutil.which("node") or not shutil.which("npm"):
-        problems.append("Node.js and npm were not found on PATH. Install Node 18+ from https://nodejs.org")
+        problems.append("Node.js and npm were not found on PATH. Install Node 22.12 or newer from https://nodejs.org")
     if not (FRONTEND / "package.json").exists():
         problems.append(f"Frontend not found: {FRONTEND}")
     for name, port in (("API", cfg.api_port), ("frontend", cfg.web_port)):
