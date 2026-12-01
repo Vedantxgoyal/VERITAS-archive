@@ -77,11 +77,10 @@ export interface SavedCase extends CaseSummary {
   model_changed: boolean;
 }
 
-export interface ProfileList {
-  companies: { id: string; name: string; years: number; first_year: number; last_year: number }[];
-}
+export type Period = "training" | "validation" | "test" | "late" | "after" | "outside";
 
 export interface ProfileYear {
+  period: Period;
   fiscal_year: number;
   status: string;
   note: string;
@@ -230,7 +229,7 @@ export interface Investigation {
     text_sha256: string;
   };
   reasons: { groups: { group: string; contribution: number; share_of_movement: number }[]; intercept: number; fusion_score: number; note: string };
-  factors: { feature: string; label: string; group: string; contribution: number; value: number | null; estimated: boolean; clipped: boolean }[];
+  factors: DetailFactor[];
   passages: { passages_total: number; raising: Passage[]; lowering: Passage[]; term_total: number; generic_total: number; generic_rule: string; method: string };
   peers: {
     available: boolean;
@@ -238,11 +237,59 @@ export interface Investigation {
     fiscal_year: number | null;
     peers: number;
     definition: string;
-    features: { feature: string; label: string; value: number; peer_median: number | null; percentile: number | null; peers_missing: number }[];
+    features: { feature: string; label: string; value: number; peer_median: number | null; percentile: number | null; peers_with_value: number; peers_missing: number }[];
   };
 }
 
 export interface InvestigateResponse {
   result: PredictResponse;
   investigation: Investigation;
+}
+
+export interface DetailFactor {
+  feature: string;
+  label: string;
+  group: string;
+  category: string;
+  contribution: number;
+  value: number | null;
+  standardised_value: number;
+  training_median: number | null;
+  training_low: number | null;
+  training_high: number | null;
+  estimated: boolean;
+  clipped: boolean;
+}
+
+export interface CompanyRow {
+  id: string;
+  name: string;
+  real: boolean;
+  fiscal_year: number | null;
+  description: string;
+  tags: string[];
+  cik: number | null;
+  total_assets: number | null;
+  risk_level: PredictResponse["risk_level"] | null;
+  fusion_percentile: number | null;
+  financial_percentile: number | null;
+  nlp_percentile: number | null;
+  unscored_reason: string | null;
+}
+
+export interface CompanyInvestigation extends InvestigateResponse {
+  company: CompanyRow;
+  request: PredictRequest;
+}
+
+export type LevelCounts = Record<"Low" | "Medium" | "High" | "Unscored", number>;
+
+export interface Overview {
+  model: { loaded: boolean; version: string | null };
+  companies: { total: number; real: number; fictional: number };
+  distribution: Record<"real" | "fictional", LevelCounts> | null;
+  profiles:
+    | { available: false }
+    | { available: true; companies: number; firm_years: number; scored: number; in_sample: number; unused: number; withheld: number; scores_current: boolean };
+  cases: { total: number; open: number; in_review: number; closed: number; high_active: number; recent: (CaseSummary & { fiscal_year: number | null })[] };
 }

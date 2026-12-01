@@ -1,13 +1,11 @@
 import type { ReactNode } from "react";
+import { short, signed, tone } from "@/lib/format";
 import type { Investigation, Passage } from "@/lib/types";
 import { useAnalysis } from "@/state/analysis";
 import { buttonClass } from "./ui/button";
 import Card from "./ui/Card";
 import { ErrorState } from "./ui/States";
 
-const signed = (v: number, d = 3) => (v >= 0 ? "+" : "-") + Math.abs(v).toFixed(d);
-const short = (v: number | null) => (v === null ? "-" : String(Number(v.toPrecision(4))));
-const tone = (v: number) => (v > 0 ? "text-raise" : "text-lower");
 
 function Highlighted({ passage }: { passage: Passage }) {
   const parts: ReactNode[] = [];

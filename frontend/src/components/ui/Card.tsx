@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Reveal from "../Reveal";
 
 /** A working panel that fades in as it scrolls into view. */
-export default function Card({ title, subtitle, children, testId, delay = 0, eyebrow }: { title?: string; subtitle?: string; children: ReactNode; testId?: string; delay?: number; eyebrow?: string }) {
+export default function Card({ title, subtitle, children, testId, delay = 0, eyebrow }: { title?: string; subtitle?: string; children?: ReactNode; testId?: string; delay?: number; eyebrow?: string }) {
   return (
     <Reveal delay={delay}>
       <section className="glass p-6 md:p-7" data-testid={testId}>
