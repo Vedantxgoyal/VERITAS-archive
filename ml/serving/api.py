@@ -35,14 +35,18 @@ import casefile  # noqa: E402
 import cases  # noqa: E402
 import comparison  # noqa: E402
 import evidence as evidence_mod  # noqa: E402  (`evidence` is also a route name below)
+import monitor  # noqa: E402
 import overview  # noqa: E402
 import peers  # noqa: E402
 import profiles  # noqa: E402
+import research  # noqa: E402
 
 log = logging.getLogger("veritas.api")
 DEFAULT_MODEL = HERE.parent / "data" / "processed" / "models" / "veritas_fusion_v1.joblib"
 DEMO_PATH = HERE / "demo_companies.json"
 RESULTS_DIR = HERE.parent / "evaluation" / "results"
+MANIFESTS_DIR = HERE.parent / "dataset" / "manifests"
+V2_REPORT = HERE.parent / "dataset" / "v2" / "count_report.json"
 MIN_TEXT_CHARS, MAX_TEXT_CHARS, MIN_WORDS = 200, 2_000_000, 30
 
 ITEM_DOC = {
@@ -198,6 +202,7 @@ async def lifespan(app: FastAPI):
     path = Path(os.environ.get("VERITAS_MODEL_PATH", DEFAULT_MODEL))
     app.state.model, app.state.error = None, None
     app.state.started, app.state.requests, app.state.last_ms, app.state.load_s = time.time(), 0, None, None
+    app.state.timings = monitor.Requests()
     t0 = time.perf_counter()
     try:
         app.state.model = joblib.load(path)
@@ -214,6 +219,21 @@ app = FastAPI(title="VERITAS prediction API", version="1.0.0", lifespan=lifespan
               description="Research prototype: historical fraud-risk classification, not a determination of fraud.")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                    allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["*"])
+
+
+@app.middleware("http")
+async def time_requests(request: Request, call_next):
+    """Keeps the timing and status of recent requests in memory for the status page."""
+    t0, status = time.perf_counter(), 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        return response
+    finally:
+        seen = getattr(app.state, "timings", None)
+        if seen is not None:
+            route = getattr(request.scope.get("route"), "path", "unknown address")
+            seen.add(route, request.method, status, (time.perf_counter() - t0) * 1000)
 
 
 @app.get("/health")
@@ -282,6 +302,44 @@ PIPELINE = [
 ]
 
 
+def _components() -> list[dict]:
+    """Each part the app depends on, in its actual state, followed by what it does not include."""
+    demo = HERE.parent / "data" / "processed" / "demo"
+    place = lambda variable, default: Path(os.environ.get(variable, default))  # noqa: E731
+    try:
+        profile_part = _profiles()
+        profile_state = (monitor.component("Company profiles", "ok", "Present, scored by the loaded model.") if profile_part["scores_current"]
+                         else monitor.component("Company profiles", "unavailable", "Present, but scored by a different model, so scores are hidden."))
+    except HTTPException:
+        profile_state = monitor.component("Company profiles", "unavailable", "Not built on this computer. Run ml/serving/make_profiles.py.")
+    loaded = app.state.model is not None
+    return [
+        monitor.component("Prediction API", "ok", "Answering this request."),
+        monitor.component("Scoring models", "ok" if loaded else "unavailable",
+                          f"Loaded: {app.state.model.version}." if loaded else "Not loaded; no filing can be scored."),
+        monitor.case_storage(_cases_path()),
+        monitor.data_file("Real example companies", place("VERITAS_REAL_DEMOS", demo / "real_companies.json"), "Run ml/serving/make_real_companies.py."),
+        monitor.data_file("Peer table", place("VERITAS_PEERS", demo / "peers.csv.gz"), "Run ml/serving/make_peers.py."),
+        profile_state,
+        monitor.data_file("Calibration analysis", RESULTS_DIR / "calibration_error_analysis.json", "Run ml/modeling/calibration_analysis.py."),
+        monitor.data_file("Saved research results", RESULTS_DIR / "fusion_text_results.json", "They are part of the repository."),
+        monitor.data_file("Dataset manifest", MANIFESTS_DIR / "dataset_v1.json", "It is part of the repository."),
+        *monitor.NOT_PART_OF_THIS_APP,
+    ]
+
+
+@app.get("/models")
+def model_results() -> dict:
+    """Saved research results by population and split. Nothing is scored and the test ledger is not read."""
+    return research.models(RESULTS_DIR, MANIFESTS_DIR)
+
+
+@app.get("/dataset")
+def dataset_facts() -> dict:
+    """Dataset, splits, leakage checks and open issues, from the saved manifests."""
+    return research.dataset(MANIFESTS_DIR, V2_REPORT)
+
+
 @app.get("/system")
 def system() -> dict:
     """What is running: model artifact, pipeline, live counters and the saved research results."""
@@ -302,6 +360,9 @@ def system() -> dict:
             "oof": meta.get("oof")},
         "pipeline": PIPELINE,
         "research": _research_summary(),
+        "components": _components(),
+        "requests": app.state.timings.summary(),
+        "checked_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "notes": ["Inference only: no model is trained or updated by a request. Nothing you enter is stored unless you save it as a case, "
                   "which keeps it in a file on this computer.",
                   "Scores are logits, not probabilities. The research found weak discrimination; firm size explains a large part of it."],
