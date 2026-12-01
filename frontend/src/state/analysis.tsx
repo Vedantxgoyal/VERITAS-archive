@@ -1,9 +1,10 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { loadDemoCompanies, type DemoCompany } from "../../demo";
-import { fetchCaseFile, fetchHealth, investigate, messageOf, predict, saveCase } from "@/api/client";
+import { fetchHealth, investigate, messageOf, predict, saveCase } from "@/api/client";
 import type { CompareRow } from "@/components/CompareTable";
 import type { Health } from "@/components/shell/Sidebar";
 import { useToast } from "@/components/ui/Toast";
+import { downloadCaseFile } from "@/lib/download";
 import { buildRequest, hasProblems, toDraft, validate, type Draft, type Problems } from "@/lib/payload";
 import type { Investigation, PredictRequest, PredictResponse, SavedCase } from "@/lib/types";
 
@@ -43,6 +44,7 @@ function useAnalysisState() {
   const [compareError, setCompareError] = useState<string | null>(null);
   const [followup, setFollowup] = useState<Followup>(NO_FOLLOWUP);
   const analyses = useRef(0);
+  const [savedCompanies, setSavedCompanies] = useState<Record<string, number>>({});
 
   useEffect(() => {
     fetchHealth()
@@ -124,12 +126,7 @@ function useAnalysisState() {
         update({ savedId: saved.id });
         toast(`Case ${saved.id} saved`);
       } else {
-        const url = URL.createObjectURL(new Blob([await fetchCaseFile(request)], { type: "text/html" }));
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `veritas-case-${(name ?? "company").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.html`;
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        await downloadCaseFile(request, name);
         toast("Case file downloaded");
       }
     } catch (e) {
@@ -137,6 +134,13 @@ function useAnalysisState() {
     } finally {
       update({ busy: null });
     }
+  };
+
+  /** Remembered here so that leaving a company page and returning does not offer to save it twice. */
+  const saveCompany = async (companyId: string, request: PredictRequest) => {
+    const saved = await saveCase(request);
+    setSavedCompanies((all) => ({ ...all, [companyId]: saved.id }));
+    toast(`Case ${saved.id} saved`);
   };
 
   const compareAll = async () => {
@@ -159,7 +163,7 @@ function useAnalysisState() {
 
   return {
     current, previous, ratios, mda, problems, status, result, error, analysed, health, demos, disclaimer, realNote, active,
-    rows, comparing, compareError, followup, loading, edit, setMda, analyze, pick, openCase, follow, compareAll,
+    rows, comparing, compareError, followup, savedCompanies, loading, edit, setMda, analyze, pick, openCase, follow, saveCompany, compareAll,
   };
 }
 

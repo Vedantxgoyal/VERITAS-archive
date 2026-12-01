@@ -1,14 +1,11 @@
-import { useNavigate, useParams } from "react-router-dom";
-import CompanyProfiles from "@/components/CompanyProfiles";
 import PageHeader from "@/components/ui/PageHeader";
+import CompanySearch from "@/features/companies/CompanySearch";
 
 export default function CompaniesPage() {
-  const { id } = useParams();
-  const navigate = useNavigate();
   return (
     <>
-      <PageHeader eyebrow="Company search" light="A company over" strong="the years." subtitle="Reported figures for the real example companies, with a score only for years where showing one is honest." />
-      <CompanyProfiles selected={id ?? null} onSelect={(next) => navigate(`/companies/${next}`)} />
+      <PageHeader eyebrow="Company search" light="Find a" strong="company." subtitle="The real and fictional examples, with where each filing ranks. Open one to see what moved its score, its history and its peers." />
+      <CompanySearch />
     </>
   );
 }

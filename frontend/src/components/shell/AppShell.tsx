@@ -32,11 +32,13 @@ export default function AppShell({ health, children }: { health: Health; childre
   const { pathname } = useLocation();
   const section = pathname.split("/")[1] ?? "";
   const home = pathname === "/";
+  // a new page starts at the top; choosing another case on the same page does not jump
+  const page = section === "cases" ? section : pathname;
 
   useEffect(() => {
     document.title = TITLES[section] ? `${TITLES[section]} · VERITAS` : "VERITAS · Corporate financial intelligence";
     document.documentElement.scrollTop = 0;
-  }, [section]);
+  }, [section, page]);
 
   const toggle = () => {
     setCollapsed(!collapsed);

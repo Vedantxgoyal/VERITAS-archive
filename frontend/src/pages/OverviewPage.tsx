@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
 import OrbitalRings from "@/components/background/OrbitalRings";
 import { buttonClass } from "@/components/ui/button";
+import OverviewFigures from "@/features/overview/OverviewFigures";
 import { RISK_STATEMENT } from "@/lib/statement";
 
-/** The opening page. Metrics and the activity feed are not built yet, so it shows no numbers. */
+/** The opening page: a full-screen introduction, then figures from the API. */
 export default function OverviewPage() {
   return (
+    <>
     <div className="flex min-h-[calc(100svh-3.5rem)] flex-col px-6 py-6 md:px-12 md:py-8 lg:min-h-screen">
       {/* the top bar already carries the name and menu on small screens */}
       <div className="hidden items-center justify-between gap-4 text-sm text-slate-200 lg:flex">
@@ -44,8 +46,25 @@ export default function OverviewPage() {
 
       <div className="flex flex-wrap items-end justify-between gap-3 text-xs text-slate-300">
         <p className="max-w-xl leading-relaxed">{RISK_STATEMENT}</p>
-        <p>research prototype</p>
+        <a
+          href="#figures"
+          className="hover:text-white"
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById("figures")?.scrollIntoView?.({ behavior: "smooth" });
+          }}
+        >
+          current figures ↓
+        </a>
       </div>
     </div>
+    <section id="figures" aria-label="Current figures" className="mx-auto max-w-6xl scroll-mt-16 space-y-4 px-5 py-12 md:px-8">
+      <h2 className="text-3xl tracking-tight text-white">
+        <span className="font-light">Current</span> <span className="font-extrabold">figures</span>
+      </h2>
+      <OverviewFigures />
+      <p className="border-t border-white/[0.08] pt-4 text-xs text-slate-300">{RISK_STATEMENT}</p>
+    </section>
+    </>
   );
 }

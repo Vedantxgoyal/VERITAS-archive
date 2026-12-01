@@ -151,27 +151,6 @@ describe("App", () => {
     expect(screen.getByLabelText("MD&A text (Item 7)")).toHaveValue(TEXT);
   });
 
-  it("marks in-sample and withheld years in a company profile", async () => {
-    const facts = { total_assets: 1234, sales: 900, net_income: -5, cash: null, long_term_debt: null, common_equity: null };
-    const score = { fusion_score: -4, fusion_percentile: 88, financial_percentile: 80, nlp_percentile: 70, risk_level: "Medium" };
-    mockApi({
-      "/profiles": () => json({ companies: [{ id: "real-x", name: "Real Co Inc.", years: 2, first_year: 2001, last_year: 2005 }] }),
-      "/profiles/real-x": () => json({ id: "real-x", name: "Real Co Inc.", scores_current: true, years: [
-        { fiscal_year: 2001, status: "in_sample", note: "Used to fit the model.", facts, score },
-        { fiscal_year: 2005, status: "withheld", note: "Research test year.", facts, score: null },
-      ] }),
-    });
-    openAt();
-    goto("Company search");
-    const fitted = await screen.findByTestId("year-2001");
-    expect(fitted).toHaveTextContent("In-sample");
-    expect(fitted).toHaveTextContent("88 (Medium)");
-    const held = screen.getByTestId("year-2005");
-    expect(held).toHaveTextContent("Withheld");
-    expect(held).not.toHaveTextContent("Medium");
-    expect(screen.getByText("Research test year.")).toBeInTheDocument();
-  });
-
   it("offers at least ten example companies, labelled fictional", async () => {
     mockApi();
     openAt();
@@ -324,12 +303,12 @@ describe("App", () => {
     expect(within(panel).getByText(/nothing you enter is stored unless/i)).toBeInTheDocument();
   });
 
-  it("opens on the overview with the risk statement, no invented numbers, and working links", () => {
+  it("opens on the overview with the risk statement, no numbers in the introduction, and working links", () => {
     mockApi();
     openAt("/");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Corporate\s*Intelligence/);
-    expect(screen.getByText(/They do not establish fraud, wrongdoing, or intent/)).toBeInTheDocument();
-    expect(screen.getByRole("main").textContent).not.toMatch(/\d/);
+    expect(screen.getAllByText(/They do not establish fraud, wrongdoing, or intent/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { level: 1 }).parentElement?.textContent).not.toMatch(/\d/);
     fireEvent.click(screen.getByRole("link", { name: "Explore companies" }));
     expect(window.location.pathname).toBe("/companies");
   });
@@ -396,22 +375,6 @@ describe("App", () => {
     mockApi({ "/cases": () => json({ cases: [] }) });
     openAt("/cases/abc");
     expect(await screen.findByRole("alert")).toHaveTextContent("There is no such case.");
-  });
-
-  it("opens a company from its address and filters companies by name", async () => {
-    const facts = { total_assets: 1, sales: 1, net_income: 1, cash: null, long_term_debt: null, common_equity: null };
-    const company = (id: string, name: string) => ({ id, name, scores_current: true, years: [{ fiscal_year: 2001, status: "in_sample", note: "Fit.", facts, score: null }] });
-    mockApi({
-      "/profiles": () => json({ companies: [{ id: "a", name: "Alpha Inc." }, { id: "b", name: "Beta Corp." }] }),
-      "/profiles/b": () => json(company("b", "Beta Corp.")),
-      "/profiles/a": () => json(company("a", "Alpha Inc.")),
-    });
-    openAt("/companies/b");
-    expect(await screen.findByTestId("profile")).toHaveTextContent("Beta Corp.");
-    fireEvent.change(screen.getByLabelText("Search companies by name"), { target: { value: "alp" } });
-    expect(screen.queryByRole("button", { name: "Beta Corp." })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Alpha Inc." }));
-    expect(window.location.pathname).toBe("/companies/a");
   });
 
   it("opens the menu on small screens and closes it with Escape", () => {

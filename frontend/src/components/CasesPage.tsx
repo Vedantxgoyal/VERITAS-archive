@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { deleteCase, fetchCase, fetchCases, messageOf, updateCase } from "@/api/client";
-import { fmtPct } from "@/lib/format";
+import { fmtPct, when } from "@/lib/format";
 import type { CaseStatus, CaseSummary, SavedCase } from "@/lib/types";
 import { useCaseDrafts, type CaseDraft } from "@/state/caseDrafts";
 import { buttonClass } from "./ui/button";
@@ -10,7 +10,6 @@ import { useToast } from "./ui/Toast";
 
 export const STATUS_LABEL: Record<CaseStatus, string> = { open: "Open", in_review: "In review", closed: "Closed" };
 const FIELD = "mt-1 w-full rounded-xl border border-white/10 bg-black/30 p-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/40 disabled:opacity-60";
-const when = (iso: string) => iso.slice(0, 16).replace("T", " ") + " UTC";
 
 function Detail({ saved, onChanged, onDeleted, onOpen }: { saved: SavedCase; onChanged: (c: SavedCase) => void; onDeleted: () => void; onOpen: (c: SavedCase) => void }) {
   const { drafts, setDraft } = useCaseDrafts();
