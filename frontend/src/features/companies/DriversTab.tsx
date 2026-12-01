@@ -100,7 +100,7 @@ export default function DriversTab({ data }: { data: InvestigateResponse }) {
           ))}
         </ul>
         <p className="mt-3 text-xs text-slate-400">
-          Text-model units. A passage view is planned in the Evidence explorer (not implemented); passages are listed today under Analyze filing, Show the evidence, and in the case file.
+          Text-model units. Use Explore the evidence, above, to see where these words sit in the filing.
         </p>
       </Card>
 

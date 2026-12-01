@@ -317,7 +317,7 @@ describe("App", () => {
     mockApi();
     openAt("/nowhere");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("There is no page here.");
-    for (const name of ["Evidence explorer", "Ask the filing", "Dataset & evaluation", "Settings"])
+    for (const name of ["Ask the filing", "Dataset & evaluation", "Settings"])
       expect(screen.getByLabelText(`${name} (not implemented)`)).toHaveAttribute("aria-disabled", "true");
     expect(screen.queryByRole("link", { name: "Settings" })).not.toBeInTheDocument();
   });

@@ -10,6 +10,7 @@ const TITLES: Record<string, string> = {
   analyze: "Analyze filing",
   companies: "Company search",
   cases: "Investigations",
+  evidence: "Evidence explorer",
   compare: "Compare companies",
   models: "Model intelligence",
   system: "System status",
@@ -32,13 +33,15 @@ export default function AppShell({ health, children }: { health: Health; childre
   const { pathname } = useLocation();
   const section = pathname.split("/")[1] ?? "";
   const home = pathname === "/";
+  const evidence = section === "evidence" || pathname.endsWith("/evidence");
   // a new page starts at the top; choosing another case on the same page does not jump
   const page = section === "cases" ? section : pathname;
 
   useEffect(() => {
-    document.title = TITLES[section] ? `${TITLES[section]} · VERITAS` : "VERITAS · Corporate financial intelligence";
+    const title = evidence ? TITLES.evidence : TITLES[section];
+    document.title = title ? `${title} · VERITAS` : "VERITAS · Corporate financial intelligence";
     document.documentElement.scrollTop = 0;
-  }, [section, page]);
+  }, [section, page, evidence]);
 
   const toggle = () => {
     setCollapsed(!collapsed);
@@ -61,11 +64,11 @@ export default function AppShell({ health, children }: { health: Health; childre
         {home ? (
           <main id="content">{children}</main>
         ) : (
-          <main key={section} id="content" className="mx-auto max-w-6xl space-y-8 px-5 py-10 md:px-8 md:py-12">
+          <main key={section} id="content" className={`mx-auto space-y-8 px-5 py-10 md:px-8 md:py-12 ${evidence ? "max-w-[110rem]" : "max-w-6xl"}`}>
             {children}
             <footer className="space-y-1 border-t border-white/[0.08] pt-4 text-xs text-slate-400">
               <p className="text-slate-300">{RISK_STATEMENT}</p>
-              <p>VERITAS research prototype. Nothing is stored unless you save a case, and nothing is used for training.</p>
+              <p>VERITAS research prototype. Nothing is stored unless you save a case or bookmark a passage, and nothing is used for training.</p>
             </footer>
           </main>
         )}

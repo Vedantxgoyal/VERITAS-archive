@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { short, signed, tone } from "@/lib/format";
 import type { Investigation, Passage } from "@/lib/types";
 import { useAnalysis } from "@/state/analysis";
@@ -163,6 +164,9 @@ export default function InvestigationPanel({ onOpenCase }: { onOpenCase: (id: nu
             Saved as case {savedId}. Open cases
           </button>
         )}
+        <Link to="/evidence/current" className={buttonClass("quiet")}>
+          Open in Evidence explorer
+        </Link>
         <span className="text-xs text-slate-400">The case file is a web page: open it and print to save a PDF.</span>
       </div>
       {error && <ErrorState message={error} />}
