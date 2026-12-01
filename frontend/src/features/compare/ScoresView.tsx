@@ -4,6 +4,7 @@ import RiskBadge from "@/components/ui/RiskBadge";
 import { fmtPct, money } from "@/lib/format";
 import type { CompareCompany } from "@/lib/types";
 import { colorOf, Key, shortName } from "./series";
+import ScrollArea from "@/components/ui/ScrollArea";
 
 const SCORES = [
   ["fusion_percentile", "Fusion, numbers and text (stacked logistic regression)"],
@@ -38,8 +39,8 @@ export default function ScoresView({ companies }: { companies: CompareCompany[] 
       </Card>
 
       <Card eyebrow="Profile" title="Size and level">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <ScrollArea label="Size and level of the chosen companies">
+          <table aria-label="Size and level of the chosen companies" className="w-full text-sm">
             <thead className="text-left text-xs text-slate-400">
               <tr>
                 <th className="py-1 pr-3 font-medium">Company</th>
@@ -52,7 +53,7 @@ export default function ScoresView({ companies }: { companies: CompareCompany[] 
               {companies.map((c, i) => (
                 <tr key={c.id}>
                   <td className="py-2 pr-3">
-                    <Link to={`/companies/${c.id}`} className="flex items-center gap-2 font-semibold text-white hover:text-glow">
+                    <Link to={`/companies/${c.id}`} className="flex items-center gap-2 py-1 font-semibold text-white hover:text-glow">
                       <Key position={i} />
                       {shortName(c.name)}
                     </Link>
@@ -68,7 +69,7 @@ export default function ScoresView({ companies }: { companies: CompareCompany[] 
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
       </Card>
     </>
   );

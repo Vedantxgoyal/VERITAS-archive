@@ -130,7 +130,7 @@ export default function EvidenceExplorer({ data, index, request, startAt = null 
       <div className="xl:hidden">
         <Tabs label="Explorer panels" panelId="explorer" tabs={[["signals", "Signals"], ["text", "Filing text"], ["details", "Details"]]} value={pane} onChange={setPane} />
       </div>
-      <div id="explorer" className="grid items-start gap-4 xl:grid-cols-[14rem_minmax(0,1fr)_17rem] 2xl:grid-cols-[17rem_minmax(0,1fr)_20rem]">
+      <div id="explorer" className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[14rem_minmax(0,1fr)_17rem] 2xl:grid-cols-[17rem_minmax(0,1fr)_20rem]">
         <aside aria-label="Signals" className={`${PANEL} ${hide("signals")}`}>
           <SignalsPanel data={data} index={index} selection={selection} onSelect={select} />
         </aside>
@@ -153,11 +153,11 @@ export default function EvidenceExplorer({ data, index, request, startAt = null 
               <input type="search" aria-label="Search the filing text" placeholder="Search the filing text" value={query} onChange={(e) => search(e.target.value)} className={`${FIELD} min-w-40 flex-1`} />
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-300">
-              <label className="flex items-center gap-2">
+              <label className="flex items-center gap-2 py-1">
                 <input type="checkbox" checked={weights} onChange={(e) => setWeights(e.target.checked)} />
                 Highlight influential words
               </label>
-              <label className="flex items-center gap-2">
+              <label className="flex items-center gap-2 py-1">
                 <input type="checkbox" checked={onlyBookmarks} onChange={(e) => setOnlyBookmarks(e.target.checked)} />
                 Bookmarked only ({bookmarks.marked.size})
               </label>

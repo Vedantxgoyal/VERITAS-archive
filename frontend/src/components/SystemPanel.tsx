@@ -6,6 +6,7 @@ import type { SystemInfo } from "@/lib/types";
 import { buttonClass } from "./ui/button";
 import Card from "./ui/Card";
 import { ErrorState, LoadingState } from "./ui/States";
+import ScrollArea from "@/components/ui/ScrollArea";
 
 const REFRESH_MS = 4000;
 const uptime = (s: number) => (s < 90 ? `${s}s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`);
@@ -92,8 +93,8 @@ export default function SystemPanel() {
         {timings.overall === null ? (
           <p className="text-sm text-slate-400">No other request has been served yet.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <ScrollArea label="Request timings">
+            <table aria-label="Request timings" className="w-full text-sm">
               <thead className="text-xs text-slate-400">
                 <tr>
                   <th className="py-1 text-left font-medium">Request</th>
@@ -115,7 +116,7 @@ export default function SystemPanel() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollArea>
         )}
       </Card>
 

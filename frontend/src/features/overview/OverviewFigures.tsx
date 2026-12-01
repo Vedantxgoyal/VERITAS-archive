@@ -7,6 +7,7 @@ import { ErrorState, LoadingState } from "@/components/ui/States";
 import { useRequest } from "@/hooks/useRequest";
 import { fmtPct, when } from "@/lib/format";
 import type { LevelCounts, Overview } from "@/lib/types";
+import ScrollArea from "@/components/ui/ScrollArea";
 
 const BAR = { Low: "bg-emerald-400", Medium: "bg-amber-400", High: "bg-red-400", Unscored: "bg-slate-500" };
 const LEVELS = ["Low", "Medium", "High", "Unscored"] as const;
@@ -64,8 +65,8 @@ function Recent({ cases }: { cases: Overview["cases"]["recent"] }) {
       </p>
     );
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+    <ScrollArea label="Recent investigations">
+      <table aria-label="Recent investigations" className="w-full text-sm">
         <thead className="text-left text-xs text-slate-400">
           <tr>
             <th className="py-1 pr-3 font-medium">Company</th>
@@ -96,7 +97,7 @@ function Recent({ cases }: { cases: Overview["cases"]["recent"] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollArea>
   );
 }
 

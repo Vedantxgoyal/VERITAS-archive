@@ -3,6 +3,7 @@ import Card from "@/components/ui/Card";
 import { short } from "@/lib/format";
 import type { Comparison } from "@/lib/types";
 import { Key, shortName } from "./series";
+import ScrollArea from "@/components/ui/ScrollArea";
 
 const Flag = ({ children }: { children: string }) => <span className="ml-1 rounded-full bg-amber-400/15 px-1.5 text-[10px] text-amber-200">{children}</span>;
 
@@ -80,8 +81,8 @@ export default function RatiosView({ data }: { data: Comparison }) {
             </button>
           ))}
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <ScrollArea label="Financial measures of the chosen companies">
+          <table aria-label="Financial measures of the chosen companies" className="w-full text-sm">
             <thead className="text-xs text-slate-400">
               <tr>
                 <th className="py-1 pr-3 text-left font-medium">Measure</th>
@@ -99,7 +100,7 @@ export default function RatiosView({ data }: { data: Comparison }) {
               {features.map((f) => (
                 <tr key={f.feature} className={f.feature === shown ? "bg-brand-500/10" : undefined}>
                   <td className="py-2 pr-3">
-                    <button type="button" aria-pressed={f.feature === shown} onClick={() => setFeature(f.feature)} className="text-left text-slate-100 hover:text-glow">
+                    <button type="button" aria-pressed={f.feature === shown} onClick={() => setFeature(f.feature)} className="py-1 text-left text-slate-100 hover:text-glow">
                       {f.label}
                     </button>
                   </td>
@@ -123,7 +124,7 @@ export default function RatiosView({ data }: { data: Comparison }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
         <p className="mt-3 text-xs text-slate-400">"Clipped" means the model moved the value to the edge of its training range; the value shown is the original.</p>
       </Card>
       {shown && <Distribution data={data} feature={shown} />}

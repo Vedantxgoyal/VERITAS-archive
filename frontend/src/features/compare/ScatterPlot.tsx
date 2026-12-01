@@ -1,4 +1,5 @@
 import { short } from "@/lib/format";
+import ScrollArea from "@/components/ui/ScrollArea";
 
 export interface Point {
   id: string;
@@ -51,7 +52,7 @@ export default function ScatterPlot({ points, xLabel, yLabel, xLog = false, xRan
   const x = (v: number) => M.l + sx.at(v) * (W - M.l - M.r);
   const y = (v: number) => H - M.b - sy.at(v) * (H - M.t - M.b);
   return (
-    <div className="overflow-x-auto">
+    <ScrollArea label={`${yLabel} against ${xLabel}, chart`}>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-[32rem]" role="group" aria-label={`${yLabel} against ${xLabel}`}>
         {sy.ticks.map((t) => (
           <g key={`y${t}`}>
@@ -91,6 +92,6 @@ export default function ScatterPlot({ points, xLabel, yLabel, xLog = false, xRan
           );
         })}
       </svg>
-    </div>
+    </ScrollArea>
   );
 }

@@ -7,6 +7,7 @@ import { ErrorState, LoadingState } from "@/components/ui/States";
 import { useRequest } from "@/hooks/useRequest";
 import { fmtPct, money } from "@/lib/format";
 import type { CompanyRow } from "@/lib/types";
+import ScrollArea from "@/components/ui/ScrollArea";
 
 type SortKey = "name" | "fiscal_year" | "total_assets" | "fusion_percentile";
 const COLUMNS: { key: SortKey; label: string; numeric?: boolean }[] = [
@@ -87,15 +88,15 @@ export default function CompanySearch() {
       {shown.length === 0 ? (
         <p className="mt-6 text-sm text-slate-300">No company matches. Only the example companies can be searched.</p>
       ) : (
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-sm">
+        <ScrollArea label="Example companies" className="mt-4 overflow-x-auto">
+          <table aria-label="Example companies" className="w-full text-sm">
             <thead className="text-xs text-slate-400">
               <tr className="border-b border-white/10">
                 {COLUMNS.map((c) => (
                   <th key={c.key} aria-sort={sort === c.key ? (down ? "descending" : "ascending") : undefined} className={`py-2 pr-4 font-medium ${c.numeric ? "text-right" : "text-left"}`}>
                     <button
                       type="button"
-                      className="font-medium hover:text-white"
+                      className="py-1 font-medium hover:text-white"
                       // a new column starts ascending for names and descending for numbers
                       onClick={() => change({ sort: c.key, dir: (sort === c.key ? !down : c.numeric) ? "desc" : "" })}
                     >
@@ -138,7 +139,7 @@ export default function CompanySearch() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
       )}
       <p className="mt-4 text-xs leading-relaxed text-slate-400">
         Ticker and industry are not in the research data. The percentile is a rank against training-period filings, not a probability.

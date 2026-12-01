@@ -6,6 +6,7 @@ import { useAnalysis } from "@/state/analysis";
 import { buttonClass } from "./ui/button";
 import Card from "./ui/Card";
 import { ErrorState } from "./ui/States";
+import ScrollArea from "@/components/ui/ScrollArea";
 
 
 function Highlighted({ passage }: { passage: Passage }) {
@@ -30,7 +31,7 @@ function Highlighted({ passage }: { passage: Passage }) {
 function PassageList({ title, items, empty }: { title: string; items: Passage[]; empty: string }) {
   return (
     <div>
-      <h4 className="mb-2 text-sm font-semibold text-white">{title}</h4>
+      <h3 className="mb-2 text-sm font-semibold text-white">{title}</h3>
       {items.length === 0 && <p className="text-sm text-slate-400">{empty}</p>}
       <ul className="space-y-3">
         {items.map((p) => (
@@ -41,9 +42,11 @@ function PassageList({ title, items, empty }: { title: string; items: Passage[];
               </span>
               <span className={tone(p.contribution)}>{signed(p.contribution, 4)}</span>
             </p>
-            <p className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-200">
-              <Highlighted passage={p} />
-            </p>
+            <ScrollArea label={`Passage ${p.index} text`} className="mt-2 max-h-48 overflow-y-auto">
+              <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-200">
+                <Highlighted passage={p} />
+              </p>
+            </ScrollArea>
             <p className="mt-2 text-xs text-slate-400">
               Terms: {p.terms.map((t) => `"${t.term}" ${signed(t.contribution, 4)}`).join(", ")}. With generic terms: {signed(p.contribution_with_generic_terms, 4)}.
             </p>
@@ -64,11 +67,11 @@ function Report({ inv }: { inv: Investigation }) {
           {source.company}. {source.description}
           {source.filing && ` Filing ${source.filing.filename} (CIK ${source.filing.cik}).`}
         </p>
-        <table className="w-full text-sm">
+        <table aria-label="Score contributions by group" className="w-full text-sm">
           <tbody className="divide-y divide-white/10">
             {reasons.groups.map((g) => (
               <tr key={g.group}>
-                <td className="py-2 text-slate-200">{g.group}</td>
+                <th scope="row" className="py-2 text-left font-normal text-slate-200">{g.group}</th>
                 <td className={`py-2 text-right font-mono ${tone(g.contribution)}`}>{signed(g.contribution)}</td>
                 <td className="py-2 text-right font-mono text-slate-400">{Math.round(100 * g.share_of_movement)}%</td>
               </tr>
@@ -96,11 +99,11 @@ function Report({ inv }: { inv: Investigation }) {
         {!peers.available ? (
           <p className="text-sm text-slate-400">No peer comparison: {peers.reason}</p>
         ) : (
-          <div className="overflow-x-auto">
+          <ScrollArea label="Comparison with peers">
             <p className="mb-2 text-xs text-slate-400">
               {peers.peers} peers in FY{peers.fiscal_year}.
             </p>
-            <table className="w-full text-sm">
+            <table aria-label="Comparison with peers" className="w-full text-sm">
               <thead className="text-left text-xs text-slate-400">
                 <tr>
                   <th className="py-1">Measure</th>
@@ -122,7 +125,7 @@ function Report({ inv }: { inv: Investigation }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollArea>
         )}
       </Card>
 

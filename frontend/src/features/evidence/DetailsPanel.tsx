@@ -30,7 +30,7 @@ function FactorDetail({ factor: f, peers, onSearch }: { factor: DetailFactor; pe
   const word = SEARCH_WORDS[f.feature];
   return (
     <section aria-label="Selected financial contributor" className="space-y-2">
-      <h3 className="text-sm font-semibold text-white">{f.label}</h3>
+      <h2 className="text-sm font-semibold text-white">{f.label}</h2>
       <p className={`font-mono text-sm ${tone(f.contribution)}`}>
         {signed(f.contribution)} {f.contribution > 0 ? "raises" : "lowers"} the fusion score
       </p>
@@ -65,7 +65,7 @@ function PassageDetail({ passage: p, index, request, bookmarked, onBookmark }: {
   };
   return (
     <section aria-label="Selected passage" className="space-y-3">
-      <h3 className="text-sm font-semibold text-white">Passage {p.index}</h3>
+      <h2 className="text-sm font-semibold text-white">Passage {p.index}</h2>
       <dl className="space-y-2">
         <Fact label="Text location">
           Characters {p.start.toLocaleString("en-US")} to {p.end.toLocaleString("en-US")} of the analysed text
@@ -113,7 +113,7 @@ export default function DetailsPanel({ data, index, request, selection, passage,
       {factor && <FactorDetail factor={factor} peers={data.investigation.peers} onSearch={onSearch} />}
       {term && (
         <section aria-label="Selected term" className="space-y-1">
-          <h3 className="text-sm font-semibold text-white">"{term.term}"</h3>
+          <h2 className="text-sm font-semibold text-white">"{term.term}"</h2>
           <p className={`font-mono text-sm ${tone(term.contribution)}`}>
             {signed(term.contribution, 4)} to the text score
           </p>
@@ -130,7 +130,7 @@ export default function DetailsPanel({ data, index, request, selection, passage,
       )}
 
       <section aria-label="Source" className="border-t border-white/10 pt-4">
-        <h3 className="label-eyebrow mb-2">Source</h3>
+        <h2 className="label-eyebrow mb-2">Source</h2>
         <dl className="space-y-2">
           <Fact label="Company">{source.company}</Fact>
           <Fact label="Filing type">MD&A (Item 7) text only</Fact>
@@ -144,14 +144,14 @@ export default function DetailsPanel({ data, index, request, selection, passage,
           </Fact>
         </dl>
         {source.filing && (
-          <a href={`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${source.filing.cik}`} target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs text-glow underline underline-offset-2">
+          <a href={`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${source.filing.cik}`} target="_blank" rel="noreferrer" className="mt-3 inline-block py-1 text-xs text-glow underline underline-offset-2">
             Company's filings on sec.gov (not a link to this exact file)
           </a>
         )}
       </section>
 
       <section aria-label="Limitations" className="border-t border-white/10 pt-4 text-xs leading-relaxed text-slate-400">
-        <h3 className="label-eyebrow mb-2">How to read this</h3>
+        <h2 className="label-eyebrow mb-2">How to read this</h2>
         <p className="text-amber-200">{index.method}</p>
         <p className="mt-2">{index.generic_rule}</p>
       </section>

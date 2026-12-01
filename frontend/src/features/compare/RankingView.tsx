@@ -6,6 +6,7 @@ import { fmtPct } from "@/lib/format";
 import type { CompanyRow } from "@/lib/types";
 import ScatterPlot from "./ScatterPlot";
 import { colorOf, letterOf, MAX_COMPANIES, shortName } from "./series";
+import ScrollArea from "@/components/ui/ScrollArea";
 
 type Key = "fusion_percentile" | "financial_percentile" | "nlp_percentile";
 const COLUMNS: [Key, string][] = [
@@ -39,8 +40,8 @@ export default function RankingView({ companies, chosen, onToggle }: Props) {
         <ScatterPlot points={points} xLabel="Total assets, US$ m" yLabel="Fusion percentile" xLog yRange={[0, 100]} onSelect={onToggle} />
       </Card>
       <Card testId="ranking" eyebrow="Ranking" title="All example companies" subtitle="Choose a column to rank by. Real and fictional examples are not comparable with each other.">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <ScrollArea label="Ranking of example companies">
+          <table aria-label="Ranking of example companies" className="w-full text-sm">
             <thead className="text-xs text-slate-400">
               <tr className="border-b border-white/10">
                 <th className="py-2 pr-3 text-left font-medium">#</th>
@@ -63,7 +64,7 @@ export default function RankingView({ companies, chosen, onToggle }: Props) {
                   <tr key={c.id} data-testid="ranking-row">
                     <td className="py-2 pr-3 font-mono text-slate-400">{c[by] === null ? "-" : i + 1}</td>
                     <td className="py-2 pr-3">
-                      <Link to={`/companies/${c.id}`} className="font-semibold text-white hover:text-glow">
+                      <Link to={`/companies/${c.id}`} className="inline-block py-1 font-semibold text-white hover:text-glow">
                         {shortName(c.name)}
                       </Link>
                       <span className="block text-xs text-slate-400">{c.real ? `Real, FY${c.fiscal_year}` : "Fictional"}</span>
@@ -93,7 +94,7 @@ export default function RankingView({ companies, chosen, onToggle }: Props) {
               })}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
       </Card>
     </>
   );

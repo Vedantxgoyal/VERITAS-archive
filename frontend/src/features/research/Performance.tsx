@@ -3,6 +3,7 @@ import Card from "@/components/ui/Card";
 import Tabs from "@/components/ui/Tabs";
 import type { ModelResults, SplitName, SplitResult } from "@/lib/types";
 import { CUTS, metricLabel, metricValue, randomValue } from "./metrics";
+import ScrollArea from "@/components/ui/ScrollArea";
 
 export type SplitTab = "training" | SplitName;
 export const SPLIT_TABS: [SplitTab, string][] = [["training", "Training"], ["validation", "Validation"], ["test", "Test"], ["late", "Late period"]];
@@ -71,14 +72,14 @@ function Results({ block }: { block: SplitResult }) {
             ))}
           </select>
         </label>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <ScrollArea label="Model results">
+          <table aria-label="Model results" className="w-full text-sm">
             <thead className="text-xs text-slate-400">
               <tr className="border-b border-white/10">
                 <th className="py-2 pr-3 text-left font-medium">Model</th>
                 {columns.map((c) => (
                   <th key={c} className="px-2 py-2 text-right font-medium">
-                    <button type="button" aria-pressed={c === shown} onClick={() => setMetric(c)} className={`font-medium hover:text-white ${c === shown ? "text-glow" : ""}`}>
+                    <button type="button" aria-pressed={c === shown} onClick={() => setMetric(c)} className={`py-1 font-medium hover:text-white ${c === shown ? "text-glow" : ""}`}>
                       {metricLabel(c)}
                     </button>
                   </th>
@@ -103,7 +104,7 @@ function Results({ block }: { block: SplitResult }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
         <p className="mb-4 mt-2 text-xs text-slate-400">PR-AUC is the primary metric. Choose a column heading to chart it. Intervals come from resampling whole firms.</p>
         <Chart block={block} metric={shown} />
       </Card>

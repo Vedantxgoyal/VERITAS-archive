@@ -8,6 +8,7 @@ import { useRequest } from "@/hooks/useRequest";
 import { when } from "@/lib/format";
 import type { CaseEvidence } from "@/lib/types";
 import { useCaseDrafts } from "@/state/caseDrafts";
+import ScrollArea from "@/components/ui/ScrollArea";
 
 function Item({ item, closed, onChanged }: { item: CaseEvidence; closed: boolean; onChanged: () => void }) {
   const { evidenceNotes, setEvidenceNote } = useCaseDrafts();
@@ -40,7 +41,9 @@ function Item({ item, closed, onChanged }: { item: CaseEvidence; closed: boolean
       <p className="font-mono text-xs text-slate-400">
         Characters {item.start.toLocaleString("en-US")}-{item.end.toLocaleString("en-US")}, added {when(item.created_at)}
       </p>
-      <blockquote className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words border-l-2 border-glow/50 pl-3 text-sm leading-relaxed text-slate-100">{item.quote}</blockquote>
+      <ScrollArea label="Quoted passage" className="max-h-48 overflow-y-auto">
+        <blockquote className="whitespace-pre-wrap break-words border-l-2 border-glow/50 pl-3 text-sm leading-relaxed text-slate-100">{item.quote}</blockquote>
+      </ScrollArea>
       <label className="block text-xs text-slate-400">
         Your note on this passage
         <textarea

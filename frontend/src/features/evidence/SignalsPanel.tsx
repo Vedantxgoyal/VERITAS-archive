@@ -27,7 +27,7 @@ export default function SignalsPanel({ data, index, selection, onSelect }: Props
   return (
     <div className="space-y-5">
       <section aria-label="Risk signals">
-        <h3 className="label-eyebrow mb-2">Risk signals</h3>
+        <h2 className="label-eyebrow mb-2">Risk signals</h2>
         <RiskBadge level={result.risk_level} className="px-3 py-1 text-xs uppercase">
           {result.risk_level} risk rank
         </RiskBadge>
@@ -48,7 +48,7 @@ export default function SignalsPanel({ data, index, selection, onSelect }: Props
       </section>
 
       <section aria-label="Text contributors">
-        <h3 className="label-eyebrow mb-1">Text contributors</h3>
+        <h2 className="label-eyebrow mb-1">Text contributors</h2>
         <label className="mb-1 flex items-center gap-2 text-xs text-slate-400">
           <input type="checkbox" checked={generic} onChange={(e) => setGeneric(e.target.checked)} />
           Include generic and size words
@@ -71,7 +71,7 @@ export default function SignalsPanel({ data, index, selection, onSelect }: Props
       </section>
 
       <section aria-label="Financial contributors">
-        <h3 className="label-eyebrow mb-1">Financial contributors</h3>
+        <h2 className="label-eyebrow mb-1">Financial contributors</h2>
         <ul>
           {factors.map((f) => {
             const on = selection?.type === "factor" && selection.feature === f.feature;
@@ -86,7 +86,7 @@ export default function SignalsPanel({ data, index, selection, onSelect }: Props
           })}
         </ul>
         {supplied.length > 8 && (
-          <button type="button" className="mt-1 px-2.5 text-xs text-glow underline underline-offset-2" onClick={() => setAllFactors(!allFactors)}>
+          <button type="button" className="mt-1 px-2.5 py-1 text-xs text-glow underline underline-offset-2" onClick={() => setAllFactors(!allFactors)}>
             {allFactors ? "Show the largest 8" : `Show all ${supplied.length}`}
           </button>
         )}

@@ -3,6 +3,7 @@ import Card from "@/components/ui/Card";
 import { fmtPct, money } from "@/lib/format";
 import type { CompareCompany, ProfileYear } from "@/lib/types";
 import { colorOf, Key, letterOf, shortName } from "./series";
+import ScrollArea from "@/components/ui/ScrollArea";
 
 type Metric = "percentile" | "total_assets" | "sales" | "net_income";
 const METRICS: [Metric, string][] = [
@@ -69,7 +70,7 @@ export default function HistoryView({ companies }: { companies: CompareCompany[]
             );
           })}
         </div>
-        <div className="overflow-x-auto">
+        <ScrollArea label="Chart of the chosen companies">
           <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-[34rem]" role="img" aria-label={`${title} by fiscal year`}>
             {ticks.map((t) => (
               <g key={t}>
@@ -101,13 +102,13 @@ export default function HistoryView({ companies }: { companies: CompareCompany[]
               </g>
             ))}
           </svg>
-        </div>
+        </ScrollArea>
         {without.length > 0 && <p className="mt-2 text-xs text-slate-400">No profile: {without.map((c) => shortName(c.name)).join(", ")}.</p>}
       </Card>
 
       <Card eyebrow="Values" title="The same figures as a table">
-        <div className="max-h-96 overflow-auto">
-          <table className="w-full text-sm">
+        <ScrollArea label="Chosen companies by fiscal year" className="max-h-96 overflow-auto">
+          <table aria-label="Chosen companies by fiscal year" className="w-full text-sm">
             <thead className="sticky top-0 bg-surface text-xs text-slate-400">
               <tr>
                 <th className="py-1 pr-3 text-left font-medium">Fiscal year</th>
@@ -143,7 +144,7 @@ export default function HistoryView({ companies }: { companies: CompareCompany[]
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
         {metric === "percentile" && <p className="mt-2 text-xs text-amber-200">Italic values are in-sample and must not be compared with unused years.</p>}
       </Card>
     </>

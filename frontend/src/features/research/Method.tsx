@@ -1,6 +1,7 @@
 import Card from "@/components/ui/Card";
 import type { ModelResults } from "@/lib/types";
 import { metricValue } from "./metrics";
+import ScrollArea from "@/components/ui/ScrollArea";
 
 const LIMITS = [
   "Discrimination is weak: on held-out years the models beat random ranking, but not by much, and most flagged filings are not known cases.",
@@ -24,8 +25,8 @@ export default function Method({ data }: { data: ModelResults }) {
       </Card>
 
       <Card eyebrow="Method" title="How the models were built" subtitle="Time-ordered splits; settings chosen on validation only; nothing learned from test rows; each model scored on the test set once. Fusion uses a text score produced without seeing the row's own firm.">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <ScrollArea label="How the models were built">
+          <table aria-label="How the models were built" className="w-full text-sm">
             <thead className="text-left text-xs text-slate-400">
               <tr>
                 <th className="py-1 pr-3 font-medium">Model</th>
@@ -53,12 +54,12 @@ export default function Method({ data }: { data: ModelResults }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
       </Card>
 
       {size ? (
         <Card testId="size-control" eyebrow="Size check, validation only" title="How much is just company size?" subtitle={size.caveat}>
-          <table className="w-full text-sm">
+          <table aria-label="Company size compared with the models" className="w-full text-sm">
             <thead className="text-xs text-slate-400">
               <tr>
                 <th className="py-1 text-left font-medium">Model</th>

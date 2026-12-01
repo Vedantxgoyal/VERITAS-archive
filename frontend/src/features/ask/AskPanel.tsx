@@ -52,7 +52,7 @@ function Passage({ rank, passage: p, result, request, explorer }: { rank: number
   return (
     <article data-testid="found-passage" aria-label={`Evidence ${rank}`} className="glass space-y-3 p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-sm font-semibold text-white">Evidence {rank}</h3>
+        <h2 className="text-sm font-semibold text-white">Evidence {rank}</h2>
         <p className="font-mono text-xs text-slate-400">
           Passage {p.index} of {result.passages_total}, characters {p.start.toLocaleString("en-US")}-{p.end.toLocaleString("en-US")}
         </p>
@@ -194,7 +194,7 @@ export default function AskPanel({ request, explorer }: Props) {
             <ul className="space-y-1">
               {asked.map((q) => (
                 <li key={q}>
-                  <button type="button" disabled={busy} onClick={() => void run(q)} className="text-left text-xs text-slate-200 hover:text-glow">
+                  <button type="button" disabled={busy} onClick={() => void run(q)} className="py-1 text-left text-xs text-slate-200 hover:text-glow">
                     {q}
                   </button>
                 </li>
