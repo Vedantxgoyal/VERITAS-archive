@@ -34,6 +34,7 @@ import serving_model  # noqa: E402,F401  (imported so joblib can unpickle Servin
 import casefile  # noqa: E402
 import cases  # noqa: E402
 import evidence as evidence_mod  # noqa: E402  (`evidence` is also a route name below)
+import overview  # noqa: E402
 import peers  # noqa: E402
 import profiles  # noqa: E402
 
@@ -419,7 +420,58 @@ def profile(company_id: str) -> dict:
     company = next((c for c in data["companies"] if c["id"] == company_id), None)
     if company is None:
         raise HTTPException(404, detail="unknown company")
-    return {**company, "scores_current": data["scores_current"]}
+    years = [{**y, "period": overview.period_of(y["fiscal_year"])} for y in company["years"]]
+    return {**company, "years": years, "scores_current": data["scores_current"]}
+
+
+def _example_request(company: dict) -> PredictRequest:
+    keys = ("financial_features", "previous_year_features", "supplied_ratios", "mda_text")
+    return PredictRequest(**{k: company[k] for k in keys if company.get(k) is not None})
+
+
+def _score_example(company: dict) -> dict:
+    """The list entry for one example. Calls the model directly, so listing is not counted as a prediction served."""
+    model, result, reason = app.state.model, None, None
+    if model is None:
+        reason = "The model is not loaded."
+    else:
+        try:
+            req = _example_request(company)
+            previous = req.previous_year_features.items() if req.previous_year_features else None
+            result = model.predict(req.financial_features.items(), req.mda_text, previous, req.supplied_ratios)
+        except serving_model.InsufficientInput:
+            reason = "Too little input to give a score."
+        except Exception:
+            log.exception("could not score example %s", company.get("id"))
+            reason = "This example could not be scored."
+    return overview.company_row(company, result, reason)
+
+
+def _company_rows() -> list[dict]:
+    """All example companies with their rank, computed once per model and set of examples."""
+    companies = _demos()["companies"]
+    key = (id(app.state.model), hashlib.sha256(json.dumps(companies, sort_keys=True).encode()).hexdigest())
+    if getattr(app.state, "rows_key", None) != key:
+        app.state.rows, app.state.rows_key = [_score_example(c) for c in companies], key
+    return app.state.rows
+
+
+@app.get("/companies")
+def company_list() -> dict:
+    """The example companies for search. No research dataset row is scored."""
+    return {"companies": _company_rows()}
+
+
+@app.get("/companies/{company_id}/investigation")
+def company_investigation(company_id: str) -> dict:
+    """One example company with its inputs, result and evidence. Nothing is stored."""
+    company = next((c for c in _demos()["companies"] if c["id"] == company_id), None)
+    if company is None:
+        raise HTTPException(404, detail="unknown company")
+    req = _example_request(company)
+    out = _investigate(req)
+    row = overview.company_row(company, out["result"], None)
+    return {"company": row, "request": req.model_dump(exclude_none=True), **out}
 
 
 def local_only(request: Request) -> None:
@@ -526,6 +578,30 @@ def predict(req: PredictRequest) -> dict:
     except Exception:
         log.exception("prediction failed")
         raise HTTPException(500, detail="prediction failed; see server log") from None
+
+
+@app.get("/overview", dependencies=[Depends(local_only)])  # includes saved case titles, so as private as /cases
+def overview_summary() -> dict:
+    """Figures for the opening page: examples, profile years and saved cases. Every count states its source."""
+    rows = _company_rows()
+    try:
+        profile_data = _profiles()
+    except HTTPException:
+        profile_data = None
+    saved = cases.listing(_cases_path())
+    recent = []
+    for summary in saved[:5]:
+        case = cases.get(_cases_path(), summary["id"])
+        if case is not None:
+            recent.append({**summary, "fiscal_year": case["snapshot"].get("fiscal_year")})
+    model = app.state.model
+    return {
+        "model": {"loaded": model is not None, "version": None if model is None else model.version},
+        "companies": {"total": len(rows), "real": sum(r["real"] for r in rows), "fictional": sum(not r["real"] for r in rows)},
+        "distribution": None if model is None else overview.distribution(rows),
+        "profiles": overview.profile_counts(profile_data),
+        "cases": {**overview.case_counts(saved), "recent": recent},
+    }
 
 
 app.include_router(case_routes)  # after `predict`, which saving a case calls

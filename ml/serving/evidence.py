@@ -46,19 +46,46 @@ def group_of(name: str) -> str:
     return "Balance sheet and profit mix"
 
 
+# A second grouping, by accounting theme, for reading the factors. The model itself has no groups, and the
+# assignment is a judgement. `reason_groups` (used in the case file) is unchanged.
+CATEGORIES = {
+    "Size": {"log_at"},
+    "Profitability": {"EBIT", "reoa", "ch_roa", "gmi", "ib_at", "ni_at", "cogs_at", "txt_at", "re_at"},
+    "Accruals": {"dch_wc", "ch_rsst", "dch_rec", "dch_inv", "soft_assets", "dsri", "dpi"},
+    "Leverage": {"dlc_at", "dltt_at", "lt_at", "xint_at", "ceq_at", "z_x4", "lvgi"},
+    "Liquidity": {"act_at", "lct_at", "che_at", "ivst_at", "rect_at", "invt_at", "ap_at", "txp_at", "z_x1"},
+    "Growth": {"sgi", "ch_cs", "ch_cm", "ch_fcf"},
+    "Asset mix and activity": {"sale_at", "ppegt_at", "ivao_at", "dp_at"},
+    "Market and financing": {"bm", "issue", "prcc_f_at", "csho_at", "sstk_at", "dltis_at", "pstk_at"},
+    "Composite score": {"z_score"},
+}
+NOT_SUPPLIED = "Inputs not supplied"
+CATEGORY_ORDER = [*CATEGORIES, NOT_SUPPLIED]
+
+
+def category_of(name: str) -> str:
+    if name.endswith("__missing"):
+        return NOT_SUPPLIED
+    return next(category for category, members in CATEGORIES.items() if name in members)
+
+
 def financial_detail(model: ServingModel, scored: dict, feats: pd.DataFrame) -> list[dict]:
     """Every financial feature with its exact contribution and whether its value was estimated or clipped."""
     names = model.fin_pre.feature_names()
     contrib = model.fusion_model.coef_[0][: len(names)] * scored["x_fin"][0]
     out = []
-    for name, c in zip(names, contrib, strict=True):
+    for name, c, z in zip(names, contrib, scored["x_fin"][0], strict=True):
         indicator = name.endswith("__missing")
         raw = None if indicator else feats.iloc[0][name]
         missing = not indicator and pd.isna(raw)
         clipped = not indicator and not missing and not (model.fin_pre.lo[name] <= raw <= model.fin_pre.hi[name])
         label = model.feature_label(name.removesuffix("__missing")) + (" (not supplied)" if indicator else "")
         out.append({"feature": name, "label": label, "group": group_of(name), "contribution": float(c),
-                    "value": None if indicator or missing else float(raw), "estimated": bool(missing), "clipped": bool(clipped)})
+                    "value": None if indicator or missing else float(raw), "estimated": bool(missing), "clipped": bool(clipped),
+                    "category": category_of(name), "standardised_value": float(z),
+                    "training_median": None if indicator else float(model.fin_pre.median[name]),
+                    "training_low": None if indicator else float(model.fin_pre.lo[name]),
+                    "training_high": None if indicator else float(model.fin_pre.hi[name])})
     return sorted(out, key=lambda f: -abs(f["contribution"]))
 
 
