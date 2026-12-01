@@ -1,5 +1,5 @@
 import type {
-  CaseStatus, CaseSummary, CompanyInvestigation, CompanyProfile, CompanyRow, Overview, DemosResponse, Evidence, InvestigateResponse, PredictRequest, PredictResponse, SavedCase, SystemInfo,
+  CaseStatus, CaseSummary, CompanyInvestigation, CompanyProfile, CompanyRow, Overview, PassageIndex, DemosResponse, Evidence, InvestigateResponse, PredictRequest, PredictResponse, SavedCase, SystemInfo,
 } from "@/lib/types";
 
 const BASE = "/api";
@@ -48,6 +48,7 @@ async function call<T>(path: string, init?: RequestInit, read: (r: Response) => 
 
 export const predict = (req: PredictRequest) => call<PredictResponse>("/predict", { method: "POST", body: JSON.stringify(req) });
 export const investigate = (req: PredictRequest) => call<InvestigateResponse>("/investigate", { method: "POST", body: JSON.stringify(req) });
+export const fetchPassages = (req: PredictRequest) => call<PassageIndex>("/passages", { method: "POST", body: JSON.stringify(req) });
 export const fetchCaseFile = (req: PredictRequest) => call<string>("/casefile", { method: "POST", body: JSON.stringify(req) }, (r) => r.text());
 export const fetchOverview = () => call<Overview>("/overview");
 export const fetchCompanies = () => call<{ companies: CompanyRow[] }>("/companies");

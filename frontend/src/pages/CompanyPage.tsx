@@ -118,6 +118,9 @@ function Header({ data }: { data: CompanyInvestigation }) {
         >
           Open in Analyze
         </button>
+        <Link to={`/companies/${company.id}/evidence`} className={buttonClass("quiet")}>
+          Explore the evidence
+        </Link>
         <Link to="/companies" className={buttonClass("quiet")}>
           All companies
         </Link>

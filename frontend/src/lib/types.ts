@@ -293,3 +293,24 @@ export interface Overview {
     | { available: true; companies: number; firm_years: number; scored: number; in_sample: number; unused: number; withheld: number; scores_current: boolean };
   cases: { total: number; open: number; in_review: number; closed: number; high_active: number; recent: (CaseSummary & { fiscal_year: number | null })[] };
 }
+
+export interface TermHit {
+  term: string;
+  contribution: number;
+  generic: boolean;
+  /** [start, end] positions in the whole text, counted in characters (code points) */
+  spans: [number, number][];
+}
+
+/** A passage is the slice start..end of the text; highlights are relative to its start. */
+export type IndexedPassage = Omit<Passage, "text">;
+
+export interface PassageIndex {
+  text: string;
+  source: Investigation["source"];
+  passages: IndexedPassage[];
+  terms: TermHit[];
+  generic_rule: string;
+  method: string;
+  units: string;
+}
