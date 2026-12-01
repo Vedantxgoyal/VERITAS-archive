@@ -448,3 +448,38 @@ export interface DatasetFacts {
   v2: { status: string; gate: { set: string; events: number; minimum: number; met: boolean }[] } | null;
   unavailable: string[];
 }
+
+export interface FoundPassage {
+  index: number;
+  start: number;
+  end: number;
+  text: string;
+  score: number;
+  coverage: number;
+  matched: string[];
+  /** positions relative to the passage, counted in characters (code points) */
+  highlights: [number, number][];
+  sentence: [number, number];
+}
+
+export interface AskResult {
+  question: string;
+  answerable: boolean;
+  reason: string | null;
+  terms: { word: string; found_in: number }[];
+  passages: FoundPassage[];
+  passages_total: number;
+  method: string;
+  source: Investigation["source"];
+}
+
+export interface AskEvaluation {
+  run_at: string;
+  verified_by: string | null;
+  current: boolean;
+  summary: {
+    answerable: { questions: number; complete: number; partial: number; missed: number; wrongly_declined: number; first_passage_relevant: number };
+    unanswerable: { questions: number; correctly_declined: number };
+    judgement: { questions: number; correctly_declined: number };
+  };
+}

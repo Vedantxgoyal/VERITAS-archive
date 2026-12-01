@@ -9,19 +9,25 @@ import { ErrorState, LoadingState } from "@/components/ui/States";
 import { useRequest } from "@/hooks/useRequest";
 import { useAnalysis } from "@/state/analysis";
 
+const TOOLS = {
+  evidence: { eyebrow: "Evidence explorer", light: "Read the", strong: "evidence.", subtitle: "Open a filing's text, see where the wording that moved the text score sits, search it, and copy exact citations.", current: "Explore the current analysis" },
+  ask: { eyebrow: "Ask the filing", light: "Ask the", strong: "filing.", subtitle: "Ask about a filing and get the exact passages that share your words, or be told there is not enough evidence. No language model writes anything.", current: "Ask about the current analysis" },
+};
+
 /** Choose whose filing text to examine. */
-export default function EvidenceIndexPage() {
+export default function ToolIndexPage({ tool }: { tool: keyof typeof TOOLS }) {
+  const text = TOOLS[tool];
   const { data, error, retry } = useRequest("companies", fetchCompanies);
   const { analysed, active } = useAnalysis();
   const [query, setQuery] = useState("");
   const shown = data?.companies.filter((c) => c.name.toLowerCase().includes(query.trim().toLowerCase())) ?? [];
   return (
     <>
-      <PageHeader eyebrow="Evidence explorer" light="Read the" strong="evidence." subtitle="Open a filing's text, see where the wording that moved the text score sits, search it, and copy exact citations." />
+      <PageHeader eyebrow={text.eyebrow} light={text.light} strong={text.strong} subtitle={text.subtitle} />
       {analysed && (
         <Card title="Your current analysis" subtitle={active ? active.name : "The figures and text you entered on the Analyze page."}>
-          <Link to="/evidence/current" className={buttonClass()}>
-            Explore the current analysis
+          <Link to={`/${tool}/current`} className={buttonClass()}>
+            {text.current}
           </Link>
         </Card>
       )}
@@ -48,7 +54,7 @@ export default function EvidenceIndexPage() {
                     {c.name.replace(" (synthetic)", "")}: {c.unscored_reason}
                   </span>
                 ) : (
-                  <Link to={`/companies/${c.id}/evidence`} className="glass-tile flex items-center justify-between gap-3 p-3 hover:border-glow/40">
+                  <Link to={`/companies/${c.id}/${tool}`} className="glass-tile flex items-center justify-between gap-3 p-3 hover:border-glow/40">
                     <span>
                       <span className="block text-sm font-semibold text-white">{c.name.replace(" (synthetic)", "")}</span>
                       <span className="block text-xs text-slate-400">{c.real ? `Real filing, FY${c.fiscal_year}` : "Fictional example"}</span>

@@ -20,15 +20,24 @@ const PANEL = "glass p-4 xl:sticky xl:top-4 xl:max-h-[calc(100svh-2rem)] xl:over
 /** The passage holding a position: the last one starting at or before it. */
 const holding = (passages: IndexedPassage[], at: number) => passages.find((p) => at >= p.start && at < p.end);
 
-export default function EvidenceExplorer({ data, index, request }: { data: InvestigateResponse; index: PassageIndex; request: PredictRequest }) {
+interface Props {
+  data: InvestigateResponse;
+  index: PassageIndex;
+  request: PredictRequest;
+  /** a passage number to open at, from a link elsewhere */
+  startAt?: number | null;
+}
+
+export default function EvidenceExplorer({ data, index, request, startAt = null }: Props) {
+  const opening = index.passages.some((p) => p.index === startAt) ? startAt : null;
   const chars = useMemo(() => Array.from(index.text), [index.text]);
   const [pane, setPane] = useState<Pane>("text");
-  const [view, setView] = useState<View>("ranked");
+  const [view, setView] = useState<View>(opening ? "full" : "ranked");
   const [direction, setDirection] = useState<Direction>("all");
   const [onlyBookmarks, setOnlyBookmarks] = useState(false);
   const [weights, setWeights] = useState(true);
   const [selection, setSelection] = useState<Selection>(null);
-  const [passageIndex, setPassageIndex] = useState<number | null>(null);
+  const [passageIndex, setPassageIndex] = useState<number | null>(opening);
   const [query, setQuery] = useState("");
   const [walk, setWalk] = useState<Walk>("term");
   const [cursor, setCursor] = useState(0);
@@ -58,6 +67,10 @@ export default function EvidenceExplorer({ data, index, request }: { data: Inves
   useEffect(() => {
     if (jump) textRef.current?.querySelector('[data-kinds~="current"]')?.scrollIntoView?.({ block: "center", behavior: "smooth" });
   }, [jump]);
+
+  useEffect(() => {
+    if (opening) textRef.current?.querySelector(`[data-index="${opening}"]`)?.scrollIntoView?.({ block: "center" });
+  }, [opening]);
 
   /** Shows the whole text with the chosen set of places, starting at the given one. */
   const goTo = (kind: Walk, position: number) => {
