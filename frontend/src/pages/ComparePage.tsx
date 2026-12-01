@@ -1,40 +1,73 @@
-import { useNavigate } from "react-router-dom";
-import CompareTable from "@/components/CompareTable";
-import { buttonClass } from "@/components/ui/button";
+import { useSearchParams } from "react-router-dom";
+import { fetchCompanies, fetchComparison } from "@/api/client";
 import Card from "@/components/ui/Card";
 import PageHeader from "@/components/ui/PageHeader";
-import { ErrorState } from "@/components/ui/States";
-import { useAnalysis } from "@/state/analysis";
+import { ErrorState, LoadingState } from "@/components/ui/States";
+import Tabs from "@/components/ui/Tabs";
+import CompanyPicker from "@/features/compare/CompanyPicker";
+import HistoryView from "@/features/compare/HistoryView";
+import PeerMethod from "@/features/compare/PeerMethod";
+import RankingView from "@/features/compare/RankingView";
+import RatiosView from "@/features/compare/RatiosView";
+import ScatterView from "@/features/compare/ScatterView";
+import ScoresView from "@/features/compare/ScoresView";
+import { MAX_COMPANIES } from "@/features/compare/series";
+import { useRequest } from "@/hooks/useRequest";
+
+type Tab = "scores" | "ratios" | "history" | "scatter" | "ranking";
+const TABS: [Tab, string][] = [["scores", "Scores"], ["ratios", "Ratios"], ["history", "History"], ["scatter", "Scatter"], ["ranking", "All companies"]];
+
+function Chosen({ ids, tab }: { ids: string[]; tab: Exclude<Tab, "ranking"> }) {
+  const { data, error, retry } = useRequest(`compare:${ids.join(",")}`, () => fetchComparison(ids));
+  if (error) return <ErrorState message={error} onRetry={retry} />;
+  if (!data) return <LoadingState message="Comparing..." />;
+  return (
+    <>
+      {tab === "scores" && <ScoresView companies={data.companies} />}
+      {tab === "ratios" && <RatiosView data={data} />}
+      {tab === "history" && <HistoryView companies={data.companies} />}
+      {tab === "scatter" && <ScatterView data={data} />}
+      <PeerMethod data={data} />
+    </>
+  );
+}
 
 export default function ComparePage() {
-  const { demos, rows, comparing, compareError, loading, compareAll, pick } = useAnalysis();
-  const navigate = useNavigate();
+  const companies = useRequest("companies", fetchCompanies);
+  const [params, setParams] = useSearchParams();
+  const ids = [...new Set((params.get("ids") ?? "").split(",").filter(Boolean))].slice(0, MAX_COMPANIES);
+  const tab = TABS.find(([t]) => t === params.get("tab"))?.[0] ?? (ids.length >= 2 ? "scores" : "ranking");
 
-  const inspect = (id: string) => {
-    const company = demos.find((d) => d.id === id);
-    if (!company) return;
-    navigate("/analyze");
-    pick(company);
+  const update = (nextIds: string[], nextTab: Tab | null = (params.get("tab") as Tab | null) ?? null) => {
+    const next: Record<string, string> = {};
+    if (nextIds.length) next.ids = nextIds.join(",");
+    if (nextTab) next.tab = nextTab;
+    setParams(next, { replace: true });
   };
+  // adding from the ranking list keeps the reader on that list
+  const toggle = (id: string) => update(ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id].slice(0, MAX_COMPANIES), "ranking");
 
   return (
     <>
-      <PageHeader eyebrow="Compare companies" light="All examples," strong="ranked." subtitle="Run every company through the real models and see them side by side, highest score first." />
-      <div className="flex flex-wrap items-center gap-4">
-        <button type="button" onClick={() => void compareAll()} disabled={loading || demos.length === 0} className={buttonClass()}>
-          {comparing ?? `Run comparison on all ${demos.length}`}
-        </button>
-        {comparing && <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand-300 border-t-transparent" aria-hidden />}
-      </div>
-      {compareError && <ErrorState message={compareError} />}
-      {rows.length > 0 ? (
-        <CompareTable rows={rows} onSelect={inspect} />
+      <PageHeader eyebrow="Compare companies" light="Side by" strong="side." subtitle="Choose two to six companies to compare their ranks, financial measures against peers, and history." />
+      {companies.error ? (
+        <ErrorState message={companies.error} onRetry={companies.retry} />
+      ) : !companies.data ? (
+        <LoadingState message="Loading companies..." />
       ) : (
-        !comparing && (
-          <Card title="Nothing to show yet" subtitle="Press the button above. Each company takes a fraction of a second.">
-            <p className="text-sm text-slate-400">Real companies and fictional examples are scored in one go.</p>
-          </Card>
-        )
+        <>
+          <CompanyPicker companies={companies.data.companies} chosen={ids} onChange={(next) => update(next)} />
+          <Tabs label="Comparison views" panelId="compare-panel" tabs={TABS} value={tab} onChange={(next) => update(ids, next)} />
+          <div id="compare-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="space-y-6">
+            {tab === "ranking" ? (
+              <RankingView companies={companies.data.companies} chosen={ids} onToggle={toggle} />
+            ) : ids.length < 2 ? (
+              <Card title="Choose at least two companies" subtitle="Add them with the box above, or from the All companies tab." />
+            ) : (
+              <Chosen ids={ids} tab={tab} />
+            )}
+          </div>
+        </>
       )}
     </>
   );
