@@ -3,7 +3,8 @@ import { buttonClass } from "@/components/ui/button";
 import { useToast } from "@/components/ui/Toast";
 import { citation, extractionMethod } from "@/lib/citation";
 import { short, signed, tone } from "@/lib/format";
-import type { DetailFactor, IndexedPassage, InvestigateResponse, PassageIndex } from "@/lib/types";
+import type { DetailFactor, IndexedPassage, InvestigateResponse, PassageIndex, PredictRequest } from "@/lib/types";
+import AddToCase from "./AddToCase";
 import type { Selection } from "./SignalsPanel";
 
 /** Words to look for when a reader wants to find where the text mentions a financial item. */
@@ -51,7 +52,7 @@ function FactorDetail({ factor: f, peers, onSearch }: { factor: DetailFactor; pe
   );
 }
 
-function PassageDetail({ passage: p, index, bookmarked, onBookmark }: { passage: IndexedPassage; index: PassageIndex; bookmarked: boolean; onBookmark: () => void }) {
+function PassageDetail({ passage: p, index, request, bookmarked, onBookmark }: { passage: IndexedPassage; index: PassageIndex; request: PredictRequest; bookmarked: boolean; onBookmark: () => void }) {
   const toast = useToast();
   const quote = Array.from(index.text).slice(p.start, p.end).join("");
   const copy = async (withQuote: boolean) => {
@@ -75,7 +76,7 @@ function PassageDetail({ passage: p, index, bookmarked, onBookmark }: { passage:
         </Fact>
         <Fact label="Largest terms here">{p.terms.length ? p.terms.map((t) => `${t.term} ${signed(t.contribution, 4)}`).join(", ") : "None of the model's specific terms"}</Fact>
       </dl>
-      <p className="select-all rounded-lg bg-black/40 p-2 font-mono text-[11px] leading-relaxed text-slate-300">{citation(index.source, p.start, p.end)}</p>
+      <p className="select-all break-all rounded-lg bg-black/40 p-2 font-mono text-[11px] leading-relaxed text-slate-300">{citation(index.source, p.start, p.end)}</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={buttonClass("primary", "sm")} onClick={() => void copy(false)}>
           Copy citation
@@ -86,10 +87,8 @@ function PassageDetail({ passage: p, index, bookmarked, onBookmark }: { passage:
         <button type="button" className={buttonClass("quiet", "sm")} aria-pressed={bookmarked} onClick={onBookmark}>
           {bookmarked ? "Remove bookmark" : "Bookmark passage"}
         </button>
-        <button type="button" className={buttonClass("quiet", "sm")} disabled title="Not implemented yet: planned with the case report">
-          Add to investigation (not implemented)
-        </button>
       </div>
+      <AddToCase key={p.index} request={request} textSha={index.source.text_sha256} start={p.start} end={p.end} />
     </section>
   );
 }
@@ -97,6 +96,7 @@ function PassageDetail({ passage: p, index, bookmarked, onBookmark }: { passage:
 interface Props {
   data: InvestigateResponse;
   index: PassageIndex;
+  request: PredictRequest;
   selection: Selection;
   passage: IndexedPassage | null;
   bookmarked: boolean;
@@ -104,7 +104,7 @@ interface Props {
   onSearch: (word: string) => void;
 }
 
-export default function DetailsPanel({ data, index, selection, passage, bookmarked, onBookmark, onSearch }: Props) {
+export default function DetailsPanel({ data, index, request, selection, passage, bookmarked, onBookmark, onSearch }: Props) {
   const source = index.source;
   const factor = selection?.type === "factor" ? data.investigation.factors.find((f) => f.feature === selection.feature) : undefined;
   const term = selection?.type === "term" ? index.terms.find((t) => t.term === selection.term) : undefined;
@@ -124,7 +124,7 @@ export default function DetailsPanel({ data, index, selection, passage, bookmark
         </section>
       )}
       {passage ? (
-        <PassageDetail passage={passage} index={index} bookmarked={bookmarked} onBookmark={onBookmark} />
+        <PassageDetail passage={passage} index={index} request={request} bookmarked={bookmarked} onBookmark={onBookmark} />
       ) : (
         <p className="text-sm text-slate-400">Press Details on a passage to see its location and copy a citation.</p>
       )}

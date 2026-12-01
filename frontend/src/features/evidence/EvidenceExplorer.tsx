@@ -3,7 +3,7 @@ import { buttonClass } from "@/components/ui/button";
 import Tabs from "@/components/ui/Tabs";
 import { useBookmarks } from "@/hooks/useBookmarks";
 import { findAll, type Mark, type Span } from "@/lib/highlight";
-import type { IndexedPassage, InvestigateResponse, PassageIndex } from "@/lib/types";
+import type { IndexedPassage, InvestigateResponse, PassageIndex, PredictRequest } from "@/lib/types";
 import DetailsPanel from "./DetailsPanel";
 import PassageView from "./PassageView";
 import SignalsPanel, { type Selection } from "./SignalsPanel";
@@ -20,7 +20,7 @@ const PANEL = "glass p-4 xl:sticky xl:top-4 xl:max-h-[calc(100svh-2rem)] xl:over
 /** The passage holding a position: the last one starting at or before it. */
 const holding = (passages: IndexedPassage[], at: number) => passages.find((p) => at >= p.start && at < p.end);
 
-export default function EvidenceExplorer({ data, index }: { data: InvestigateResponse; index: PassageIndex }) {
+export default function EvidenceExplorer({ data, index, request }: { data: InvestigateResponse; index: PassageIndex; request: PredictRequest }) {
   const chars = useMemo(() => Array.from(index.text), [index.text]);
   const [pane, setPane] = useState<Pane>("text");
   const [view, setView] = useState<View>("ranked");
@@ -203,6 +203,7 @@ export default function EvidenceExplorer({ data, index }: { data: InvestigateRes
           <DetailsPanel
             data={data}
             index={index}
+            request={request}
             selection={selection}
             passage={chosen}
             bookmarked={chosen !== null && bookmarks.marked.has(chosen.start)}

@@ -8,7 +8,7 @@ import { useRequest } from "@/hooks/useRequest";
 import type { InvestigateResponse, PassageIndex, PredictRequest } from "@/lib/types";
 import { useAnalysis } from "@/state/analysis";
 
-type Loaded = { data: InvestigateResponse; index: PassageIndex };
+type Loaded = { data: InvestigateResponse; index: PassageIndex; request: PredictRequest };
 
 function Explorer({ requestKey, load, back }: { requestKey: string; load: () => Promise<Loaded>; back: { to: string; label: string } }) {
   const { data, error, retry } = useRequest(requestKey, load);
@@ -28,7 +28,7 @@ function Explorer({ requestKey, load, back }: { requestKey: string; load: () => 
           {back.label}
         </Link>
       </header>
-      {error ? <ErrorState message={error} onRetry={retry} /> : data ? <EvidenceExplorer key={requestKey} data={data.data} index={data.index} /> : <LoadingState message="Locating the passages..." />}
+      {error ? <ErrorState message={error} onRetry={retry} /> : data ? <EvidenceExplorer key={requestKey} data={data.data} index={data.index} request={data.request} /> : <LoadingState message="Locating the passages..." />}
     </>
   );
 }
@@ -42,7 +42,7 @@ export function CompanyEvidencePage() {
       back={{ to: `/companies/${id}`, label: "Company page" }}
       load={async () => {
         const data = await fetchCompany(id);
-        return { data, index: await fetchPassages(data.request) };
+        return { data, index: await fetchPassages(data.request), request: data.request };
       }}
     />
   );
@@ -55,7 +55,7 @@ function Current({ request, id }: { request: PredictRequest; id: number }) {
       back={{ to: "/analyze", label: "Back to the analysis" }}
       load={async () => {
         const [data, index] = await Promise.all([investigate(request), fetchPassages(request)]);
-        return { data, index };
+        return { data, index, request };
       }}
     />
   );

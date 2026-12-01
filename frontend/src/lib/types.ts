@@ -344,3 +344,21 @@ export interface Comparison {
   features: { feature: string; label: string; category: string }[];
   notes: string[];
 }
+
+export interface CaseEvidence {
+  id: number;
+  case_id: number;
+  start: number;
+  end: number;
+  quote: string;
+  text_sha256: string;
+  note: string;
+  created_at: string;
+}
+
+export interface CaseEvent {
+  id: number;
+  kind: string;
+  detail: string;
+  at: string;
+}
