@@ -11,39 +11,109 @@ html {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
-  background: #05070d;
+  background: #050609;
   -webkit-font-smoothing: antialiased;
 }
 
-/* soft colour glow behind everything */
-.bg-aurora {
-  background:
-    radial-gradient(60rem 38rem at 78% -8%, rgba(99, 102, 241, 0.2), transparent 60%),
-    radial-gradient(48rem 34rem at -5% 18%, rgba(56, 189, 248, 0.1), transparent 60%),
-    radial-gradient(40rem 30rem at 60% 110%, rgba(168, 85, 247, 0.1), transparent 60%);
-  background-attachment: fixed;
+:focus-visible {
+  outline: 2px solid #00d4ff;
+  outline-offset: 2px;
 }
 
 @layer components {
+  /* working surfaces are close to solid, so tables and filing text stay readable over the background */
   .glass {
-    @apply rounded-3xl border border-white/10 bg-white/[0.045] shadow-2xl shadow-black/30 backdrop-blur-xl;
+    @apply rounded-2xl border border-white/[0.08] bg-surface/80 backdrop-blur-md;
   }
   .glass-tile {
-    @apply rounded-2xl border border-white/10 bg-white/[0.04];
-  }
-  .heading-gradient {
-    @apply bg-gradient-to-b from-white via-slate-100 to-slate-400 bg-clip-text text-transparent;
+    @apply rounded-xl border border-white/[0.08] bg-elevated/70;
   }
   .label-eyebrow {
-    @apply text-xs font-semibold uppercase tracking-[0.18em] text-indigo-300;
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-brand-300;
+  }
+}
+
+/* ------------------------------------------------------------------ atmosphere (see AmbientBackground) */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #050609;
+}
+
+.ambient > span {
+  position: absolute;
+  display: block;
+  border-radius: 9999px;
+}
+
+/* soft light entering from the left edge */
+.ambient-left {
+  left: -28%;
+  top: -30%;
+  width: 62%;
+  height: 135%;
+  background: radial-gradient(closest-side, rgba(0, 196, 235, 0.6), rgba(0, 110, 200, 0.42) 45%, transparent);
+  transform: rotate(18deg);
+}
+
+/* deep blue pooled along the bottom left */
+.ambient-deep {
+  left: -10%;
+  bottom: -45%;
+  width: 75%;
+  height: 95%;
+  background: radial-gradient(closest-side, rgba(10, 40, 190, 0.62), rgba(7, 29, 72, 0.4) 55%, transparent);
+}
+
+/* a narrow cyan fold below the centre */
+.ambient-fold {
+  left: 30%;
+  bottom: -18%;
+  width: 34%;
+  height: 52%;
+  background: radial-gradient(closest-side, rgba(0, 170, 190, 0.34), transparent);
+  transform: rotate(-32deg);
+}
+
+/* light returning from the lower right */
+.ambient-right {
+  right: -22%;
+  bottom: -26%;
+  width: 52%;
+  height: 92%;
+  background: radial-gradient(closest-side, rgba(0, 196, 220, 0.5), rgba(0, 90, 160, 0.28) 50%, transparent);
+  transform: rotate(28deg);
+}
+
+/* working pages: the same light, much quieter */
+.ambient[data-variant="workspace"] > span {
+  opacity: 0.28;
+}
+
+.ambient[data-variant="hero"] .ambient-left {
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+.ambient[data-variant="hero"] .ambient-right {
+  animation: drift 32s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes drift {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 4% 3%;
   }
 }
 
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -60,26 +130,12 @@ body {
   }
 }
 
-@keyframes glow-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.45);
-  }
-  50% {
-    box-shadow: 0 0 0 10px rgba(99, 102, 241, 0);
-  }
-}
-
 .animate-fade-up {
-  animation: fade-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: fade-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .animate-fade-in {
-  animation: fade-in 0.6s ease-out both;
-}
-
-.animate-glow {
-  animation: glow-pulse 2.4s ease-in-out infinite;
+  animation: fade-in 0.5s ease-out both;
 }
 
 /* respect people who ask for less motion */

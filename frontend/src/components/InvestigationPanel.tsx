@@ -1,14 +1,13 @@
-import { useState, type ReactNode } from "react";
-import { fetchCaseFile, investigate, messageOf, saveCase } from "@/api/client";
-import type { Investigation, Passage, PredictRequest } from "@/lib/types";
-import { Card } from "./ResultsDashboard";
+import type { ReactNode } from "react";
+import type { Investigation, Passage } from "@/lib/types";
+import { useAnalysis } from "@/state/analysis";
+import { buttonClass } from "./ui/button";
+import Card from "./ui/Card";
+import { ErrorState } from "./ui/States";
 
 const signed = (v: number, d = 3) => (v >= 0 ? "+" : "-") + Math.abs(v).toFixed(d);
 const short = (v: number | null) => (v === null ? "-" : String(Number(v.toPrecision(4))));
-const tone = (v: number) => (v > 0 ? "text-red-300" : "text-emerald-300");
-
-const BUTTON =
-  "rounded-2xl bg-gradient-to-b from-indigo-400 to-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-900/50 transition duration-300 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60";
+const tone = (v: number) => (v > 0 ? "text-raise" : "text-lower");
 
 function Highlighted({ passage }: { passage: Passage }) {
   const parts: ReactNode[] = [];
@@ -19,7 +18,7 @@ function Highlighted({ passage }: { passage: Passage }) {
   for (const [a, b] of passage.highlights) {
     parts.push(slice(last, a));
     parts.push(
-      <mark key={a} className="rounded bg-amber-300/25 px-0.5 text-amber-100">
+      <mark key={a} className="rounded bg-glow/20 px-0.5 text-white">
         {slice(a, b)}
       </mark>,
     );
@@ -46,7 +45,7 @@ function PassageList({ title, items, empty }: { title: string; items: Passage[];
             <p className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-200">
               <Highlighted passage={p} />
             </p>
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-slate-400">
               Terms: {p.terms.map((t) => `"${t.term}" ${signed(t.contribution, 4)}`).join(", ")}. With generic terms: {signed(p.contribution_with_generic_terms, 4)}.
             </p>
           </li>
@@ -62,7 +61,7 @@ function Report({ inv }: { inv: Investigation }) {
   return (
     <div className="space-y-6">
       <Card eyebrow="Evidence" title="What moved the score" subtitle={reasons.note}>
-        <p className="mb-3 text-xs text-slate-500">
+        <p className="mb-3 text-xs text-slate-400">
           {source.company}. {source.description}
           {source.filing && ` Filing ${source.filing.filename} (CIK ${source.filing.cik}).`}
         </p>
@@ -103,7 +102,7 @@ function Report({ inv }: { inv: Investigation }) {
               {peers.peers} peers in FY{peers.fiscal_year}.
             </p>
             <table className="w-full text-sm">
-              <thead className="text-left text-xs text-slate-500">
+              <thead className="text-left text-xs text-slate-400">
                 <tr>
                   <th className="py-1">Measure</th>
                   <th className="py-1 text-right">Company</th>
@@ -129,7 +128,7 @@ function Report({ inv }: { inv: Investigation }) {
       </Card>
 
       <Card eyebrow="Evidence" title="Where the influential wording is" subtitle={`${passages.method} ${passages.generic_rule}`}>
-        <p className="mb-4 text-xs text-slate-500">
+        <p className="mb-4 text-xs text-slate-400">
           {passages.passages_total} passages. Generic terms account for {signed(passages.generic_total, 4)} of the {signed(passages.term_total, 4)} term total (text-model units).
         </p>
         <div className="space-y-6">
@@ -141,62 +140,35 @@ function Report({ inv }: { inv: Investigation }) {
   );
 }
 
-/** Loads the evidence for exactly the request that produced the result on screen. */
-export default function InvestigationPanel({ request, name, onOpenCases }: { request: PredictRequest; name?: string; onOpenCases: () => void }) {
-  const [inv, setInv] = useState<Investigation | null>(null);
-  const [busy, setBusy] = useState<"evidence" | "file" | "case" | null>(null);
-  const [savedId, setSavedId] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const run = async (kind: "evidence" | "file" | "case") => {
-    setBusy(kind);
-    setError(null);
-    try {
-      if (kind === "evidence") setInv((await investigate(request)).investigation);
-      else if (kind === "case") setSavedId((await saveCase(request)).id);
-      else {
-        const url = URL.createObjectURL(new Blob([await fetchCaseFile(request)], { type: "text/html" }));
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `veritas-case-${(name ?? "company").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.html`;
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
-    } catch (e) {
-      setError(messageOf(e));
-    } finally {
-      setBusy(null);
-    }
-  };
+/** Evidence, case file and saving for exactly the request that produced the result on screen. */
+export default function InvestigationPanel({ onOpenCase }: { onOpenCase: (id: number) => void }) {
+  const { followup, follow } = useAnalysis();
+  const { investigation, savedId, busy, error } = followup;
 
   return (
     <div className="space-y-6" data-testid="investigation">
       <div className="flex flex-wrap items-center gap-3">
-        {!inv && (
-          <button type="button" className={BUTTON} disabled={busy !== null} onClick={() => void run("evidence")}>
+        {!investigation && (
+          <button type="button" className={buttonClass()} disabled={busy !== null} onClick={() => void follow("evidence")}>
             {busy === "evidence" ? "Gathering evidence..." : "Show the evidence"}
           </button>
         )}
-        <button type="button" className={BUTTON} disabled={busy !== null} onClick={() => void run("file")}>
+        <button type="button" className={buttonClass("quiet")} disabled={busy !== null} onClick={() => void follow("file")}>
           {busy === "file" ? "Preparing..." : "Download case file"}
         </button>
         {savedId === null ? (
-          <button type="button" className={BUTTON} disabled={busy !== null} onClick={() => void run("case")}>
+          <button type="button" className={buttonClass("quiet")} disabled={busy !== null} onClick={() => void follow("case")}>
             {busy === "case" ? "Saving..." : "Save case"}
           </button>
         ) : (
-          <button type="button" className={BUTTON} onClick={onOpenCases}>
+          <button type="button" className={buttonClass("quiet")} onClick={() => onOpenCase(savedId)}>
             Saved as case {savedId}. Open cases
           </button>
         )}
-        <span className="text-xs text-slate-500">The case file is a web page: open it and print to save a PDF.</span>
+        <span className="text-xs text-slate-400">The case file is a web page: open it and print to save a PDF.</span>
       </div>
-      {error && (
-        <div role="alert" className="rounded-2xl border border-red-400/40 bg-red-500/10 p-4 text-sm text-red-200">
-          {error}
-        </div>
-      )}
-      {inv && <Report inv={inv} />}
+      {error && <ErrorState message={error} />}
+      {investigation && <Report inv={investigation} />}
     </div>
   );
 }

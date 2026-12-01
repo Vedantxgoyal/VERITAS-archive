@@ -19,7 +19,7 @@ function CompanyCard({ c, index, active, disabled, onPick }: { c: DemoCompany; i
       aria-pressed={active}
       style={{ animationDelay: `${Math.min(index, 12) * 45}ms` }}
       className={`animate-fade-up rounded-2xl border p-4 text-left transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/30 disabled:opacity-60 ${
-        active ? "border-indigo-400/70 bg-indigo-500/15 ring-2 ring-indigo-400/30" : "border-white/10 bg-white/[0.04] hover:border-indigo-300/40 hover:bg-white/[0.08]"
+        active ? "border-brand-400/70 bg-brand-500/15 ring-2 ring-brand-400/30" : "border-white/10 bg-white/[0.04] hover:border-brand-300/40 hover:bg-white/[0.08]"
       }`}
     >
       <span className="block text-sm font-semibold text-white">{c.name.replace(" (synthetic)", "")}</span>
@@ -40,9 +40,9 @@ function Group({ title, note, items, activeId, disabled, onPick }: { title: stri
   return (
     <div className="mt-6">
       <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-300">
-        {title} <span className="ml-1 font-normal normal-case text-slate-500">({items.length})</span>
+        {title} <span className="ml-1 font-normal normal-case text-slate-400">({items.length})</span>
       </h3>
-      {note && <p className="mt-1 text-xs leading-relaxed text-sky-300">{note}</p>}
+      {note && <p className="mt-1 text-xs leading-relaxed text-brand-200">{note}</p>}
       <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" role="list">
         {items.map((c, i) => (
           <CompanyCard key={c.id} c={c} index={i} active={activeId === c.id} disabled={disabled} onPick={onPick} />
@@ -66,7 +66,7 @@ export default function PresetGallery({ companies, activeId, disabled, disclaime
       </p>
       <Group title="Real public companies" note={realNote} items={real} activeId={activeId} disabled={disabled} onPick={onPick} />
       <Group title="Fictional examples" items={fictional} activeId={activeId} disabled={disabled} onPick={onPick} />
-      <p className="mt-5 text-xs leading-relaxed text-slate-500">{disclaimer}</p>
+      <p className="mt-5 text-xs leading-relaxed text-slate-400">{disclaimer}</p>
     </section>
   );
 }

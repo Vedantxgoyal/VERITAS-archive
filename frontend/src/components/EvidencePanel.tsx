@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchEvidence } from "@/api/client";
 import type { BandRow, Evidence, PeriodEvidence } from "@/lib/types";
 import { GainChart, Legend, MiniBar, MODEL_STYLE, ReliabilityChart, StackedBar } from "./Charts";
-import { Card } from "./ResultsDashboard";
+import Card from "./ui/Card";
 
 type Period = "test" | "late";
 type ModelKey = "financial" | "nlp" | "fusion";
@@ -15,7 +15,7 @@ function Segmented<T extends string>({ value, options, onChange, label }: { valu
     <div className="inline-flex rounded-xl border border-white/10 bg-white/5 p-1" role="group" aria-label={label}>
       {options.map(([v, text]) => (
         <button key={v} type="button" onClick={() => onChange(v)} aria-pressed={value === v}
-          className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${value === v ? "bg-indigo-500/30 text-white ring-1 ring-indigo-400/40" : "text-slate-400 hover:text-white"}`}>
+          className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${value === v ? "bg-brand-500/30 text-white ring-1 ring-brand-400/40" : "text-slate-400 hover:text-white"}`}>
           {text}
         </button>
       ))}
@@ -25,7 +25,7 @@ function Segmented<T extends string>({ value, options, onChange, label }: { valu
 
 const Plain = ({ children }: { children: React.ReactNode }) => (
   <p className="mt-4 rounded-2xl bg-white/[0.04] p-4 text-sm leading-relaxed text-slate-300">
-    <span className="mr-2 font-semibold text-indigo-300">In plain English:</span>
+    <span className="mr-2 font-semibold text-brand-300">In plain English:</span>
     {children}
   </p>
 );
@@ -52,10 +52,10 @@ function BandTable({ rows, firstLabel, totalCases }: { rows: BandRow[]; firstLab
               <td className="py-2 pr-3 text-slate-200">{r.band}</td>
               <td className="px-3 py-2 text-right tabular-nums">{r.rows.toLocaleString("en-US")}</td>
               <td className="px-3 py-2 text-right tabular-nums">
-                {r.positives} <span className="text-xs text-slate-500">({totalCases ? Math.round((r.positives / totalCases) * 100) : 0}%)</span>
+                {r.positives} <span className="text-xs text-slate-400">({totalCases ? Math.round((r.positives / totalCases) * 100) : 0}%)</span>
               </td>
-              <td className="px-3 py-2"><MiniBar value={r.prevalence} max={maxPrev} color="bg-sky-400" format={(v) => pct(v, 2)} /></td>
-              <td className="px-3 py-2"><MiniBar value={r.share_flagged} max={maxFlag} color="bg-indigo-400" format={(v) => pct(v, 1)} /></td>
+              <td className="px-3 py-2"><MiniBar value={r.prevalence} max={maxPrev} color="bg-brand-500" format={(v) => pct(v, 2)} /></td>
+              <td className="px-3 py-2"><MiniBar value={r.share_flagged} max={maxFlag} color="bg-glow" format={(v) => pct(v, 1)} /></td>
               <td className="px-3 py-2 text-right tabular-nums">{r.positives_caught}</td>
             </tr>
           ))}
@@ -99,7 +99,7 @@ function Sections({ p, ev }: { p: PeriodEvidence; ev: Evidence }) {
         <div className="grid items-center gap-6 lg:grid-cols-[1fr_20rem]">
           <ReliabilityChart bins={m.reliability} color={MODEL_STYLE[model].color} label={MODEL_STYLE[model].label} />
           <dl className="space-y-3 text-sm">
-            <div><dt className="text-xs uppercase tracking-wide text-slate-400">Brier score (lower is better)</dt><dd className="text-xl font-semibold tabular-nums text-white" data-testid="brier">{m.brier.toFixed(5)}</dd><dd className="text-xs text-slate-500">95% range {m.brier_ci95[0].toFixed(5)} to {m.brier_ci95[1].toFixed(5)}</dd></div>
+            <div><dt className="text-xs uppercase tracking-wide text-slate-400">Brier score (lower is better)</dt><dd className="text-xl font-semibold tabular-nums text-white" data-testid="brier">{m.brier.toFixed(5)}</dd><dd className="text-xs text-slate-400">95% range {m.brier_ci95[0].toFixed(5)} to {m.brier_ci95[1].toFixed(5)}</dd></div>
             <div><dt className="text-xs uppercase tracking-wide text-slate-400">Constant guess at the training rate</dt><dd className="text-lg tabular-nums text-slate-200">{p.reference_brier_train_prevalence.toFixed(5)}</dd></div>
             <div><dt className="text-xs uppercase tracking-wide text-slate-400">Average predicted vs. actual</dt><dd className="text-lg tabular-nums text-slate-200">{pct(m.mean_predicted, 2)} vs. {pct(m.observed_rate, 2)}</dd></div>
           </dl>
@@ -123,9 +123,9 @@ function Sections({ p, ev }: { p: PeriodEvidence; ev: Evidence }) {
           <div>
             <p className="mb-2 text-sm font-semibold text-white">Who catches what at the 5% budget?</p>
             <StackedBar parts={[
-              { label: "Both models", value: c.both_financial_and_text, color: "#818cf8" },
-              { label: "Financial only", value: c.financial_only, color: "#38bdf8" },
-              { label: "Text only", value: c.text_only, color: "#a78bfa" },
+              { label: "Both models", value: c.both_financial_and_text, color: "#00d4ff" },
+              { label: "Financial only", value: c.financial_only, color: "#1677ff" },
+              { label: "Text only", value: c.text_only, color: "#b3b1e6" },
               { label: "Missed by both", value: c.neither, color: "#475569" },
             ]} />
             <p className="mt-3 text-xs leading-relaxed text-slate-400">Fusion flags {c.fusion.flagged} filings, catching {c.fusion.tp} known cases and raising {c.fusion.fp} false alarms (precision {pct(c.fusion.tp / c.fusion.flagged, 1)}).</p>
@@ -142,7 +142,7 @@ function Sections({ p, ev }: { p: PeriodEvidence; ev: Evidence }) {
           {largest ? <>Larger companies are more often known cases ({pct(largest.prevalence, 2)} in the largest group), and the model flags almost only them: {pct(largest.share_flagged, 0)} of the largest group is flagged against about 0% of the rest. </> : null}
           So much of the "signal" is simply size. This is why real big companies score high in the app.
         </Plain>
-        <p className="mt-3 text-xs text-slate-500">{ev.unavailable.join(" ")}</p>
+        <p className="mt-3 text-xs text-slate-400">{ev.unavailable.join(" ")}</p>
       </Card>
 
       <Card eyebrow="4 · Text length" title="Length of the MD&A text" subtitle="Cut-offs from the training years." delay={40} testId="by-length">
@@ -181,18 +181,18 @@ function Sections({ p, ev }: { p: PeriodEvidence; ev: Evidence }) {
           <p className="text-sm leading-relaxed text-slate-300">
             The financial and text models rank a filing far apart in <strong className="text-white">{pct(p.disagreement.share_of_rows, 0)}</strong> of cases. In those, {pct(p.disagreement.prevalence_when_disagree ?? 0, 2)} are known cases, against {pct(p.disagreement.prevalence_when_agree, 2)} when they agree ({p.disagreement.positives_in_disagreement} known cases sit in the disagreement group).
           </p>
-          <p className="mt-3 text-xs text-slate-500">{(p.disagreement.prevalence_when_disagree ?? 0) <= p.disagreement.prevalence_when_agree ? "Disagreement alone is not a warning sign here: those filings are not more often known cases. " : "Filings where they disagree are somewhat more often known cases. "}The two models look at very different information, so some disagreement is normal.</p>
+          <p className="mt-3 text-xs text-slate-400">{(p.disagreement.prevalence_when_disagree ?? 0) <= p.disagreement.prevalence_when_agree ? "Disagreement alone is not a warning sign here: those filings are not more often known cases. " : "Filings where they disagree are somewhat more often known cases. "}The two models look at very different information, so some disagreement is normal.</p>
         </Card>
         <Card eyebrow="7 · Top of the list" title="Highest-ranked filings" subtitle="Internal company IDs only (the research data has no names)." delay={80} testId="top-ranked">
           <ol className="space-y-1 text-sm">
             {p.top_ranked.slice(0, 10).map((r) => (
               <li key={r.rank} className="flex items-center justify-between gap-3 rounded-lg bg-white/[0.03] px-3 py-1.5">
-                <span className="text-slate-300"><span className="mr-2 text-slate-500">#{r.rank}</span>ID {r.gvkey} &middot; FY{r.fyear}</span>
-                <span className={r.known_case ? "font-semibold text-red-300" : "text-slate-500"}>{r.known_case ? "known case" : "not a known case"}</span>
+                <span className="text-slate-300"><span className="mr-2 text-slate-400">#{r.rank}</span>ID {r.gvkey} &middot; FY{r.fyear}</span>
+                <span className={r.known_case ? "font-semibold text-glow" : "text-slate-400"}>{r.known_case ? "known case" : "not a known case"}</span>
               </li>
             ))}
           </ol>
-          <p className="mt-3 text-xs text-slate-500">{p.top_ranked.slice(0, 10).filter((r) => r.known_case).length} of the top 10 are known cases.</p>
+          <p className="mt-3 text-xs text-slate-400">{p.top_ranked.slice(0, 10).filter((r) => r.known_case).length} of the top 10 are known cases.</p>
         </Card>
       </div>
 

@@ -2,24 +2,32 @@ import { useCallback, useEffect, useState } from "react";
 import { deleteCase, fetchCase, fetchCases, messageOf, updateCase } from "@/api/client";
 import { fmtPct } from "@/lib/format";
 import type { CaseStatus, CaseSummary, SavedCase } from "@/lib/types";
-import { Card } from "./ResultsDashboard";
+import { useCaseDrafts, type CaseDraft } from "@/state/caseDrafts";
+import { buttonClass } from "./ui/button";
+import Card from "./ui/Card";
+import { ErrorState, LoadingState } from "./ui/States";
+import { useToast } from "./ui/Toast";
 
 export const STATUS_LABEL: Record<CaseStatus, string> = { open: "Open", in_review: "In review", closed: "Closed" };
-const FIELD = "mt-1 w-full rounded-xl border border-white/10 bg-black/30 p-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 disabled:opacity-60";
+const FIELD = "mt-1 w-full rounded-xl border border-white/10 bg-black/30 p-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500/40 disabled:opacity-60";
 const when = (iso: string) => iso.slice(0, 16).replace("T", " ") + " UTC";
-const BUTTON = "rounded-xl px-4 py-2 text-sm font-semibold ring-1 transition disabled:cursor-not-allowed disabled:opacity-50";
-const PRIMARY = `${BUTTON} bg-indigo-500/80 text-white ring-indigo-300/40 hover:bg-indigo-500`;
-const QUIET = `${BUTTON} text-slate-200 ring-white/15 hover:bg-white/5`;
 
 function Detail({ saved, onChanged, onDeleted, onOpen }: { saved: SavedCase; onChanged: (c: SavedCase) => void; onDeleted: () => void; onOpen: (c: SavedCase) => void }) {
-  const [title, setTitle] = useState(saved.title);
-  const [notes, setNotes] = useState(saved.notes);
+  const { drafts, setDraft } = useCaseDrafts();
+  const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const closed = saved.status === "closed";
+  const stored: CaseDraft = { title: saved.title, notes: saved.notes };
+  const { title, notes } = (!closed && drafts[saved.id]) || stored;
   const dirty = title !== saved.title || notes !== saved.notes;
   const s = saved.snapshot;
+
+  const edit = (change: Partial<CaseDraft>) => {
+    const next = { title, notes, ...change };
+    setDraft(saved.id, next.title === saved.title && next.notes === saved.notes ? null : next);
+  };
 
   const act = async (work: () => Promise<void>) => {
     setBusy(true);
@@ -32,9 +40,16 @@ function Detail({ saved, onChanged, onDeleted, onOpen }: { saved: SavedCase; onC
       setBusy(false);
     }
   };
+  const apply = (body: Parameters<typeof updateCase>[1], message: string) =>
+    act(async () => {
+      const updated = await updateCase(saved.id, body);
+      setDraft(saved.id, null);
+      toast(message);
+      onChanged(updated);
+    });
   // Unsaved edits travel with a status change, so closing a case never drops them.
   const change = (status?: CaseStatus) =>
-    act(async () => onChanged(await updateCase(saved.id, { ...(title.trim() ? { title } : {}), notes, ...(status ? { status } : {}) })));
+    apply({ ...(title.trim() ? { title } : {}), notes, ...(status ? { status } : {}) }, status ? `Case ${saved.id}: ${STATUS_LABEL[status]}` : "Changes saved");
 
   return (
     <Card testId="case-detail" eyebrow={`Case ${saved.id}: ${STATUS_LABEL[saved.status]}`} title={saved.company}>
@@ -54,42 +69,62 @@ function Detail({ saved, onChanged, onDeleted, onOpen }: { saved: SavedCase; onC
       <label className="block text-xs text-slate-400" htmlFor="case-title">
         Title
       </label>
-      <input id="case-title" className={FIELD} value={title} maxLength={120} disabled={closed || busy} onChange={(e) => setTitle(e.target.value)} />
+      <input id="case-title" className={FIELD} value={title} maxLength={120} disabled={closed || busy} onChange={(e) => edit({ title: e.target.value })} />
       <label className="mt-3 block text-xs text-slate-400" htmlFor="case-notes">
         Notes
       </label>
-      <textarea id="case-notes" className={`${FIELD} h-40 resize-y`} value={notes} maxLength={20000} disabled={closed || busy} onChange={(e) => setNotes(e.target.value)} />
+      <textarea id="case-notes" className={`${FIELD} h-40 resize-y`} value={notes} maxLength={20000} disabled={closed || busy} onChange={(e) => edit({ notes: e.target.value })} />
       {closed && <p className="mt-2 text-xs text-slate-400">This case is closed. Reopen it to edit.</p>}
+      {dirty && <p className="mt-2 text-xs text-amber-200">Unsaved changes. They are kept while you move around, but not if you reload the page.</p>}
 
       <div className="mt-4 flex flex-wrap gap-2">
         {closed ? (
-          <button type="button" className={PRIMARY} disabled={busy} onClick={() => void act(async () => onChanged(await updateCase(saved.id, { status: "open" })))}>
+          <button type="button" className={buttonClass("primary", "sm")} disabled={busy} onClick={() => void apply({ status: "open" }, `Case ${saved.id} reopened`)}>
             Reopen case
           </button>
         ) : (
           <>
-            <button type="button" className={PRIMARY} disabled={busy || !dirty} onClick={() => void change()}>
+            <button type="button" className={buttonClass("primary", "sm")} disabled={busy || !dirty} onClick={() => void change()}>
               Save changes
             </button>
-            <button type="button" className={QUIET} disabled={busy} onClick={() => void change(saved.status === "open" ? "in_review" : "open")}>
+            {dirty && (
+              <button type="button" className={buttonClass("quiet", "sm")} disabled={busy} onClick={() => setDraft(saved.id, null)}>
+                Discard changes
+              </button>
+            )}
+            <button type="button" className={buttonClass("quiet", "sm")} disabled={busy} onClick={() => void change(saved.status === "open" ? "in_review" : "open")}>
               {saved.status === "open" ? "Mark in review" : "Mark open"}
             </button>
-            <button type="button" className={QUIET} disabled={busy} onClick={() => void change("closed")}>
+            <button type="button" className={buttonClass("quiet", "sm")} disabled={busy} onClick={() => void change("closed")}>
               Close case
             </button>
           </>
         )}
-        <button type="button" className={QUIET} disabled={busy} onClick={() => onOpen(saved)}>
+        <button type="button" className={buttonClass("quiet", "sm")} disabled={busy} onClick={() => onOpen(saved)}>
           Open in Analyze
         </button>
         <button
           type="button"
-          className={`${BUTTON} text-red-300 ring-red-400/30 hover:bg-red-500/10`}
+          className={buttonClass("danger", "sm")}
           disabled={busy}
-          onClick={() => (confirming ? void act(async () => (await deleteCase(saved.id), onDeleted())) : setConfirming(true))}
+          onClick={() =>
+            confirming
+              ? void act(async () => {
+                  await deleteCase(saved.id);
+                  setDraft(saved.id, null);
+                  toast(`Case ${saved.id} deleted`);
+                  onDeleted();
+                })
+              : setConfirming(true)
+          }
         >
           {confirming ? "Confirm delete (cannot be undone)" : "Delete"}
         </button>
+        {confirming && (
+          <button type="button" className={buttonClass("quiet", "sm")} disabled={busy} onClick={() => setConfirming(false)}>
+            Keep case
+          </button>
+        )}
       </div>
       {error && (
         <p role="alert" className="mt-3 text-sm text-red-300">
@@ -100,34 +135,50 @@ function Detail({ saved, onChanged, onDeleted, onOpen }: { saved: SavedCase; onC
   );
 }
 
-export default function CasesPage({ onOpen }: { onOpen: (c: SavedCase) => void }) {
-  const [rows, setRows] = useState<CaseSummary[] | null>(null);
-  const [selected, setSelected] = useState<SavedCase | null>(null);
-  const [error, setError] = useState<string | null>(null);
+interface Props {
+  selectedId: number | null;
+  onSelect: (id: number | null) => void;
+  onOpen: (c: SavedCase) => void;
+}
 
-  const reload = useCallback(
-    () =>
-      fetchCases()
-        .then((d) => setRows(d.cases))
-        .catch((e) => setError(messageOf(e))),
-    [],
-  );
+export default function CasesPage({ selectedId, onSelect, onOpen }: Props) {
+  const { drafts } = useCaseDrafts();
+  const [rows, setRows] = useState<CaseSummary[] | null>(null);
+  const [loaded, setLoaded] = useState<SavedCase | null>(null);
+  const [listError, setListError] = useState<string | null>(null);
+  const [caseError, setCaseError] = useState<string | null>(null);
+
+  const reload = useCallback(() => {
+    setListError(null);
+    return fetchCases()
+      .then((d) => setRows(d.cases))
+      .catch((e) => setListError(messageOf(e)));
+  }, []);
   useEffect(() => void reload(), [reload]);
 
-  const open = (id: number) => {
-    setError(null);
-    fetchCase(id)
-      .then(setSelected)
-      .catch((e) => setError(messageOf(e)));
-  };
+  const known = selectedId !== null && Number.isInteger(selectedId);
+  useEffect(() => {
+    setCaseError(null);
+    if (selectedId === null) return;
+    if (!known) {
+      setCaseError("There is no such case.");
+      return;
+    }
+    let current = true; // a slow reply for a case that is no longer selected is ignored
+    fetchCase(selectedId)
+      .then((c) => current && setLoaded(c))
+      .catch((e) => current && setCaseError(messageOf(e)));
+    return () => {
+      current = false;
+    };
+  }, [selectedId, known]);
+
+  const selected = loaded && loaded.id === selectedId ? loaded : null;
 
   return (
     <div className="space-y-6">
-      {error && (
-        <div role="alert" className="rounded-2xl border border-red-400/40 bg-red-500/10 p-4 text-sm text-red-200">
-          {error}
-        </div>
-      )}
+      {listError && <ErrorState message={listError} onRetry={() => void reload()} />}
+      {!rows && !listError && <LoadingState message="Loading cases..." />}
       {rows?.length === 0 && (
         <Card title="No saved cases yet" subtitle="Analyze a company, then press Save case under the result.">
           <p className="text-sm text-slate-400">Cases are kept in a file on this computer.</p>
@@ -139,9 +190,9 @@ export default function CasesPage({ onOpen }: { onOpen: (c: SavedCase) => void }
             <li key={c.id}>
               <button
                 type="button"
-                aria-pressed={selected?.id === c.id}
-                onClick={() => open(c.id)}
-                className={`glass-tile w-full p-4 text-left transition hover:bg-white/[0.07] ${selected?.id === c.id ? "ring-1 ring-indigo-400/60" : ""}`}
+                aria-pressed={selectedId === c.id}
+                onClick={() => onSelect(c.id)}
+                className={`glass-tile w-full p-4 text-left transition hover:bg-white/[0.07] ${selectedId === c.id ? "ring-1 ring-glow/60" : ""}`}
               >
                 <span className="flex justify-between gap-3">
                   <span className="break-words text-sm font-semibold text-white">{c.title}</span>
@@ -150,19 +201,29 @@ export default function CasesPage({ onOpen }: { onOpen: (c: SavedCase) => void }
                 <span className="mt-1 block text-xs text-slate-400">
                   {c.company} &middot; {c.risk_level} risk, percentile {fmtPct(c.fusion_percentile)}. Changed {when(c.updated_at)}.
                 </span>
+                {drafts[c.id] && c.status !== "closed" && <span className="mt-1 block text-xs text-amber-200">Unsaved changes</span>}
               </button>
             </li>
           ))}
         </ul>
       )}
-      {selected && (
+      {caseError && <ErrorState message={caseError} />}
+      {known && !selected && !caseError && <LoadingState message="Loading the case..." />}
+      {selected && !caseError && (
         <Detail
-          // a new version of the case resets the editable fields
+          // a new version of the case resets the delete confirmation and any error
           key={`${selected.id}-${selected.updated_at}-${selected.status}`}
           saved={selected}
           onOpen={onOpen}
-          onChanged={(c) => (setSelected(c), void reload())}
-          onDeleted={() => (setSelected(null), void reload())}
+          onChanged={(c) => {
+            setLoaded(c);
+            void reload();
+          }}
+          onDeleted={() => {
+            setLoaded(null);
+            onSelect(null);
+            void reload();
+          }}
         />
       )}
     </div>

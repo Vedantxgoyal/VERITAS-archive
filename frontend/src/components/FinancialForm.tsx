@@ -18,7 +18,7 @@ function Cell({ id, value, error, onChange, disabled, label }: { id: string; val
         aria-invalid={error ? true : undefined}
         inputMode="decimal"
         className={`w-full rounded-lg border px-2.5 py-1.5 text-right font-mono text-sm tabular-nums focus:outline-none focus:ring-2 ${
-          error ? "border-red-400/70 bg-red-500/10 text-slate-100 focus:ring-red-500/40" : "border-white/10 bg-black/30 text-slate-100 focus:ring-indigo-500/40"
+          error ? "border-red-400/70 bg-red-500/10 text-slate-100 focus:ring-red-500/40" : "border-white/10 bg-black/30 text-slate-100 focus:ring-brand-500/40"
         }`}
         value={value}
         disabled={disabled}
@@ -89,7 +89,7 @@ export default function FinancialForm({ current, previous, ratios, problems, onC
                 <tr key={f.key} className="align-top">
                   <td className="w-3/4 py-1 pr-2">
                     <label htmlFor={`ratio-${f.key}`} className="text-slate-300">{f.label}</label>
-                    <span className="ml-1 font-mono text-xs text-slate-500">{f.key}</span>
+                    <span className="ml-1 font-mono text-xs text-slate-400">{f.key}</span>
                   </td>
                   <td className="w-1/4 py-1">
                     <Cell id={`ratio-${f.key}`} label={`${f.label} (ratio)`} value={ratios[f.key] ?? ""} error={problems.fields[`ratio.${f.key}`]} disabled={disabled} onChange={(v) => onChange("ratio", f.key, v)} />

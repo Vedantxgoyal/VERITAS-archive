@@ -1,6 +1,7 @@
 import { fmtPct } from "@/lib/format";
 import type { PredictResponse } from "@/lib/types";
-import { Card } from "./ResultsDashboard";
+import Card from "./ui/Card";
+import RiskBadge from "./ui/RiskBadge";
 
 export interface CompareRow {
   id: string;
@@ -8,12 +9,6 @@ export interface CompareRow {
   result: PredictResponse;
   real?: boolean;
 }
-
-const LEVEL: Record<string, string> = {
-  Low: "bg-emerald-500/10 text-emerald-300 ring-emerald-500/30",
-  Medium: "bg-amber-500/10 text-amber-300 ring-amber-500/30",
-  High: "bg-red-500/10 text-red-300 ring-red-500/30",
-};
 
 export default function CompareTable({ rows, onSelect }: { rows: CompareRow[]; onSelect: (id: string) => void }) {
   const sorted = [...rows].sort((a, b) => b.result.fusion_percentile - a.result.fusion_percentile);
@@ -34,11 +29,15 @@ export default function CompareTable({ rows, onSelect }: { rows: CompareRow[]; o
           <tbody>
             {sorted.map((row) => (
               <tr key={row.id} className="cursor-pointer border-b border-white/10 hover:bg-white/5" onClick={() => onSelect(row.id)}>
-                <td className="py-2 pr-3 font-medium text-slate-200">{row.name.replace(" (synthetic)", "")}</td>
+                <td className="py-2 pr-3 font-medium text-slate-200">
+                  <button type="button" className="text-left hover:text-glow">
+                    {row.name.replace(" (synthetic)", "")}
+                  </button>
+                </td>
                 <td className="px-3 py-2">
                   <div className="flex items-center gap-2">
                     <div className="h-2 w-28 overflow-hidden rounded-full bg-white/10">
-                      <div className="h-full rounded-full bg-indigo-600" style={{ width: `${row.result.fusion_percentile}%` }} />
+                      <div className="h-full rounded-full bg-brand-600" style={{ width: `${row.result.fusion_percentile}%` }} />
                     </div>
                     <span className="w-9 tabular-nums">{fmtPct(row.result.fusion_percentile)}</span>
                   </div>
@@ -46,7 +45,7 @@ export default function CompareTable({ rows, onSelect }: { rows: CompareRow[]; o
                 <td className="px-3 py-2 text-right tabular-nums">{fmtPct(row.result.financial_percentile)}</td>
                 <td className="px-3 py-2 text-right tabular-nums">{fmtPct(row.result.nlp_percentile)}</td>
                 <td className="px-3 py-2">
-                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${LEVEL[row.result.risk_level]}`}>{row.result.risk_level}</span>
+                  <RiskBadge level={row.result.risk_level} />
                 </td>
                 <td className="px-3 py-2 text-xs text-slate-400">{row.result.model_agreement.label}</td>
               </tr>
