@@ -58,7 +58,12 @@ years outside the fit set get no score. Cases are a local file, unencrypted, for
 - Saved cases with status and notes.
 - **Done when:** a case can be saved, closed and reopened.
 
-## Phase 3: Dataset v2 (gated)
+## Phase 3: Dataset v2 (stopped 2026-11-30)
+
+Draft label rules: `ml/dataset/v2/LABEL_RULES.md` (not frozen). First count (2026-11-30) **failed the stop
+rule**: 96 test events against a minimum of 200, and 64 validation events against 75. Text not downloaded.
+**Stopped** by decision on the same day. Phase 4 (models on v2) cannot start; it would need a new, dated
+design that passes its own count. Phase 5 does not depend on v2.
 
 - Before collecting data, write down: positive label, negative label, event date, public-availability date and
   exclusions. An 8-K Item 4.02 is a non-reliance disclosure, not proof of fraud, and negatives are "no known

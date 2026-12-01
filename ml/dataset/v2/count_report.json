@@ -1,0 +1,495 @@
+{
+  "rules": "LABEL_RULES.md draft 0.1; MD&A text requirement NOT yet applied",
+  "inputs": {
+    "fsds_2011q1.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2011q1.zip",
+      "bytes": 19615544,
+      "sha256": "e63b781a5e57e55d68e110a06d3f697e942a60e17f093bbdc1a16ac7152a7df5",
+      "downloaded_at": "2026-11-30T15:29:53+00:00"
+    },
+    "fsds_2011q2.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2011q2.zip",
+      "bytes": 15001310,
+      "sha256": "10a6f98f14d2a341e938a379ea32beb4857b01d59facf04e6e7b3c68558a95d1",
+      "downloaded_at": "2026-11-30T15:29:55+00:00"
+    },
+    "fsds_2011q3.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2011q3.zip",
+      "bytes": 57941919,
+      "sha256": "43b9beb243c6686a29df5cf817ed2cb3a7c86a7398bbc56e2fb4d0cf4784ac28",
+      "downloaded_at": "2026-11-30T15:30:00+00:00"
+    },
+    "fsds_2011q4.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2011q4.zip",
+      "bytes": 64306658,
+      "sha256": "0f674f68094cc65c83da3c142775dcfd091250e293783c3e8211ee4e97bc083f",
+      "downloaded_at": "2026-11-30T15:30:08+00:00"
+    },
+    "fsds_2012q1.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2012q1.zip",
+      "bytes": 85474601,
+      "sha256": "42ed1a5ecac978d4338bd51cd4bc15bf60cc821291eea492f8172fc4e803d5f6",
+      "downloaded_at": "2026-11-30T15:30:17+00:00"
+    },
+    "fsds_2012q2.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2012q2.zip",
+      "bytes": 80075771,
+      "sha256": "0dbb10aa316c674f07849a28e67a25a0a59bd6ef2bc214cd1800c8a2d2a05df6",
+      "downloaded_at": "2026-11-30T15:30:24+00:00"
+    },
+    "fsds_2012q3.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2012q3.zip",
+      "bytes": 89608234,
+      "sha256": "a5b705fab7948837fc890d820c2b809d4afdb0ff1836129ad5a16127275f0ebf",
+      "downloaded_at": "2026-11-30T15:30:30+00:00"
+    },
+    "fsds_2012q4.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2012q4.zip",
+      "bytes": 95805256,
+      "sha256": "af6629de7547f5d75c85abf170550b9466768071fcd419d5fdf1a1d026436e98",
+      "downloaded_at": "2026-11-30T15:30:38+00:00"
+    },
+    "fsds_2013q1.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2013q1.zip",
+      "bytes": 99173442,
+      "sha256": "329f4e3e40c0351001037ad1dea3fd28c07100f6f6d6d64d5998ea01b060a790",
+      "downloaded_at": "2026-11-30T15:30:46+00:00"
+    },
+    "fsds_2013q2.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2013q2.zip",
+      "bytes": 96917655,
+      "sha256": "7cc764386ea9cb01d62e1a9f4fac38dc9c741e96886a953ddaad2def4eb489c7",
+      "downloaded_at": "2026-11-30T15:30:52+00:00"
+    },
+    "fsds_2013q3.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2013q3.zip",
+      "bytes": 98355005,
+      "sha256": "c9134387b650a9194f14b3f832f16aa1a72255c20a0e0b954001a643933cc849",
+      "downloaded_at": "2026-11-30T15:31:00+00:00"
+    },
+    "fsds_2013q4.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2013q4.zip",
+      "bytes": 92335773,
+      "sha256": "7781ac25ddbd4f6eb8eb85e838656181fb06e8bc16b1dd5efccb9e21f8f5baa7",
+      "downloaded_at": "2026-11-30T15:31:09+00:00"
+    },
+    "fsds_2014q1.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2014q1.zip",
+      "bytes": 102843522,
+      "sha256": "bf55481c6e0088fb45e8efeb2d8de6912a9c3533da918376a24ca5f84144680f",
+      "downloaded_at": "2026-11-30T15:31:17+00:00"
+    },
+    "fsds_2014q2.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2014q2.zip",
+      "bytes": 85032839,
+      "sha256": "ab03600231a08369a980a31dde8bb78b6cd49f56d39ab7b90ca5bc0cfd52aa7f",
+      "downloaded_at": "2026-11-30T15:31:24+00:00"
+    },
+    "fsds_2014q3.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2014q3.zip",
+      "bytes": 87408142,
+      "sha256": "4d10510a2f17a6da8012d83f66bed7fbb434bca2529f7b2a92043c522d2c52b1",
+      "downloaded_at": "2026-11-30T15:32:49+00:00"
+    },
+    "fsds_2014q4.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2014q4.zip",
+      "bytes": 87639973,
+      "sha256": "c82395b7df380a95b30d652784372a5439dea9ed750d89784822bb643cbc4930",
+      "downloaded_at": "2026-11-30T15:32:56+00:00"
+    },
+    "fsds_2015q1.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2015q1.zip",
+      "bytes": 98944359,
+      "sha256": "baa9e434480b8299593b781e8156f855e0c4548677329f166f495cbae287e52e",
+      "downloaded_at": "2026-11-30T15:33:02+00:00"
+    },
+    "fsds_2015q2.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2015q2.zip",
+      "bytes": 78908272,
+      "sha256": "d3cac325930af6ef145d26fb7e035d7933e900ce174a11adaabb33abd87fbfa1",
+      "downloaded_at": "2026-11-30T15:33:09+00:00"
+    },
+    "fsds_2015q3.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2015q3.zip",
+      "bytes": 82751989,
+      "sha256": "9301fa2e346aa6b3a48a36cafab80d1aab5d7970e60bfd168d53ba852a4deca9",
+      "downloaded_at": "2026-11-30T15:33:18+00:00"
+    },
+    "fsds_2015q4.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2015q4.zip",
+      "bytes": 83007568,
+      "sha256": "1723b41ef2a1d3ea6595f6052ef229a80e03cd183391ca9e297a894f9e589d83",
+      "downloaded_at": "2026-11-30T15:33:25+00:00"
+    },
+    "fsds_2016q1.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2016q1.zip",
+      "bytes": 95470843,
+      "sha256": "5c89a6badede1b47ab540913c7484795c7fc4c2a4672ac601b34b8c0afe5a698",
+      "downloaded_at": "2026-11-30T15:33:32+00:00"
+    },
+    "fsds_2016q2.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2016q2.zip",
+      "bytes": 73848835,
+      "sha256": "e91daef1f83ab3a6a7a25425f1f09ac6c100be8e42ac7a54e539e1b0c303449c",
+      "downloaded_at": "2026-11-30T15:33:39+00:00"
+    },
+    "fsds_2016q3.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2016q3.zip",
+      "bytes": 71116399,
+      "sha256": "4d014b8ee4476887aba067c59bfef967d4b12c905d4b1b3f89e8ff7ff7310156",
+      "downloaded_at": "2026-11-30T15:33:49+00:00"
+    },
+    "fsds_2016q4.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2016q4.zip",
+      "bytes": 79400707,
+      "sha256": "b8a9550c386ea95eefcc95fc3b3c19f2b1428c0a7f46d5d547a671c3f9284e26",
+      "downloaded_at": "2026-11-30T15:33:55+00:00"
+    },
+    "fsds_2017q1.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2017q1.zip",
+      "bytes": 92433981,
+      "sha256": "ffb6989983c4c9f87e2f39166b20e4a21f024f0fe1adccc199e08da5fc94a915",
+      "downloaded_at": "2026-11-30T15:34:01+00:00"
+    },
+    "fsds_2017q2.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2017q2.zip",
+      "bytes": 71429748,
+      "sha256": "63a590d7deaac8f82d22f08cb2ada46f199341ecc7e7a8a0a7d6a181cec1d53b",
+      "downloaded_at": "2026-11-30T15:34:06+00:00"
+    },
+    "fsds_2017q3.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2017q3.zip",
+      "bytes": 74356472,
+      "sha256": "5aa58d799c4fb3f5f98974eb713696d1aebe747a01a794e7ac58517631b5735d",
+      "downloaded_at": "2026-11-30T15:34:12+00:00"
+    },
+    "fsds_2017q4.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2017q4.zip",
+      "bytes": 76051784,
+      "sha256": "be03bfd71f356a7f53d82a40ee907bb51aec4f61d6ce97f059f2df785bc37658",
+      "downloaded_at": "2026-11-30T15:34:20+00:00"
+    },
+    "fsds_2018q1.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2018q1.zip",
+      "bytes": 93176693,
+      "sha256": "f7f0083d28779ff373cd097ded88d5408eae9cc178f89014ca3ed8b24dc84185",
+      "downloaded_at": "2026-11-30T15:34:26+00:00"
+    },
+    "fsds_2018q2.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2018q2.zip",
+      "bytes": 91972487,
+      "sha256": "99daaf8af1fb1ba94b100613536d9dbee5e9a356f0736190963a3a68af623d54",
+      "downloaded_at": "2026-11-30T15:34:35+00:00"
+    },
+    "fsds_2018q3.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2018q3.zip",
+      "bytes": 87202498,
+      "sha256": "30030056223c456d5cb7a42722ffa990345fda12deb5cfff723b1ae47dc9bf8d",
+      "downloaded_at": "2026-11-30T15:34:46+00:00"
+    },
+    "fsds_2018q4.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2018q4.zip",
+      "bytes": 62895777,
+      "sha256": "ecc103d0979dacdf6cfcc7f0b2273f7b6046c41a3aa7f2e2aacfb8ccd45bc122",
+      "downloaded_at": "2026-11-30T15:34:51+00:00"
+    },
+    "fsds_2019q1.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2019q1.zip",
+      "bytes": 95895180,
+      "sha256": "49f6f0a00b6f1792d22893a3e261f7a329377048eb826079f1a16c7895b76d9d",
+      "downloaded_at": "2026-11-30T15:35:00+00:00"
+    },
+    "fsds_2019q2.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2019q2.zip",
+      "bytes": 90155728,
+      "sha256": "765e42efd43687b4ac4ea59c83213857a52dca0a4bd5c490034bd5bea2b6fac3",
+      "downloaded_at": "2026-11-30T15:35:06+00:00"
+    },
+    "fsds_2019q3.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2019q3.zip",
+      "bytes": 89829588,
+      "sha256": "4c57e36f04b54a2b9917537e12974cba68353f765affbf168bd506478780e13e",
+      "downloaded_at": "2026-11-30T15:35:12+00:00"
+    },
+    "fsds_2019q4.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2019q4.zip",
+      "bytes": 98753299,
+      "sha256": "1f997c123b6d2fe892eeca0a5f12687e718ab5ae031f148b4a5d82f2689daec3",
+      "downloaded_at": "2026-11-30T15:35:19+00:00"
+    },
+    "fsds_2020q1.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2020q1.zip",
+      "bytes": 96584608,
+      "sha256": "48ed9834c66d565c21130d087eae941b25770e2d7cc8351d17652612289fcd67",
+      "downloaded_at": "2026-11-30T15:35:27+00:00"
+    },
+    "fsds_2020q2.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2020q2.zip",
+      "bytes": 82008710,
+      "sha256": "bd796ea10c88e21205da013f9c3f6a20b2b14d3de94f0075e9f529e0ef9a3543",
+      "downloaded_at": "2026-11-30T15:35:34+00:00"
+    },
+    "fsds_2020q3.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2020q3.zip",
+      "bytes": 87582976,
+      "sha256": "6a402070d4b1f12db0d2256533b38705735684ecb58bc12ce53a61dd12abe26e",
+      "downloaded_at": "2026-11-30T15:35:42+00:00"
+    },
+    "fsds_2020q4.zip": {
+      "url": "https://www.sec.gov/files/dera/data/financial-statement-data-sets/2020q4.zip",
+      "bytes": 89811373,
+      "sha256": "7cabec2c9b90511983623e6db3869b24c7a894466bd409f060a8da32790ae68e",
+      "downloaded_at": "2026-11-30T15:35:50+00:00"
+    },
+    "submissions.zip": {
+      "url": "https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip",
+      "bytes": 1578501138,
+      "sha256": "3a7a9116cfe0aa3141989f7bc849f2bdabb24c06255c80e44a9e92a34ff0c300",
+      "downloaded_at": "2026-11-30T15:38:09+00:00"
+    }
+  },
+  "clock_check": {
+    "matched_10k": 59078,
+    "share_equal_as_is": 0.0,
+    "share_equal_if_submissions_is_utc": 1.0,
+    "used": "submissions times converted from UTC to US Eastern"
+  },
+  "original_10k_rows": 58733,
+  "companies_without_history_file": 0,
+  "eight_k_by_year": {
+    "2010": {
+      "filings": 66309,
+      "without_item_numbers": 0,
+      "item_4_02": 281
+    },
+    "2011": {
+      "filings": 71626,
+      "without_item_numbers": 2,
+      "item_4_02": 311
+    },
+    "2012": {
+      "filings": 74314,
+      "without_item_numbers": 0,
+      "item_4_02": 327
+    },
+    "2013": {
+      "filings": 74544,
+      "without_item_numbers": 0,
+      "item_4_02": 326
+    },
+    "2014": {
+      "filings": 75323,
+      "without_item_numbers": 0,
+      "item_4_02": 253
+    },
+    "2015": {
+      "filings": 74612,
+      "without_item_numbers": 0,
+      "item_4_02": 216
+    },
+    "2016": {
+      "filings": 70300,
+      "without_item_numbers": 0,
+      "item_4_02": 180
+    },
+    "2017": {
+      "filings": 69309,
+      "without_item_numbers": 0,
+      "item_4_02": 142
+    },
+    "2018": {
+      "filings": 66243,
+      "without_item_numbers": 0,
+      "item_4_02": 134
+    },
+    "2019": {
+      "filings": 64346,
+      "without_item_numbers": 0,
+      "item_4_02": 101
+    },
+    "2020": {
+      "filings": 68203,
+      "without_item_numbers": 0,
+      "item_4_02": 99
+    },
+    "2021": {
+      "filings": 61403,
+      "without_item_numbers": 0,
+      "item_4_02": 172
+    }
+  },
+  "exclusions": [
+    {
+      "rule": "accepted outside 2011-2020",
+      "removed": 0,
+      "removed_with_event": 0
+    },
+    {
+      "rule": "same accession listed twice",
+      "removed": 0,
+      "removed_with_event": 0
+    },
+    {
+      "rule": "no period date",
+      "removed": 0,
+      "removed_with_event": 0
+    },
+    {
+      "rule": "SIC 6770 blank check",
+      "removed": 1319,
+      "removed_with_event": 21
+    },
+    {
+      "rule": "SIC 6189 asset-backed",
+      "removed": 8,
+      "removed_with_event": 0
+    },
+    {
+      "rule": "total assets not reported",
+      "removed": 1327,
+      "removed_with_event": 15
+    },
+    {
+      "rule": "total assets under US$1 million",
+      "removed": 7344,
+      "removed_with_event": 210
+    },
+    {
+      "rule": "several 10-K for one CIK and period year",
+      "removed": 50,
+      "removed_with_event": 2
+    },
+    {
+      "rule": "notice already public",
+      "removed": 1176,
+      "removed_with_event": 50
+    }
+  ],
+  "filings_kept": 47509,
+  "sets": {
+    "tuning_fit": {
+      "filings": 17709,
+      "companies": 6754,
+      "positive_filings": 350,
+      "events": 345,
+      "purged_positive_filings": 0
+    },
+    "validation": {
+      "filings": 5069,
+      "companies": 5052,
+      "positive_filings": 65,
+      "events": 64,
+      "purged_positive_filings": 0
+    },
+    "final_fit": {
+      "filings": 28153,
+      "companies": 7631,
+      "positive_filings": 500,
+      "events": 492,
+      "purged_positive_filings": 0
+    },
+    "test": {
+      "filings": 9667,
+      "companies": 5322,
+      "positive_filings": 97,
+      "events": 96,
+      "purged_positive_filings": 0,
+      "events_unseen_companies": 30
+    },
+    "late": {
+      "filings": 4738,
+      "companies": 4725,
+      "positive_filings": 50,
+      "events": 50,
+      "purged_positive_filings": 0,
+      "events_unseen_companies": 19
+    }
+  },
+  "gate": {
+    "tuning_fit": {
+      "events": 345,
+      "minimum": 300,
+      "met": true
+    },
+    "validation": {
+      "events": 64,
+      "minimum": 75,
+      "met": false
+    },
+    "test": {
+      "events": 96,
+      "minimum": 200,
+      "met": false
+    }
+  },
+  "profile": {
+    "by_total_assets": {
+      "1-10m": {
+        "filings": 4751,
+        "positive_pct": 3.62
+      },
+      "10-100m": {
+        "filings": 8254,
+        "positive_pct": 2.0
+      },
+      "100m-1bn": {
+        "filings": 13601,
+        "positive_pct": 1.28
+      },
+      "1-10bn": {
+        "filings": 15178,
+        "positive_pct": 1.08
+      },
+      "over 10bn": {
+        "filings": 5725,
+        "positive_pct": 0.58
+      }
+    },
+    "financial_sic_6000_6999": {
+      "filings": 11948,
+      "positive_filings": 108
+    },
+    "by_accepted_year": {
+      "2011": {
+        "filings": 1517,
+        "positive_filings": 18
+      },
+      "2012": {
+        "filings": 5466,
+        "positive_filings": 140
+      },
+      "2013": {
+        "filings": 5377,
+        "positive_filings": 95
+      },
+      "2014": {
+        "filings": 5349,
+        "positive_filings": 97
+      },
+      "2015": {
+        "filings": 5375,
+        "positive_filings": 85
+      },
+      "2016": {
+        "filings": 5069,
+        "positive_filings": 65
+      },
+      "2017": {
+        "filings": 4951,
+        "positive_filings": 61
+      },
+      "2018": {
+        "filings": 4873,
+        "positive_filings": 61
+      },
+      "2019": {
+        "filings": 4794,
+        "positive_filings": 36
+      },
+      "2020": {
+        "filings": 4738,
+        "positive_filings": 50
+      }
+    }
+  }
+}
