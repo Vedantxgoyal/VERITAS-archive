@@ -6,6 +6,7 @@ import { ErrorState } from "@/components/ui/States";
 import { useToast } from "@/components/ui/Toast";
 import { useRequest } from "@/hooks/useRequest";
 import type { PredictRequest } from "@/lib/types";
+import { PUBLIC_DEMO } from "@/lib/publicDemo";
 
 interface Props {
   request: PredictRequest;
@@ -17,7 +18,11 @@ interface Props {
 const NEW = "new";
 
 /** Puts this passage in a case saved with exactly this text, or starts such a case. */
-export default function AddToCase({ request, textSha, start, end }: Props) {
+export default function AddToCase(props: Props) {
+  return PUBLIC_DEMO ? null : <CaseChooser {...props} />;
+}
+
+function CaseChooser({ request, textSha, start, end }: Props) {
   const [version, setVersion] = useState(0);
   const cases = useRequest(`cases-for:${textSha}:${version}`, () => fetchCasesFor(textSha));
   const toast = useToast();

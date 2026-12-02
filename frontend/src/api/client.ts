@@ -1,10 +1,13 @@
 import type {
   AskEvaluation, AskResult, CaseEvent, CaseEvidence, CaseStatus, CaseSummary, CompanyInvestigation, CompanyProfile, CompanyRow, Comparison, DatasetFacts, ModelResults, Overview, PassageIndex, DemosResponse, Evidence, InvestigateResponse, PredictRequest, PredictResponse, SavedCase, SystemInfo,
 } from "@/lib/types";
+import { PUBLIC_DEMO } from "@/lib/publicDemo";
 
 const BASE = "/api";
 
-export const UNAVAILABLE_MESSAGE = "VERITAS API is unavailable. Start the application again with: python run_frontend.py";
+export const UNAVAILABLE_MESSAGE = PUBLIC_DEMO
+  ? "VERITAS is not answering. The site may be waking up; wait a minute and try again."
+  : "VERITAS API is unavailable. Start the application again with: python run_frontend.py";
 
 export class ApiError extends Error {
   constructor(
@@ -41,7 +44,7 @@ async function call<T>(path: string, init?: RequestInit, read: (r: Response) => 
   // "not found" and "conflict" messages are written by the API for the user
   if ((res.status === 404 || res.status === 409) && typeof body.detail === "string") throw new ApiError(body.detail, "input");
   if (res.status === 422) throw new ApiError(describeValidation(body.detail), "input");
-  if (res.status === 503) throw new ApiError("The prediction model could not be loaded. Restart the application with: python run_frontend.py", "model");
+  if (res.status === 503) throw new ApiError(PUBLIC_DEMO ? UNAVAILABLE_MESSAGE : "The prediction model could not be loaded. Restart the application with: python run_frontend.py", "model");
   if (res.status === 502 || res.status === 504) throw new ApiError(UNAVAILABLE_MESSAGE, "unavailable");
   throw new ApiError("The server could not complete the analysis. Please try again.", "server");
 }

@@ -1,0 +1,8 @@
+# Render Blueprint for the public demo: fictional example companies only, nothing saved.
+services:
+  - type: web
+    name: veritas-demo
+    runtime: docker
+    plan: free
+    branch: expansion/phase0-baseline
+    healthCheckPath: /api/health

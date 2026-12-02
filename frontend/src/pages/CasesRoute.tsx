@@ -2,8 +2,9 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import CasesPage from "@/components/CasesPage";
 import PageHeader from "@/components/ui/PageHeader";
 import { useAnalysis } from "@/state/analysis";
+import { PUBLIC_DEMO } from "@/lib/publicDemo";
 
-export default function CasesRoute() {
+function SavedCases() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { search } = useLocation(); // keeps the list filter while moving between cases
@@ -22,4 +23,10 @@ export default function CasesRoute() {
       />
     </>
   );
+}
+
+export default function CasesRoute() {
+  if (PUBLIC_DEMO)
+    return <PageHeader eyebrow="Investigations" light="Not in the" strong="public demo." subtitle="Saving investigations is turned off here, because anyone can open this site. Run VERITAS on your own computer to keep cases." />;
+  return <SavedCases />;
 }

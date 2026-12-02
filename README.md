@@ -28,6 +28,13 @@ and need the research data in `ml/data/`):
 
 The System status page shows which of these files are present.
 
+## Public demo (Render)
+
+`render.yaml` and `Dockerfile` build a copy that anyone can open: the fictional examples only, no saved
+investigations, and no real-company, peer or profile files (`ml/serving/public_app.py` enforces this).
+It uses the model copy in `ml/serving/hosted/`; after rebuilding the model, copy both
+`veritas_fusion_v1.*` files there again.
+
 ## What is in the app
 
 | Page | What it does |

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PUBLIC_DEMO } from "@/lib/publicDemo";
 
 const Icon = ({ children }: { children: ReactNode }) => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0">
@@ -13,7 +14,7 @@ export interface NavItem {
   icon: ReactNode;
 }
 
-export const NAV: { group: string; items: NavItem[] }[] = [
+const ALL: { group: string; items: NavItem[] }[] = [
   {
     group: "Intelligence",
     items: [
@@ -47,3 +48,5 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     ],
   },
 ];
+
+export const NAV = ALL.map((g) => ({ ...g, items: g.items.filter((i) => !(PUBLIC_DEMO && i.to === "/cases")) }));

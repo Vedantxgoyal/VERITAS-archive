@@ -14,6 +14,7 @@ import { useRequest } from "@/hooks/useRequest";
 import { downloadCaseFile } from "@/lib/download";
 import type { CompanyInvestigation } from "@/lib/types";
 import { useAnalysis } from "@/state/analysis";
+import { PUBLIC_DEMO } from "@/lib/publicDemo";
 
 type Tab = "summary" | "drivers" | "history" | "peers";
 const TABS: [Tab, string][] = [["summary", "Summary"], ["drivers", "Drivers"], ["history", "History"], ["peers", "Peers"]];
@@ -94,7 +95,7 @@ function Header({ data }: { data: CompanyInvestigation }) {
       </dl>
 
       <div className="flex flex-wrap gap-3">
-        {savedId === undefined ? (
+        {PUBLIC_DEMO ? null : savedId === undefined ? (
           <button type="button" className={buttonClass()} disabled={busy !== null} onClick={() => void run("case")}>
             {busy === "case" ? "Saving..." : "Save case"}
           </button>

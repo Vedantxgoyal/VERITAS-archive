@@ -7,6 +7,7 @@ import { buttonClass } from "./ui/button";
 import Card from "./ui/Card";
 import { ErrorState } from "./ui/States";
 import ScrollArea from "@/components/ui/ScrollArea";
+import { PUBLIC_DEMO } from "@/lib/publicDemo";
 
 
 function Highlighted({ passage }: { passage: Passage }) {
@@ -158,7 +159,7 @@ export default function InvestigationPanel({ onOpenCase }: { onOpenCase: (id: nu
         <button type="button" className={buttonClass("quiet")} disabled={busy !== null} onClick={() => void follow("file")}>
           {busy === "file" ? "Preparing..." : "Download case file"}
         </button>
-        {savedId === null ? (
+        {PUBLIC_DEMO ? null : savedId === null ? (
           <button type="button" className={buttonClass("quiet")} disabled={busy !== null} onClick={() => void follow("case")}>
             {busy === "case" ? "Saving..." : "Save case"}
           </button>

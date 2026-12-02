@@ -8,6 +8,7 @@ import { useRequest } from "@/hooks/useRequest";
 import { fmtPct, money } from "@/lib/format";
 import type { CompanyRow } from "@/lib/types";
 import ScrollArea from "@/components/ui/ScrollArea";
+import { PUBLIC_DEMO } from "@/lib/publicDemo";
 
 type SortKey = "name" | "fiscal_year" | "total_assets" | "fusion_percentile";
 const COLUMNS: { key: SortKey; label: string; numeric?: boolean }[] = [
@@ -65,7 +66,7 @@ export default function CompanySearch() {
         <input type="search" aria-label="Search companies by name" placeholder="Search by name" value={query} onChange={(e) => change({ q: e.target.value })} className={`${FIELD} w-full sm:w-72`} />
         <select aria-label="Kind of company" value={kind} onChange={(e) => change({ kind: e.target.value })} className={FIELD}>
           <option value="all">Real and fictional</option>
-          <option value="real">Real companies</option>
+          {!PUBLIC_DEMO && <option value="real">Real companies</option>}
           <option value="fictional">Fictional examples</option>
         </select>
         <select aria-label="Risk level" value={level} onChange={(e) => change({ level: e.target.value })} className={FIELD}>

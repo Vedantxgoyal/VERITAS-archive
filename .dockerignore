@@ -1,0 +1,14 @@
+# Only what the public demo needs. Research data, local model files and saved cases never enter the image.
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+.git
+.claude
+ml/data
+backend
+infra
+docs
