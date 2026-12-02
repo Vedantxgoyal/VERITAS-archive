@@ -78,8 +78,10 @@ jobs:
       - name: Build backend image
         run: docker compose -f docker-compose.yml build backend
       - name: Scan image for vulnerabilities
-        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
+          # Newer than the action's default (v0.70.0), which has published security advisories.
+          version: v0.76.2
           image-ref: veritas-backend:local
           severity: HIGH,CRITICAL
           ignore-unfixed: true
