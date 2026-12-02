@@ -51,6 +51,12 @@ V2_REPORT = HERE.parent / "dataset" / "v2" / "count_report.json"
 ASK_RESULTS = HERE / "ask_eval" / "results.json"
 MIN_TEXT_CHARS, MAX_TEXT_CHARS, MIN_WORDS = 200, 2_000_000, 30
 
+
+def public_demo() -> bool:
+    """True on a hosted copy that anyone can open (VERITAS_PUBLIC=1): fictional examples only, nothing saved,
+    and nothing that points at a real company."""
+    return os.environ.get("VERITAS_PUBLIC") == "1"
+
 ITEM_DOC = {
     "at": "Total assets", "sale": "Net sales / revenue", "act": "Current assets", "ap": "Accounts payable",
     "ceq": "Common equity", "che": "Cash and equivalents", "cogs": "Cost of goods sold", "csho": "Shares outstanding (millions)",
@@ -259,7 +265,7 @@ def _demos() -> dict:
     for c in data["companies"]:
         c.setdefault("real", False)
     real_path = Path(os.environ.get("VERITAS_REAL_DEMOS", HERE.parent / "data" / "processed" / "demo" / "real_companies.json"))
-    if real_path.exists():
+    if real_path.exists() and not public_demo():
         data["companies"] = json.loads(real_path.read_text(encoding="utf-8"))["companies"] + data["companies"]
         data["real_note"] = REAL_NOTE
     return data
@@ -306,6 +312,8 @@ PIPELINE = [
 
 def _components() -> list[dict]:
     """Each part the app depends on, in its actual state, followed by what it does not include."""
+    if public_demo():
+        return _public_components()
     demo = HERE.parent / "data" / "processed" / "demo"
     place = lambda variable, default: Path(os.environ.get(variable, default))  # noqa: E731
     try:
@@ -323,6 +331,22 @@ def _components() -> list[dict]:
         monitor.data_file("Real example companies", place("VERITAS_REAL_DEMOS", demo / "real_companies.json"), "Run ml/serving/make_real_companies.py."),
         monitor.data_file("Peer table", place("VERITAS_PEERS", demo / "peers.csv.gz"), "Run ml/serving/make_peers.py."),
         profile_state,
+        monitor.data_file("Calibration analysis", RESULTS_DIR / "calibration_error_analysis.json", "Run ml/modeling/calibration_analysis.py."),
+        monitor.data_file("Saved research results", RESULTS_DIR / "fusion_text_results.json", "They are part of the repository."),
+        monitor.data_file("Dataset manifest", MANIFESTS_DIR / "dataset_v1.json", "It is part of the repository."),
+        *monitor.NOT_PART_OF_THIS_APP,
+    ]
+
+
+def _public_components() -> list[dict]:
+    loaded = app.state.model is not None
+    left_out = "Left out of the public demo."
+    return [
+        monitor.component("Prediction API", "ok", "Answering this request."),
+        monitor.component("Scoring models", "ok" if loaded else "unavailable",
+                          f"Loaded: {app.state.model.version}." if loaded else "Not loaded; no filing can be scored."),
+        monitor.component("Saved investigations", "not_connected", "Nothing can be saved in the public demo."),
+        *(monitor.component(name, "not_connected", left_out) for name in ("Real example companies", "Peer table", "Company profiles")),
         monitor.data_file("Calibration analysis", RESULTS_DIR / "calibration_error_analysis.json", "Run ml/modeling/calibration_analysis.py."),
         monitor.data_file("Saved research results", RESULTS_DIR / "fusion_text_results.json", "They are part of the repository."),
         monitor.data_file("Dataset manifest", MANIFESTS_DIR / "dataset_v1.json", "It is part of the repository."),
@@ -365,8 +389,9 @@ def system() -> dict:
         "components": _components(),
         "requests": app.state.timings.summary(),
         "checked_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "notes": ["Inference only: no model is trained or updated by a request. Nothing you enter is stored unless you save it as a case, "
-                  "which keeps it in a file on this computer.",
+        "notes": ["Inference only: no model is trained or updated by a request. "
+                  + ("This public demo stores nothing you enter." if public_demo() else
+                     "Nothing you enter is stored unless you save it as a case, which keeps it in a file on this computer."),
                   "Scores are logits, not probabilities. The research found weak discrimination; firm size explains a large part of it."],
     }
 
@@ -377,7 +402,17 @@ def evidence() -> dict:
     path = RESULTS_DIR / "calibration_error_analysis.json"
     if not path.exists():
         raise HTTPException(404, detail="analysis not generated; run ml/modeling/calibration_analysis.py")
-    return json.loads(path.read_text(encoding="utf-8"))
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    return _without_company_rows(saved) if public_demo() else saved
+
+
+def _without_company_rows(value):
+    """The saved analysis without its lists of highest-ranked research companies (identified by gvkey)."""
+    if isinstance(value, dict):
+        return {k: _without_company_rows(v) for k, v in value.items() if k != "top_ranked"}
+    if isinstance(value, list):
+        return [_without_company_rows(v) for v in value]
+    return value
 
 
 def _matching_demo(req: PredictRequest) -> dict | None:
@@ -402,7 +437,7 @@ def _matching_demo(req: PredictRequest) -> dict | None:
 
 def _peer_table():
     path = Path(os.environ.get("VERITAS_PEERS", HERE.parent / "data" / "processed" / "demo" / "peers.csv.gz"))
-    if not path.exists():
+    if public_demo() or not path.exists():
         return None
     key = (str(path), path.stat().st_mtime_ns)
     if getattr(app.state, "peer_key", None) != key:
@@ -527,6 +562,8 @@ def _artifact_sha() -> str | None:
 
 
 def _profiles() -> dict:
+    if public_demo():
+        raise HTTPException(404, detail="company histories are not part of the public demo")
     path = Path(os.environ.get("VERITAS_PROFILES", HERE.parent / "data" / "processed" / "demo" / "profiles.json"))
     data = profiles.load(path, _artifact_sha())
     if data is None:
@@ -605,6 +642,8 @@ def company_investigation(company_id: str) -> dict:
 def local_only(request: Request) -> None:
     """Saved cases are private: answer only requests addressed to this computer (blocks DNS rebinding),
     and require JSON for writes so another web page cannot send one without a CORS preflight."""
+    if public_demo():
+        raise HTTPException(403, detail="saved cases are not available in the public demo")
     allowed = {"localhost", "127.0.0.1", "::1", "testserver", os.environ.get("VERITAS_HOST", "127.0.0.1")}
     if request.url.hostname not in allowed:
         raise HTTPException(403, detail="saved cases are available only on this computer")
@@ -856,7 +895,13 @@ def compare_companies(ids: str) -> dict:
     return {"companies": out, "features": features, "notes": comparison.NOTES}
 
 
-@app.get("/overview", dependencies=[Depends(local_only)])  # includes saved case titles, so as private as /cases
+def overview_access(request: Request) -> None:
+    """The overview includes saved case titles, so it is as private as /cases; the public demo has none to show."""
+    if not public_demo():
+        local_only(request)
+
+
+@app.get("/overview", dependencies=[Depends(overview_access)])
 def overview_summary() -> dict:
     """Figures for the opening page: examples, profile years and saved cases. Every count states its source."""
     rows = _company_rows()
@@ -864,7 +909,7 @@ def overview_summary() -> dict:
         profile_data = _profiles()
     except HTTPException:
         profile_data = None
-    saved = cases.listing(_cases_path())
+    saved = [] if public_demo() else cases.listing(_cases_path())
     recent = []
     for summary in saved[:5]:
         case = cases.get(_cases_path(), summary["id"])

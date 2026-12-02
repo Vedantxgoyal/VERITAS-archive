@@ -8,6 +8,7 @@ import { useRequest } from "@/hooks/useRequest";
 import { fmtPct, when } from "@/lib/format";
 import type { LevelCounts, Overview } from "@/lib/types";
 import ScrollArea from "@/components/ui/ScrollArea";
+import { PUBLIC_DEMO } from "@/lib/publicDemo";
 
 const BAR = { Low: "bg-emerald-400", Medium: "bg-amber-400", High: "bg-red-400", Unscored: "bg-slate-500" };
 const LEVELS = ["Low", "Medium", "High", "Unscored"] as const;
@@ -110,7 +111,7 @@ export default function OverviewFigures() {
     <div className="space-y-6" data-testid="overview-figures">
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Metric label="Example companies" value={String(companies.total)} note={`${companies.real} real, ${companies.fictional} fictional`} to="/companies" />
-        {profiles.available ? (
+        {PUBLIC_DEMO ? null : profiles.available ? (
           <Metric
             label="Company-years scored"
             value={String(profiles.scores_current ? profiles.scored : 0)}
@@ -120,28 +121,34 @@ export default function OverviewFigures() {
         ) : (
           <Metric label="Company-years scored" value="-" note="Company profiles are not built on this computer" to="/companies" />
         )}
+        {!PUBLIC_DEMO && (
+          <>
         <Metric label="Open investigations" value={String(cases.open + cases.in_review)} note={`${cases.in_review} in review, ${cases.closed} closed`} to="/cases" />
         <Metric label="High-ranked, not closed" value={String(cases.high_active)} note="saved cases ranked High" to="/cases" />
+          </>
+        )}
         <Metric label="Model" value={model.loaded ? "Ready" : "Down"} note={model.version ?? "not loaded"} to="/system" />
       </div>
 
       <Card eyebrow="Distribution" title="Where the examples rank" subtitle="Choose a level to see those companies. These are the example companies only, not a market-wide picture.">
         {distribution ? (
           <div className="grid gap-6 md:grid-cols-2">
-            <Distribution kind="real" title="Real companies" counts={distribution.real} />
+            {!PUBLIC_DEMO && <Distribution kind="real" title="Real companies" counts={distribution.real} />}
             <Distribution kind="fictional" title="Fictional examples" counts={distribution.fictional} />
           </div>
         ) : (
           <p className="text-sm text-slate-300">No levels: the model is not loaded.</p>
         )}
         <p className="mt-4 text-xs text-slate-400">
-          Real companies rank high mainly because they are large and their filings are long. Real and fictional examples are not comparable with each other.
+          {PUBLIC_DEMO ? "Every example here is fictional." : "Real companies rank high mainly because they are large and their filings are long. Real and fictional examples are not comparable with each other."}
         </p>
       </Card>
 
+      {!PUBLIC_DEMO && (
       <Card eyebrow="Activity" title="Recent investigations" subtitle="Your saved cases, last changed first. Analyses you did not save are not recorded.">
         <Recent cases={cases.recent} />
       </Card>
+      )}
     </div>
   );
 }

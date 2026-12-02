@@ -4,6 +4,7 @@ import { RISK_STATEMENT } from "@/lib/statement";
 import AmbientBackground from "../background/AmbientBackground";
 import MobileNav from "./MobileNav";
 import Sidebar, { type Health } from "./Sidebar";
+import { PUBLIC_DEMO } from "@/lib/publicDemo";
 
 const KEY = "veritas.sidebar";
 const TITLES: Record<string, string> = {
@@ -79,7 +80,7 @@ export default function AppShell({ health, children }: { health: Health; childre
             {children}
             <footer className="space-y-1 border-t border-white/[0.08] pt-4 text-xs text-slate-400">
               <p className="text-slate-300">{RISK_STATEMENT}</p>
-              <p>VERITAS research prototype. Nothing is stored unless you save a case or bookmark a passage, and nothing is used for training.</p>
+              <p>VERITAS research prototype. {PUBLIC_DEMO ? "This public demo saves no filings; bookmarks stay in your browser" : "Nothing is stored unless you save a case or bookmark a passage"}, and nothing is used for training.</p>
             </footer>
           </main>
         )}
