@@ -6,8 +6,7 @@
 **/*.tsbuildinfo
 **/.env
 **/.env.*
-.git
-.claude
+.*
 ml/data
 backend
 infra
