@@ -126,7 +126,7 @@ jobs:
       - name: Detect lockfile
         id: lock
         run: echo "present=$([ -f package-lock.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         if: steps.lock.outputs.present == 'true'
         with:
           node-version: "22"
